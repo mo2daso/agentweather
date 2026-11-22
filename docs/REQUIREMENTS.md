@@ -21,15 +21,15 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Newest 24 hours used only for forecasting | Partial | Reserved from offline training; forecast runner pending |
 | Thorough EDA for every metric | Done | [Executed notebook](../notebooks/01_faisalabad_eda.ipynb) and [EDA findings](EDA.md); source limitations and follow-up questions remain documented |
 | Statistical model: SARIMAX or Prophet | Pending | Fit and evaluate |
-| Classical model using scikit-learn | Pending | Ridge or Random Forest |
+| Classical model using scikit-learn | Done | Local Ridge regressions and logistic rain probability model trained, scored, saved, and reload-checked; [results](CLASSICAL_MODEL.md) |
 | LSTM using TensorFlow or PyTorch | Pending | Sequence construction, training, evaluation |
 | Chronological train/validation split | Done | 2023-2024 training, 2025 development validation; 24 crossing-label rows purged; separate final test pending |
-| Compare every model against daily seasonal naive baseline | Partial | +24h baseline scored on all eight outputs; trained-model comparisons pending |
-| RMSE, MAE, R-squared for each required output | Partial | Baseline results include all outputs plus Brier and circular scores; model evaluations pending |
+| Compare every model against daily seasonal naive baseline | Partial | Classical +24h model compared on all eight outputs; statistical and LSTM comparisons pending |
+| RMSE, MAE, R-squared for each required output | Partial | Baseline/classical results include all outputs plus Brier and circular scores; remaining model evaluations pending |
 | Hopsworks Model Registry | Pending | Save model artifacts and metadata |
 | Promote new models only when validation improves | Pending | Define repeatable promotion policy |
 | Daily and drift-requested training | Pending | GitHub Actions and guarded retraining trigger |
-| Forecast all six groups, including rain probability and wind direction | Pending | Historical amount/direction columns alone are insufficient |
+| Forecast all six groups, including rain probability and wind direction | Partial | Local classical +24h predictions cover all groups; next-24-hour trajectory and live runner pending |
 | Four agents in one LangGraph graph | Pending | Forecast, Alert, Weather Report, Drift |
 | Shared state persists in Forecast Ledger | Pending | Save and restore state between runs |
 | Forecast Agent hourly after ingestion | Pending | Load best registered models, save forecasts, pass state |

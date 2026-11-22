@@ -12,20 +12,20 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Historical backfill | Partial | Monthly download and local audit; feature engineering and Hopsworks upload pending |
 | Collect live weather and pollutant data hourly | Pending | Build ingestion with explicit source availability times |
 | Fuse and time-align sources to one record per timestamp | Partial | Local historical UTC alignment; live fusion pending |
-| Document and implement missing-data handling | Pending | Audit preserves gaps; choose rules after reviewing results |
-| Time features: hour, day, month | Pending | Shared historical/live feature transformation |
-| Rate-of-change and rolling-average features | Pending | Past-only transformations |
+| Document and implement missing-data handling | Partial | [Offline exclusion policy](FORECASTING.md); no source imputation; live outage behavior pending |
+| Time features: hour, day, month | Partial | Local calendar and circular features implemented; live integration pending |
+| Rate-of-change and rolling-average features | Partial | Past-only hourly changes and complete-window means; live integration pending |
 | Raw observations and features in Hopsworks Feature Store | Pending | Local files do not satisfy this requirement |
 | Historical and live data use the same feature pipeline | Pending | Reuse transformations after source normalization |
-| Targets shifted 24 hours ahead | Pending | Build target columns after quality decisions |
-| Newest 24 hours used only for forecasting | Pending | Exclude unlabelled records from training |
+| Targets shifted 24 hours ahead | Done | Eight explicit +24h labels; unknown labels remain missing; [preparation](FORECASTING.md) |
+| Newest 24 hours used only for forecasting | Partial | Reserved from offline training; forecast runner pending |
 | Thorough EDA for every metric | Done | [Executed notebook](../notebooks/01_faisalabad_eda.ipynb) and [EDA findings](EDA.md); source limitations and follow-up questions remain documented |
 | Statistical model: SARIMAX or Prophet | Pending | Fit and evaluate |
 | Classical model using scikit-learn | Pending | Ridge or Random Forest |
 | LSTM using TensorFlow or PyTorch | Pending | Sequence construction, training, evaluation |
-| Chronological train/validation split | Pending | Account for forecast horizon at split boundaries |
-| Compare every model against daily seasonal naive baseline | Pending | Report scores by output and horizon |
-| RMSE, MAE, R-squared for each required output | Pending | Add probability and angular metrics where appropriate |
+| Chronological train/validation split | Done | 2023-2024 training, 2025 development validation; 24 crossing-label rows purged; separate final test pending |
+| Compare every model against daily seasonal naive baseline | Partial | +24h baseline scored on all eight outputs; trained-model comparisons pending |
+| RMSE, MAE, R-squared for each required output | Partial | Baseline results include all outputs plus Brier and circular scores; model evaluations pending |
 | Hopsworks Model Registry | Pending | Save model artifacts and metadata |
 | Promote new models only when validation improves | Pending | Define repeatable promotion policy |
 | Daily and drift-requested training | Pending | GitHub Actions and guarded retraining trigger |

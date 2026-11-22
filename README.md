@@ -15,12 +15,13 @@ The project will use historical weather and air-quality data to train models and
 
 ## Current status
 
-Historical weather, AQI, and UV data for 2023-2025 have been downloaded and checked for coverage. The aligned dataset contains 26,304 hourly records with no missing values. EDA covers distributions, seasonal and daily patterns, rain events, wind direction, correlations, and unusual observations. Models and the dashboard have not been built yet.
+Historical weather, AQI, and UV data for 2023-2025 have been downloaded and checked for coverage. The aligned dataset contains 26,304 hourly records with no missing values. EDA covers distributions, seasonal and daily patterns, rain events, wind direction, correlations, and unusual observations. Offline preparation now creates past-only features, +24h targets, chronological development splits, and a daily seasonal naive benchmark. The dashboard has not been built yet.
 
 - [EDA notebook with plots and explanations](notebooks/01_faisalabad_eda.ipynb)
 - [Findings and data decisions](docs/EDA.md)
 - [Dataset sources](docs/DATASET.md) and [coverage audit](docs/HISTORICAL_AUDIT.md)
 - [Project requirements](docs/REQUIREMENTS.md)
+- [Forecasting preparation and baseline results](docs/FORECASTING.md)
 
 ## Collect a sample
 
@@ -55,3 +56,11 @@ python scripts/check_warming_source.py
 ```
 
 The source comparison downloads one day of ERA5-Land data for diagnosis. It does not replace the ERA5 training candidate. Figures and tables are saved under `docs/eda/`. The EDA preserves source values and records unresolved questions rather than deleting unusual weather.
+
+## Prepare the forecasting experiment
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prepare_forecasting.py
+```
+
+This creates local training, validation, and forecast-only tables under `data/forecasting/`, plus aggregate benchmark results under `docs/forecasting/`. The experiment uses a +24h horizon and assumes issue-hour data is available. Source publication delays and live compatibility still need checking. Since all three historical years were explored, 2025 is development validation; the final test needs a separate period.

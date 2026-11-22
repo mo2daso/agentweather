@@ -9,7 +9,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Git repository with incremental work | Done | Source, documentation, and checks are versioned in GitHub |
 | Pakistani city and documented data sources | Partial | Faisalabad; [dataset investigation](DATASET.md); acceptance remains conditional |
 | Python implementation | Done | Collection and audit scripts use Python 3.11+ |
-| Historical backfill | Partial | Monthly download and local audit; feature engineering and Hopsworks upload pending |
+| Historical backfill | Partial | Monthly download, audit, and local causal feature preparation implemented; Hopsworks upload pending |
 | Collect live weather and pollutant data hourly | Pending | Build ingestion with explicit source availability times |
 | Fuse and time-align sources to one record per timestamp | Partial | Local historical UTC alignment; live fusion pending |
 | Document and implement missing-data handling | Partial | [Offline exclusion policy](FORECASTING.md); no source imputation; live outage behavior pending |
@@ -21,11 +21,11 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Newest 24 hours used only for forecasting | Partial | Reserved from offline training; forecast runner pending |
 | Thorough EDA for every metric | Done | [Executed notebook](../notebooks/01_faisalabad_eda.ipynb) and [EDA findings](EDA.md); source limitations and follow-up questions remain documented |
 | Statistical model: SARIMAX or Prophet | Pending | Fit and evaluate |
-| Classical model using scikit-learn | Done | Local Ridge regressions and logistic rain probability model trained, scored, saved, and reload-checked; [results](CLASSICAL_MODEL.md) |
+| Classical model using scikit-learn | Done | Local Ridge regressions and revised logistic rain model trained, scored, saved, and reload-checked; [first results](CLASSICAL_MODEL.md), [rain investigation](RAIN_PROBABILITY.md) |
 | LSTM using TensorFlow or PyTorch | Pending | Sequence construction, training, evaluation |
 | Chronological train/validation split | Done | 2023-2024 training, 2025 development validation; 24 crossing-label rows purged; separate final test pending |
 | Compare every model against daily seasonal naive baseline | Partial | Classical +24h model compared on all eight outputs; statistical and LSTM comparisons pending |
-| RMSE, MAE, R-squared for each required output | Partial | Baseline/classical results include all outputs plus Brier and circular scores; remaining model evaluations pending |
+| RMSE, MAE, R-squared for each required output | Partial | All baseline/classical outputs scored; rain adds Brier, log loss, AP, calibration and cutoff analysis with pre-2025 selection; remaining model families pending |
 | Hopsworks Model Registry | Pending | Save model artifacts and metadata |
 | Promote new models only when validation improves | Pending | Define repeatable promotion policy |
 | Daily and drift-requested training | Pending | GitHub Actions and guarded retraining trigger |
@@ -59,4 +59,10 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 
 The pasted technology list names OpenWeather and AQICN. The PDF permits available sources, and the mentor explicitly allows any complete, sufficient dataset, including Open-Meteo. We are using that clarification for historical source selection. These APIs are not implemented or marked complete merely because they appear in the brief.
 
-The brief mentions both the next 24 hours and a 24-hour-ahead target. The implementation plan retains explicit 24-hour-ahead evaluation and a next-24-hour dashboard. Neither is implemented yet.
+The brief mentions both the next 24 hours and a 24-hour-ahead target. Local +24h target preparation, classical forecasts, and evaluation are implemented. The next-24-hour trajectory and dashboard remain pending.
+
+## Verification of the current experiment
+
+The local rain experiment verifies source fingerprints, chronological fit/calibration/evaluation boundaries, probability bounds, saved-model inference, and preservation of all other forecast outputs. It compares candidates using pre-2025 folds and treats 2025 as explored development data. A GitHub Actions test workflow is configured for pushes and pull requests; it does not implement scheduled ingestion or daily training. Its remote outcome must be checked separately.
+
+The rain experiment's Brier comparison gate is diagnostic. It is not the required Hopsworks registry/promotion system, and its F2-selected probability cutoff is not a fixed hazard rule. No pending requirement is marked complete merely because an experiment produces local predictions.

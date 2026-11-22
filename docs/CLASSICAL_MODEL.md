@@ -2,6 +2,8 @@
 
 The first trained model is a local +24h forecasting experiment for Faisalabad. It uses the [prepared features and development split](FORECASTING.md). No model is registered, promoted, or deployed.
 
+This page records the first experiment. The later [rain-probability investigation](RAIN_PROBABILITY.md) improves the rain classifier and saves a separate composite artifact while preserving the other forecasts. The original metrics below remain as the comparison record.
+
 ## What the models learn
 
 **Regression** estimates a number, such as tomorrow's temperature at this hour. Ridge regression fits weighted combinations of the input features. Its regularization penalty discourages excessively large weights, which helps when lag and rolling features are strongly related.

@@ -1,0 +1,448 @@
+{
+  "input_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
+  "artifact_sha256": "40c0838442344b911dfbec039a5ffe3fcdf63215c2ed2262a595d09137b09872",
+  "versions": {
+    "python": "3.11.9",
+    "sklearn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "3.1.1"
+  },
+  "horizon_hours": 24,
+  "event": "Target hourly total precipitation > 0.1 mm; proxy for rain",
+  "candidate_configs": {
+    "constant": {
+      "kind": "constant"
+    },
+    "monthly_prior": {
+      "kind": "monthly"
+    },
+    "original_logistic": {
+      "kind": "logistic",
+      "features": "full",
+      "C": 1.0
+    },
+    "weather_logistic": {
+      "kind": "logistic",
+      "features": "weather",
+      "C": 0.01
+    },
+    "weather_logistic_calibrated": {
+      "kind": "logistic",
+      "features": "weather",
+      "C": 0.01,
+      "calibrate": true
+    },
+    "weather_boosting": {
+      "kind": "boosting",
+      "features": "weather"
+    },
+    "weather_boosting_calibrated": {
+      "kind": "boosting",
+      "features": "weather",
+      "calibrate": true
+    },
+    "weather_boosting_calibrated_blend": {
+      "kind": "boosting",
+      "features": "weather",
+      "calibrate": true,
+      "blend": 0.5
+    }
+  },
+  "diagnostic_ablation_configs": {
+    "full_logistic_stronger_penalty": {
+      "kind": "logistic",
+      "features": "full",
+      "C": 0.01
+    },
+    "weather_logistic_original_penalty": {
+      "kind": "logistic",
+      "features": "weather",
+      "C": 1.0
+    }
+  },
+  "diagnostic_ablation_policy": "Added after the first development comparison to investigate feature/penalty changes; excluded from candidate selection and not evaluated on 2025",
+  "fold_blocks": [
+    {
+      "fit": {
+        "rows": 4152,
+        "wet_hours": 210,
+        "first_issue": "2023-01-08T00:00:00+00:00",
+        "last_issue": "2023-06-29T23:00:00+00:00",
+        "last_target": "2023-06-30T23:00:00+00:00"
+      },
+      "calibration": {
+        "rows": 4392,
+        "wet_hours": 209,
+        "first_issue": "2023-07-01T00:00:00+00:00",
+        "last_issue": "2023-12-30T23:00:00+00:00",
+        "last_target": "2023-12-31T23:00:00+00:00"
+      },
+      "evaluation": {
+        "rows": 4344,
+        "wet_hours": 161,
+        "first_issue": "2024-01-01T00:00:00+00:00",
+        "last_issue": "2024-06-29T23:00:00+00:00",
+        "last_target": "2024-06-30T23:00:00+00:00"
+      }
+    },
+    {
+      "fit": {
+        "rows": 8568,
+        "wet_hours": 422,
+        "first_issue": "2023-01-08T00:00:00+00:00",
+        "last_issue": "2023-12-30T23:00:00+00:00",
+        "last_target": "2023-12-31T23:00:00+00:00"
+      },
+      "calibration": {
+        "rows": 4344,
+        "wet_hours": 161,
+        "first_issue": "2024-01-01T00:00:00+00:00",
+        "last_issue": "2024-06-29T23:00:00+00:00",
+        "last_target": "2024-06-30T23:00:00+00:00"
+      },
+      "evaluation": {
+        "rows": 4392,
+        "wet_hours": 289,
+        "first_issue": "2024-07-01T00:00:00+00:00",
+        "last_issue": "2024-12-30T23:00:00+00:00",
+        "last_target": "2024-12-31T23:00:00+00:00"
+      }
+    }
+  ],
+  "selection_objective": "Lowest pooled pre-2025 held-out Brier score, sample weighted",
+  "selection_scores": {
+    "constant": 0.048879641928460525,
+    "monthly_prior": 0.04977870981933783,
+    "original_logistic": 0.07045217861390858,
+    "weather_logistic": 0.045677792581522866,
+    "weather_logistic_calibrated": 0.047507767022742786,
+    "weather_boosting": 0.04621804536558906,
+    "weather_boosting_calibrated": 0.04759136273444122,
+    "weather_boosting_calibrated_blend": 0.0482020511881669
+  },
+  "selected_candidate": "weather_logistic",
+  "shared_feature_columns": [
+    "issue_hour",
+    "issue_day_of_week",
+    "issue_month",
+    "issue_hour_sin",
+    "issue_hour_cos",
+    "issue_month_sin",
+    "issue_month_cos",
+    "target_hour",
+    "target_day_of_week",
+    "target_month",
+    "target_hour_sin",
+    "target_hour_cos",
+    "target_month_sin",
+    "target_month_cos",
+    "temperature_2m_now",
+    "temperature_2m_lag_1h",
+    "temperature_2m_lag_24h",
+    "temperature_2m_lag_168h",
+    "temperature_2m_mean_3h",
+    "temperature_2m_mean_24h",
+    "temperature_2m_change_1h",
+    "temperature_2m_change_24h",
+    "relative_humidity_2m_now",
+    "relative_humidity_2m_lag_1h",
+    "relative_humidity_2m_lag_24h",
+    "relative_humidity_2m_lag_168h",
+    "relative_humidity_2m_mean_3h",
+    "relative_humidity_2m_mean_24h",
+    "relative_humidity_2m_change_1h",
+    "relative_humidity_2m_change_24h",
+    "precipitation_now",
+    "precipitation_lag_1h",
+    "precipitation_lag_24h",
+    "precipitation_lag_168h",
+    "precipitation_mean_3h",
+    "precipitation_mean_24h",
+    "precipitation_change_1h",
+    "precipitation_change_24h",
+    "wind_speed_10m_now",
+    "wind_speed_10m_lag_1h",
+    "wind_speed_10m_lag_24h",
+    "wind_speed_10m_lag_168h",
+    "wind_speed_10m_mean_3h",
+    "wind_speed_10m_mean_24h",
+    "wind_speed_10m_change_1h",
+    "wind_speed_10m_change_24h",
+    "us_aqi_now",
+    "us_aqi_lag_1h",
+    "us_aqi_lag_24h",
+    "us_aqi_lag_168h",
+    "us_aqi_mean_3h",
+    "us_aqi_mean_24h",
+    "us_aqi_change_1h",
+    "us_aqi_change_24h",
+    "pm2_5_now",
+    "pm2_5_lag_1h",
+    "pm2_5_lag_24h",
+    "pm2_5_lag_168h",
+    "pm2_5_mean_3h",
+    "pm2_5_mean_24h",
+    "pm2_5_change_1h",
+    "pm2_5_change_24h",
+    "pm10_now",
+    "pm10_lag_1h",
+    "pm10_lag_24h",
+    "pm10_lag_168h",
+    "pm10_mean_3h",
+    "pm10_mean_24h",
+    "pm10_change_1h",
+    "pm10_change_24h",
+    "uv_index_now",
+    "uv_index_lag_1h",
+    "uv_index_lag_24h",
+    "uv_index_lag_168h",
+    "uv_index_mean_3h",
+    "uv_index_mean_24h",
+    "uv_index_change_1h",
+    "uv_index_change_24h",
+    "wind_direction_sin_now",
+    "wind_direction_sin_lag_1h",
+    "wind_direction_sin_lag_24h",
+    "wind_direction_sin_lag_168h",
+    "wind_direction_sin_mean_3h",
+    "wind_direction_sin_mean_24h",
+    "wind_direction_sin_change_1h",
+    "wind_direction_sin_change_24h",
+    "wind_direction_cos_now",
+    "wind_direction_cos_lag_1h",
+    "wind_direction_cos_lag_24h",
+    "wind_direction_cos_lag_168h",
+    "wind_direction_cos_mean_3h",
+    "wind_direction_cos_mean_24h",
+    "wind_direction_cos_change_1h",
+    "wind_direction_cos_change_24h",
+    "temperature_jump_review",
+    "calm_wind"
+  ],
+  "rain_feature_columns": [
+    "temperature_2m_now",
+    "temperature_2m_lag_1h",
+    "temperature_2m_lag_24h",
+    "temperature_2m_lag_168h",
+    "temperature_2m_mean_3h",
+    "temperature_2m_mean_24h",
+    "temperature_2m_change_1h",
+    "temperature_2m_change_24h",
+    "relative_humidity_2m_now",
+    "relative_humidity_2m_lag_1h",
+    "relative_humidity_2m_lag_24h",
+    "relative_humidity_2m_lag_168h",
+    "relative_humidity_2m_mean_3h",
+    "relative_humidity_2m_mean_24h",
+    "relative_humidity_2m_change_1h",
+    "relative_humidity_2m_change_24h",
+    "precipitation_now",
+    "precipitation_lag_1h",
+    "precipitation_lag_24h",
+    "precipitation_lag_168h",
+    "precipitation_mean_3h",
+    "precipitation_mean_24h",
+    "precipitation_change_1h",
+    "precipitation_change_24h",
+    "wind_speed_10m_now",
+    "wind_speed_10m_lag_1h",
+    "wind_speed_10m_lag_24h",
+    "wind_speed_10m_lag_168h",
+    "wind_speed_10m_mean_3h",
+    "wind_speed_10m_mean_24h",
+    "wind_speed_10m_change_1h",
+    "wind_speed_10m_change_24h",
+    "wind_direction_sin_now",
+    "wind_direction_sin_lag_1h",
+    "wind_direction_sin_lag_24h",
+    "wind_direction_sin_lag_168h",
+    "wind_direction_sin_mean_3h",
+    "wind_direction_sin_mean_24h",
+    "wind_direction_sin_change_1h",
+    "wind_direction_sin_change_24h",
+    "wind_direction_cos_now",
+    "wind_direction_cos_lag_1h",
+    "wind_direction_cos_lag_24h",
+    "wind_direction_cos_lag_168h",
+    "wind_direction_cos_mean_3h",
+    "wind_direction_cos_mean_24h",
+    "wind_direction_cos_change_1h",
+    "wind_direction_cos_change_24h",
+    "target_hour_sin",
+    "target_hour_cos",
+    "target_month_sin",
+    "target_month_cos",
+    "humidity_temperature_interaction",
+    "wind_from_east_component",
+    "wind_from_north_component"
+  ],
+  "diagnostic_threshold_selection": {
+    "threshold": 0.075,
+    "tp": 258,
+    "fp": 1810,
+    "fn": 192,
+    "tn": 6476,
+    "precision": 0.12475822050290135,
+    "recall": 0.5733333333333334,
+    "f2": 0.33350568769389866,
+    "predicted_wet_fraction": 0.2367216117216117
+  },
+  "final_blocks": {
+    "fit": {
+      "rows": 12936,
+      "wet_hours": 583,
+      "first_issue": "2023-01-08T00:00:00+00:00",
+      "last_issue": "2024-06-29T23:00:00+00:00",
+      "last_target": "2024-06-30T23:00:00+00:00"
+    },
+    "calibration": {
+      "rows": 4392,
+      "wet_hours": 289,
+      "first_issue": "2024-07-01T00:00:00+00:00",
+      "last_issue": "2024-12-30T23:00:00+00:00",
+      "last_target": "2024-12-31T23:00:00+00:00"
+    },
+    "evaluation": {
+      "rows": 8736,
+      "wet_hours": 423,
+      "first_issue": "2025-01-01T00:00:00+00:00",
+      "last_issue": "2025-12-30T23:00:00+00:00",
+      "last_target": "2025-12-31T23:00:00+00:00"
+    }
+  },
+  "2025_metrics": {
+    "training_frequency": {
+      "n": 8736,
+      "mae": 0.09380731359465798,
+      "rmse": 0.21466057422434978,
+      "r2": -7.294026979920432e-05,
+      "wet_hours": 423,
+      "wet_fraction": 0.04842032967032967,
+      "mean_probability": 0.05025357307514983,
+      "brier_score": 0.04607916212632758,
+      "log_loss": 0.1938730878197525,
+      "average_precision": 0.04842032967032967,
+      "roc_auc": 0.5,
+      "brier_skill_vs_constant": 0.0
+    },
+    "original_logistic": {
+      "n": 8736,
+      "mae": 0.0986376818854176,
+      "rmse": 0.21493617397757447,
+      "r2": -0.0026425484878789263,
+      "wet_hours": 423,
+      "wet_fraction": 0.04842032967032967,
+      "mean_probability": 0.06529855194641797,
+      "brier_score": 0.04619755888411816,
+      "log_loss": 0.17906146935156528,
+      "average_precision": 0.14965272674897376,
+      "roc_auc": 0.7688541601792062,
+      "brier_skill_vs_constant": -0.0025694208038329336
+    },
+    "selected": {
+      "n": 8736,
+      "mae": 0.08841129142053472,
+      "rmse": 0.20672561549535384,
+      "r2": 0.07249621592050215,
+      "wet_hours": 423,
+      "wet_fraction": 0.04842032967032967,
+      "mean_probability": 0.05192309841988686,
+      "brier_score": 0.04273548010193288,
+      "log_loss": 0.16755167735079513,
+      "average_precision": 0.18996835917410979,
+      "roc_auc": 0.7834964120965793,
+      "brier_skill_vs_constant": 0.07256386336252996
+    }
+  },
+  "2025_threshold_metrics": {
+    "training_frequency": {
+      "at_0_5": {
+        "threshold": 0.5,
+        "tp": 0,
+        "fp": 0,
+        "fn": 423,
+        "tn": 8313,
+        "precision": null,
+        "recall": 0.0,
+        "f2": 0.0,
+        "predicted_wet_fraction": 0.0
+      },
+      "at_selected_diagnostic_cutoff": {
+        "threshold": 0.075,
+        "tp": 0,
+        "fp": 0,
+        "fn": 423,
+        "tn": 8313,
+        "precision": null,
+        "recall": 0.0,
+        "f2": 0.0,
+        "predicted_wet_fraction": 0.0
+      }
+    },
+    "original_logistic": {
+      "at_0_5": {
+        "threshold": 0.5,
+        "tp": 17,
+        "fp": 44,
+        "fn": 406,
+        "tn": 8269,
+        "precision": 0.2786885245901639,
+        "recall": 0.04018912529550828,
+        "f2": 0.04848830576155162,
+        "predicted_wet_fraction": 0.006982600732600733
+      },
+      "at_selected_diagnostic_cutoff": {
+        "threshold": 0.075,
+        "tp": 259,
+        "fp": 2023,
+        "fn": 164,
+        "tn": 6290,
+        "precision": 0.11349693251533742,
+        "recall": 0.6122931442080378,
+        "f2": 0.32586814292903876,
+        "predicted_wet_fraction": 0.26121794871794873
+      }
+    },
+    "selected": {
+      "at_0_5": {
+        "threshold": 0.5,
+        "tp": 13,
+        "fp": 6,
+        "fn": 410,
+        "tn": 8307,
+        "precision": 0.6842105263157895,
+        "recall": 0.030732860520094562,
+        "f2": 0.03798947983635301,
+        "predicted_wet_fraction": 0.002174908424908425
+      },
+      "at_selected_diagnostic_cutoff": {
+        "threshold": 0.075,
+        "tp": 238,
+        "fp": 1692,
+        "fn": 185,
+        "tn": 6621,
+        "precision": 0.12331606217616581,
+        "recall": 0.5626477541371159,
+        "f2": 0.3285477636664826,
+        "predicted_wet_fraction": 0.22092490842490842
+      }
+    }
+  },
+  "retrospective_forecast_rows": 24,
+  "original_reproduced": true,
+  "other_outputs_unchanged": true,
+  "probability_check": "All returned probabilities finite and in [0, 1]; persisted-model predictions agree",
+  "experiment_gate": {
+    "beats_original_brier": true,
+    "beats_training_frequency_brier": true
+  },
+  "deployment_status": "Offline experiment only; no live or registry promotion",
+  "limitations": [
+    "All 2023-2025 was explored; 2025 is development comparison, not untouched testing.",
+    "Only two pre-2025 selection folds; strong dependence within rain episodes limits effective sample size.",
+    "Weather-only inputs omit pressure/cloud/radiation predictors and numerical weather forecasts.",
+    "Publication delay and historical/live source mismatch remain unresolved.",
+    "No change to event definition or removal of dry spells; precipitation phase is unknown.",
+    "Diagnostic F2 cutoff is not a validated hazard-alert policy."
+  ]
+}

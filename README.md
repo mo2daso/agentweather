@@ -23,6 +23,7 @@ Historical weather, AQI, and UV data for 2023-2025 have been downloaded and chec
 - [Project requirements](docs/REQUIREMENTS.md)
 - [Forecasting preparation and baseline results](docs/FORECASTING.md)
 - [First trained model and its limitations](docs/CLASSICAL_MODEL.md)
+- [Rain-probability diagnosis, improvement, and plots](docs/RAIN_PROBABILITY.md)
 
 ## Collect a sample
 
@@ -74,3 +75,14 @@ This creates local training, validation, and forecast-only tables under `data/fo
 ```
 
 Fitted models and scalers stay in `models/classical_24h/`. Aggregate results are in `docs/forecasting/`. The script verifies that saved models reproduce their predictions. This is a local experiment, with no automatic promotion or live deployment.
+
+## Check and improve rain probability
+
+```powershell
+.\.venv\Scripts\python.exe scripts/improve_rain.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The rain experiment selects candidates using two pre-2025 chronological folds and compares the selected model with the original on 2025 development data. Brier score improves from 0.04620 to 0.04274. False-alarm rates remain substantial at lower probability cutoffs; no public alert threshold is established. The revised local model is saved under `models/rain_improved_24h/`, with reports and plots under `docs/forecasting/rain/`.
+
+Python checks also run on GitHub pushes and pull requests. These checks use synthetic data and do not download the historical archive.

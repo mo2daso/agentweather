@@ -6,7 +6,7 @@ The project will use historical weather and air-quality data to train models and
 
 ## Forecast outputs
 
-- Air Quality Index (AQI)
+- US Air Quality Index (US AQI, standard 0-500 scale)
 - Temperature (degrees Celsius)
 - Precipitation amount and rain probability
 - Relative humidity

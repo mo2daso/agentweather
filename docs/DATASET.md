@@ -46,11 +46,13 @@ The API uses an empty unit string for dimensionless UV Index. The collector acce
 | `precipitation` | Precipitation over the preceding hour | Millimetres |
 | `wind_speed_10m` | Wind speed at 10 metres | Metres per second |
 | `wind_direction_10m` | Direction the wind comes from | Degrees |
-| `us_aqi` | Provider's consolidated US AQI | Index |
+| `us_aqi` | Provider's consolidated US AQI, standard 0-500 scale | Index |
 | `pm2_5`, `pm10` | Modelled particulate concentrations | Micrograms per cubic metre |
 | `uv_index` | UV Index | Dimensionless index |
 
-Rain probability is not an observed historical probability column in the weather sample. A later modelling step can define a rain event from precipitation amount and estimate its probability. The event definition, threshold, and evaluation must be documented. A provider's old rain-probability forecast must not be presented as observed truth.
+US AQI is the selected air-quality target throughout collection, EDA, target construction, and model evaluation. The 2023-2025 archive ranges from **66 to 437**, with no values above 500. The source is the provider's consolidated `us_aqi`, not a newly calculated PM-only AQI. Values are kept in their original index units. [Open-Meteo documents the US AQI scale and component aggregation](https://open-meteo.com/en/docs/air-quality-api).
+
+Rain probability is not an observed historical probability column. The first [forecasting experiment](FORECASTING.md) defines a target wet hour as precipitation > 0.1 mm and estimates its probability with a classifier. A provider's old rain-probability forecast must not be presented as observed truth.
 
 ## Processing completed
 
@@ -59,7 +61,7 @@ Rain probability is not an observed historical probability column in the weather
 - Exported hourly tables with city and explicit UTC timestamps.
 - Calculated missing-value counts and value ranges.
 
-The later full-history audit also aligns the two source tables by timestamp. No imputation, outlier removal, scaling, target creation, or model training has been performed. Zero rain and nighttime zero UV values were retained. Complete model output is not proof of measurement accuracy.
+The full-history audit also aligns the two source tables by timestamp. Source observations remain unchanged, with no imputation or outlier removal. Zero rain and nighttime zero UV values were retained. Separate [forecasting preparation](FORECASTING.md) now creates past-only features and future targets, and the [first classical model](CLASSICAL_MODEL.md) fits input scaling on training rows only. Complete archived model output is not proof of measurement accuracy.
 
 ## Training dataset acceptance checks
 

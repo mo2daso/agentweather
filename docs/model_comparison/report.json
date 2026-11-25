@@ -1,0 +1,7392 @@
+{
+  "created_at": "2026-11-25T15:34:39.874075+00:00",
+  "input_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
+  "artifact_sha256": "e2bd1963726375fe66e1075c1f4448475fb624c4f6db3db8cfb31e06f7572b07",
+  "train_rows": 17352,
+  "validation_rows": 8736,
+  "train_last_target": "2024-12-31T23:00:00+00:00",
+  "validation_first_issue": "2025-01-01T00:00:00+00:00",
+  "validation_last_target": "2025-12-31T23:00:00+00:00",
+  "epochs": 8,
+  "lstm_training_losses": [
+    1.3132793565343854,
+    0.8928865382010731,
+    0.7782135503585573,
+    0.732798817329222,
+    0.7246620293694633,
+    0.7026796202167161,
+    0.6855771470971237,
+    0.6602561445816588
+  ],
+  "sarimax": [
+    {
+      "output": 0,
+      "converged": true,
+      "aic": -32919.02223218152
+    },
+    {
+      "output": 1,
+      "converged": true,
+      "aic": -22961.771078253012
+    },
+    {
+      "output": 2,
+      "converged": true,
+      "aic": 39231.58999357816
+    },
+    {
+      "output": 3,
+      "converged": true,
+      "aic": -5462.405114732537
+    },
+    {
+      "output": 4,
+      "converged": true,
+      "aic": -4389.414884815918
+    },
+    {
+      "output": 5,
+      "converged": true,
+      "aic": 23495.816608924142
+    },
+    {
+      "output": 6,
+      "converged": true,
+      "aic": 16490.371144678855
+    },
+    {
+      "output": 7,
+      "converged": true,
+      "aic": 17214.0198108444
+    },
+    {
+      "output": 8,
+      "converged": true,
+      "aic": 40675.52718912946
+    }
+  ],
+  "scores": [
+    {
+      "family": "seasonal_naive",
+      "horizon": 1,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.02026098901099,
+      "rmse": 36.23712825660602,
+      "r2": 0.5537451303383563
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 1,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4221955128205128,
+      "rmse": 1.944849436717874,
+      "r2": 0.9497373714394065
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 1,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0983974358974359,
+      "rmse": 0.6685573008118785,
+      "r2": -0.7969620765795236
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 1,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.3695054945054945,
+      "rmse": 8.865408452686601,
+      "r2": 0.808029425151847
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 1,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21737637362637363,
+      "rmse": 0.6009117195467606,
+      "r2": 0.9189825901320555
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 1,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8085599816849817,
+      "rmse": 1.1079827518460197,
+      "r2": -0.41202590241125825
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 1,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.79395604395604,
+      "rmse": 103.74016789989032,
+      "r2": -0.29781532943362077,
+      "angular_n": 8489,
+      "angular_rmse": 71.65928171827319
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 1,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07417582417582418,
+      "rmse": 0.2723523897009611,
+      "r2": -0.6393210385104893,
+      "brier": 0.07417582417582418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 2,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.018658424908423,
+      "rmse": 36.23341321924397,
+      "r2": 0.5534806768024908
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 2,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4224587912087912,
+      "rmse": 1.9450727878881937,
+      "r2": 0.9497157297431746
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 2,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0983974358974359,
+      "rmse": 0.6685573008118784,
+      "r2": -0.7969620765795233
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 2,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.3701923076923075,
+      "rmse": 8.865873267265261,
+      "r2": 0.8079765725197693
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 2,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21737637362637363,
+      "rmse": 0.6009117195467606,
+      "r2": 0.9189825901320555
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 2,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8085451007326008,
+      "rmse": 1.1079730145663864,
+      "r2": -0.4120549680163481
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 2,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.78582875457876,
+      "rmse": 103.73534970926752,
+      "r2": -0.297723061817595,
+      "angular_n": 8489,
+      "angular_rmse": 71.65210334176913
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 2,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07417582417582418,
+      "rmse": 0.2723523897009611,
+      "r2": -0.6393210385104893,
+      "brier": 0.07417582417582418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 3,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.01808608058608,
+      "rmse": 36.232125819387704,
+      "r2": 0.5531396122961364
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 3,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4226991758241756,
+      "rmse": 1.945276694821053,
+      "r2": 0.9496954829570508
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 3,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09840888278388278,
+      "rmse": 0.6685581568999882,
+      "r2": -0.796967588308787
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 3,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.3703067765567765,
+      "rmse": 8.865931367374158,
+      "r2": 0.8079507667058248
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 3,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21737637362637363,
+      "rmse": 0.6009117195467606,
+      "r2": 0.9189825901320555
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 3,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8084958791208792,
+      "rmse": 1.107942138817291,
+      "r2": -0.41193384030451985
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 3,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.77815934065934,
+      "rmse": 103.73287294089289,
+      "r2": -0.2977652712662535,
+      "angular_n": 8489,
+      "angular_rmse": 71.64841318075742
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 3,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07417582417582418,
+      "rmse": 0.2723523897009611,
+      "r2": -0.6393210385104893,
+      "brier": 0.07417582417582418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 4,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.018772893772894,
+      "rmse": 36.23360435078305,
+      "r2": 0.5527165325953023
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 4,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4229052197802199,
+      "rmse": 1.9453826120652995,
+      "r2": 0.9496812122318822
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 4,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09840888278388278,
+      "rmse": 0.6685581568999882,
+      "r2": -0.796967588308787
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 4,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.3703067765567765,
+      "rmse": 8.865931367374158,
+      "r2": 0.8079330534228374
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 4,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.2173878205128205,
+      "rmse": 0.6009126720059158,
+      "r2": 0.9189828094739353
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 4,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8083962912087912,
+      "rmse": 1.1078985435013027,
+      "r2": -0.41184437133975993
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 4,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.77735805860806,
+      "rmse": 103.73245195611564,
+      "r2": -0.297916471445441,
+      "angular_n": 8489,
+      "angular_rmse": 71.64778594135365
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 4,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07417582417582418,
+      "rmse": 0.2723523897009611,
+      "r2": -0.6393210385104893,
+      "brier": 0.07417582417582418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 5,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.021634615384617,
+      "rmse": 36.23940889868386,
+      "r2": 0.5521883252332447
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 5,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4230654761904762,
+      "rmse": 1.9454732255748397,
+      "r2": 0.9496663901441097
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 5,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0984088827838828,
+      "rmse": 0.6685581568999882,
+      "r2": -0.796967588308787
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 5,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.370764652014652,
+      "rmse": 8.866034655516552,
+      "r2": 0.8078947523645028
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 5,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21740499084249085,
+      "rmse": 0.6009162437143025,
+      "r2": 0.9189824657757003
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 5,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8083379120879122,
+      "rmse": 1.1078724598809366,
+      "r2": -0.4117226793596287
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 5,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.77117673992674,
+      "rmse": 103.72869777777986,
+      "r2": -0.29799574366319437,
+      "angular_n": 8489,
+      "angular_rmse": 71.64219233429674
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 5,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07417582417582418,
+      "rmse": 0.2723523897009611,
+      "r2": -0.6393210385104893,
+      "brier": 0.07417582417582418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 6,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.026556776556777,
+      "rmse": 36.248983186446516,
+      "r2": 0.5515689980591112
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 6,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4229510073260074,
+      "rmse": 1.9454202701402408,
+      "r2": 0.9496582868547201
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 6,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0984088827838828,
+      "rmse": 0.6685581568999881,
+      "r2": -0.7969675883087868
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 6,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.3699633699633695,
+      "rmse": 8.865447188165628,
+      "r2": 0.8078758479910862
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 6,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21746794871794872,
+      "rmse": 0.6009502929350767,
+      "r2": 0.9189738499005926
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 6,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8082738095238096,
+      "rmse": 1.1078551014569442,
+      "r2": -0.411562797636879
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 6,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.76659798534799,
+      "rmse": 103.72596096014838,
+      "r2": -0.29809359284424564,
+      "angular_n": 8489,
+      "angular_rmse": 71.6381144148725
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 6,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07417582417582418,
+      "rmse": 0.2723523897009611,
+      "r2": -0.6393210385104893,
+      "brier": 0.07417582417582418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 7,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.03319597069597,
+      "rmse": 36.26143560939379,
+      "r2": 0.5508805394829868
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 7,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4228365384615385,
+      "rmse": 1.9453084705998547,
+      "r2": 0.9496535552154092
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 7,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09840888278388278,
+      "rmse": 0.6685581568999881,
+      "r2": -0.7969675883087863
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 7,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.369276556776557,
+      "rmse": 8.86459496852755,
+      "r2": 0.8078729243137603
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 7,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21753663003663004,
+      "rmse": 0.601001720268393,
+      "r2": 0.9189584566497512
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 7,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8082955586080587,
+      "rmse": 1.1078642301620392,
+      "r2": -0.41169639724387364
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 7,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.7657967032967,
+      "rmse": 103.7256635475921,
+      "r2": -0.29820812778256256,
+      "angular_n": 8489,
+      "angular_rmse": 71.63767125601613
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 7,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07417582417582418,
+      "rmse": 0.2723523897009611,
+      "r2": -0.639321038510489,
+      "brier": 0.07417582417582418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 8,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.040636446886445,
+      "rmse": 36.27528327580539,
+      "r2": 0.5501506673879638
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 8,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4228250915750915,
+      "rmse": 1.945294053875649,
+      "r2": 0.9496473398218223
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 8,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09842032967032965,
+      "rmse": 0.6685590129870017,
+      "r2": -0.7969731019368826
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 8,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.369162087912088,
+      "rmse": 8.864420640780947,
+      "r2": 0.8078659745955065
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 8,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21761675824175822,
+      "rmse": 0.6010883748936046,
+      "r2": 0.9189318511711184
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 8,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8082921245421245,
+      "rmse": 1.1078635017282312,
+      "r2": -0.41184213044451035
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 8,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.76533882783883,
+      "rmse": 103.7254869757267,
+      "r2": -0.29827415810211244,
+      "angular_n": 8489,
+      "angular_rmse": 71.63740815484158
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 8,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07417582417582418,
+      "rmse": 0.2723523897009611,
+      "r2": -0.6393210385104893,
+      "brier": 0.07417582417582418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 9,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.04842032967033,
+      "rmse": 36.289442669561616,
+      "r2": 0.5494116329868459
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 9,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4230425824175823,
+      "rmse": 1.9456238464859161,
+      "r2": 0.9496260482191314
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 9,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09842032967032968,
+      "rmse": 0.6685590129870017,
+      "r2": -0.7969731019368826
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 9,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.3696199633699635,
+      "rmse": 8.865092106606003,
+      "r2": 0.8078343956947228
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 9,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21767399267399265,
+      "rmse": 0.6011312214660335,
+      "r2": 0.9189182737201237
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 9,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8082989926739926,
+      "rmse": 1.1078646796209581,
+      "r2": -0.4120638851296421
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 9,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.76556776556777,
+      "rmse": 103.72559291888201,
+      "r2": -0.2982195484140049,
+      "angular_n": 8489,
+      "angular_rmse": 71.63756601566226
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 9,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07417582417582418,
+      "rmse": 0.2723523897009611,
+      "r2": -0.6393210385104893,
+      "brier": 0.07417582417582418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 10,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.05654761904762,
+      "rmse": 36.30366117925732,
+      "r2": 0.5486783317849662
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 10,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4234088827838827,
+      "rmse": 1.9461132839378632,
+      "r2": 0.9495980105806349
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 10,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09844322344322344,
+      "rmse": 0.6685624373240937,
+      "r2": -0.7969767994597432
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 10,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.370764652014652,
+      "rmse": 8.866641449053896,
+      "r2": 0.8077694743919418
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 10,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21770833333333334,
+      "rmse": 0.6011512154880699,
+      "r2": 0.9189127953962911
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 10,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8082955586080587,
+      "rmse": 1.1078634242352448,
+      "r2": -0.41221810128591474
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 10,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.76980311355311,
+      "rmse": 103.727899914613,
+      "r2": -0.29792765454625036,
+      "angular_n": 8489,
+      "angular_rmse": 71.64100351321012
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 10,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07429029304029304,
+      "rmse": 0.27256245713651217,
+      "r2": -0.6381009615384616,
+      "brier": 0.07429029304029304
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 11,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.064903846153847,
+      "rmse": 36.31804432243831,
+      "r2": 0.5479395247109935
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 11,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4238095238095236,
+      "rmse": 1.9465764301806385,
+      "r2": 0.9495707479617602
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 11,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09845467032967033,
+      "rmse": 0.6685632934056261,
+      "r2": -0.7969823187299137
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 11,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.37293956043956,
+      "rmse": 8.86946184837916,
+      "r2": 0.807652000437736
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 11,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.2177255036630037,
+      "rmse": 0.6011562138896749,
+      "r2": 0.9189123489639066
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 11,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8082509157509158,
+      "rmse": 1.1078438803309847,
+      "r2": -0.4122738245369637
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 11,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.79555860805861,
+      "rmse": 103.76575854548622,
+      "r2": -0.29868435969495244,
+      "angular_n": 8489,
+      "angular_rmse": 71.64710772743173
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 11,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07429029304029304,
+      "rmse": 0.27256245713651217,
+      "r2": -0.6381009615384616,
+      "brier": 0.07429029304029304
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 12,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.073603479853478,
+      "rmse": 36.33241389517836,
+      "r2": 0.5472055271593335
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 12,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4242559523809524,
+      "rmse": 1.9470694495553929,
+      "r2": 0.9495427996030649
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 12,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09846611721611723,
+      "rmse": 0.6685641494860624,
+      "r2": -0.7969878398989725
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 12,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.375228937728938,
+      "rmse": 8.872558736621501,
+      "r2": 0.8075257254042165
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 12,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21773122710622708,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 12,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8082200091575092,
+      "rmse": 1.1078286758339486,
+      "r2": -0.4123681125530916
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 12,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.82360347985347,
+      "rmse": 103.80291415111493,
+      "r2": -0.2994907312017945,
+      "angular_n": 8489,
+      "angular_rmse": 71.65514312224873
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 12,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07429029304029304,
+      "rmse": 0.27256245713651217,
+      "r2": -0.6381009615384616,
+      "brier": 0.07429029304029304
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 13,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.08253205128205,
+      "rmse": 36.346664410042685,
+      "r2": 0.5464789779609995
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 13,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4245192307692307,
+      "rmse": 1.9473736657712084,
+      "r2": 0.9495252853223174
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 13,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09846611721611723,
+      "rmse": 0.6685641494860625,
+      "r2": -0.7969878398989729
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 13,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.375915750915751,
+      "rmse": 8.873642392165085,
+      "r2": 0.8074826894437566
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 13,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21773122710622708,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 13,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8081410256410256,
+      "rmse": 1.1077869670138363,
+      "r2": -0.4122302239954534
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 13,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.85187728937728,
+      "rmse": 103.84362693642473,
+      "r2": -0.30034899535336423,
+      "angular_n": 8489,
+      "angular_rmse": 71.66080886969937
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 13,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07429029304029304,
+      "rmse": 0.27256245713651217,
+      "r2": -0.6381009615384616,
+      "brier": 0.07429029304029304
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 14,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.091346153846153,
+      "rmse": 36.36036313523295,
+      "r2": 0.545764854078649
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 14,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.424702380952381,
+      "rmse": 1.9474771178481467,
+      "r2": 0.9495173607020313
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 14,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09848901098901099,
+      "rmse": 0.6685675737968457,
+      "r2": -0.7969915524206337
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 14,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.376831501831502,
+      "rmse": 8.874364755679688,
+      "r2": 0.8074532820014129
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 14,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21773122710622708,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 14,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8081421703296704,
+      "rmse": 1.107787767829702,
+      "r2": -0.4120865809891341
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 14,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.88026556776556,
+      "rmse": 103.88735776982493,
+      "r2": -0.3012802042271425,
+      "angular_n": 8489,
+      "angular_rmse": 71.6644909954928
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 14,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.0744047619047619,
+      "rmse": 0.27277236279499045,
+      "r2": -0.6368873887547011,
+      "brier": 0.0744047619047619
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 15,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.100389194139193,
+      "rmse": 36.37416369895719,
+      "r2": 0.5450413178504514
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 15,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4245993589743589,
+      "rmse": 1.947432152137652,
+      "r2": 0.9495150204672242
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 15,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09852335164835166,
+      "rmse": 0.6685752784319824,
+      "r2": -0.7969861323296439
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 15,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.377174908424909,
+      "rmse": 8.874461496328486,
+      "r2": 0.807449084022974
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 15,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21773122710622708,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 15,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8081261446886447,
+      "rmse": 1.1077860318668344,
+      "r2": -0.41220237497653134
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 15,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.90212912087912,
+      "rmse": 103.92428595635604,
+      "r2": -0.302126713343315,
+      "angular_n": 8489,
+      "angular_rmse": 71.66574106705757
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 15,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07451923076923077,
+      "rmse": 0.2729821070495844,
+      "r2": -0.6356802737132017,
+      "brier": 0.07451923076923077
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 16,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.10966117216117,
+      "rmse": 36.38779859302959,
+      "r2": 0.5443125096172986
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 16,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4246336996336995,
+      "rmse": 1.9474400873384765,
+      "r2": 0.9495069782434138
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 16,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09856913919413919,
+      "rmse": 0.6685889753418898,
+      "r2": -0.7969642629876461
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 16,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.377403846153846,
+      "rmse": 8.874590482219798,
+      "r2": 0.8074377785654449
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 16,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21773122710622708,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 16,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8081341575091576,
+      "rmse": 1.1077868636827146,
+      "r2": -0.4121863668938608
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 16,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.90327380952381,
+      "rmse": 103.92523321111841,
+      "r2": -0.30212231077296736,
+      "angular_n": 8489,
+      "angular_rmse": 71.66715466543623
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 16,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07463369963369963,
+      "rmse": 0.27319169027204987,
+      "r2": -0.6344795704114674,
+      "brier": 0.07463369963369963
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 17,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.11904761904762,
+      "rmse": 36.401209827738924,
+      "r2": 0.5435682593370306
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 17,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.424576465201465,
+      "rmse": 1.9474327399314144,
+      "r2": 0.9494977734643617
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 17,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09863782051282052,
+      "rmse": 0.6686197923632883,
+      "r2": -0.7968875201811856
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 17,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.37809065934066,
+      "rmse": 8.875132202492626,
+      "r2": 0.8074079131153292
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 17,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21773122710622708,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 17,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.80808836996337,
+      "rmse": 1.1077781838340899,
+      "r2": -0.41207913316820166
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 17,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.92799908424908,
+      "rmse": 103.96995143445076,
+      "r2": -0.30314395991199317,
+      "angular_n": 8489,
+      "angular_rmse": 71.66526109475552
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 17,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.0747481684981685,
+      "rmse": 0.2734011128327178,
+      "r2": -0.6332852332852335,
+      "brier": 0.0747481684981685
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 18,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.128205128205128,
+      "rmse": 36.413786233222545,
+      "r2": 0.5428239564617475
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 18,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4247252747252748,
+      "rmse": 1.9475129721151478,
+      "r2": 0.9494816919498487
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 18,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09868360805860805,
+      "rmse": 0.6686334883613307,
+      "r2": -0.7968657358943498
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 18,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.378319597069597,
+      "rmse": 8.875235383557616,
+      "r2": 0.8073902898471741
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 18,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21773122710622708,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 18,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8081375915750916,
+      "rmse": 1.1077899584456283,
+      "r2": -0.412021340301731
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 18,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.95501373626374,
+      "rmse": 104.02138531801936,
+      "r2": -0.30429263194685974,
+      "angular_n": 8489,
+      "angular_rmse": 71.66159215917602
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 18,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07486263736263736,
+      "rmse": 0.2736103751005019,
+      "r2": -0.6320972172032628,
+      "brier": 0.07486263736263736
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 19,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.137248168498168,
+      "rmse": 36.425580526144905,
+      "r2": 0.5420783761549786
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 19,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.425,
+      "rmse": 1.947682242362988,
+      "r2": 0.9494611665526326
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 19,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09871794871794871,
+      "rmse": 0.6686411922369456,
+      "r2": -0.7968604170497176
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 19,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.378548534798535,
+      "rmse": 8.87531276856916,
+      "r2": 0.8073835904556459
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 19,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.2177312271062271,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 19,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8082234432234432,
+      "rmse": 1.107832194120423,
+      "r2": -0.412090246153187
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 19,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 70.98225732600733,
+      "rmse": 104.06825552784125,
+      "r2": -0.30534267071106536,
+      "angular_n": 8489,
+      "angular_rmse": 71.66179270620682
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 19,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07497710622710622,
+      "rmse": 0.2738194774429062,
+      "r2": -0.6309154774622145,
+      "brier": 0.07497710622710622
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 20,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.14606227106227,
+      "rmse": 36.43610494536626,
+      "r2": 0.5413585637337284
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 20,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4252403846153847,
+      "rmse": 1.9478241711796014,
+      "r2": 0.9494421299406024
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 20,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09874084249084249,
+      "rmse": 0.668644616153172,
+      "r2": -0.7968642127660885
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 20,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.378663003663004,
+      "rmse": 8.8753579095143,
+      "r2": 0.8073680517229478
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 20,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.2177312271062271,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 20,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8083356227106228,
+      "rmse": 1.1079000364845608,
+      "r2": -0.41223960855418373
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 20,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 71.0091575091575,
+      "rmse": 104.11386830417969,
+      "r2": -0.3063937197575517,
+      "angular_n": 8489,
+      "angular_rmse": 71.66251187639493
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 20,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07509157509157509,
+      "rmse": 0.2740284202260326,
+      "r2": -0.6297399697815864,
+      "brier": 0.07509157509157509
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 21,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.154647435897434,
+      "rmse": 36.44564640586571,
+      "r2": 0.5406553371425112
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 21,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.425412087912088,
+      "rmse": 1.9479519864185415,
+      "r2": 0.9494244186283909
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 21,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09875228937728939,
+      "rmse": 0.6686454721294891,
+      "r2": -0.7968697794826565
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 21,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.379235347985348,
+      "rmse": 8.875519125301333,
+      "r2": 0.8073507054746824
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 21,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.2177312271062271,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 21,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8084958791208792,
+      "rmse": 1.1080027323725583,
+      "r2": -0.41251809053639676
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 21,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 71.02861721611721,
+      "rmse": 104.14115328577991,
+      "r2": -0.3070857286109754,
+      "angular_n": 8489,
+      "angular_rmse": 71.67313009798143
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 21,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07509157509157509,
+      "rmse": 0.2740284202260326,
+      "r2": -0.6297399697815862,
+      "brier": 0.07509157509157509
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 22,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.162774725274726,
+      "rmse": 36.45378490727587,
+      "r2": 0.5399940776639065
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 22,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4254464285714286,
+      "rmse": 1.947974022681076,
+      "r2": 0.9494133142728419
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 22,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09876373626373626,
+      "rmse": 0.6686463281047105,
+      "r2": -0.7968753480977624
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 22,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.3799221611721615,
+      "rmse": 8.875828651404005,
+      "r2": 0.8073338184084989
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 22,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21773122710622708,
+      "rmse": 0.6011564519077621,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 22,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8086114926739927,
+      "rmse": 1.1080908996331558,
+      "r2": -0.4127418963701539
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 22,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 71.04635989010988,
+      "rmse": 104.16696135489451,
+      "r2": -0.30779605560045,
+      "angular_n": 8489,
+      "angular_rmse": 71.68273198798248
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 22,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07509157509157509,
+      "rmse": 0.2740284202260326,
+      "r2": -0.6297399697815862,
+      "brier": 0.07509157509157509
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 23,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.169871794871796,
+      "rmse": 36.46079295732504,
+      "r2": 0.5393721392779192
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 23,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4255036630036628,
+      "rmse": 1.9479901824485026,
+      "r2": 0.9494028042379663
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 23,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09876373626373627,
+      "rmse": 0.6686463281047104,
+      "r2": -0.7968753480977617
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 23,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.3803800366300365,
+      "rmse": 8.875983410407633,
+      "r2": 0.8073122194306956
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 23,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.21773122710622708,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 23,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8087225274725275,
+      "rmse": 1.108190597821016,
+      "r2": -0.41327108971785753
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 23,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 71.03170787545787,
+      "rmse": 104.15486398335865,
+      "r2": -0.30783543478577635,
+      "angular_n": 8489,
+      "angular_rmse": 71.66463975597391
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 23,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07509157509157509,
+      "rmse": 0.2740284202260326,
+      "r2": -0.6297399697815862,
+      "brier": 0.07509157509157509
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 24,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 25.175595238095237,
+      "rmse": 36.46628667828086,
+      "r2": 0.5388013107783687
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 24,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4254464285714286,
+      "rmse": 1.9479563936909912,
+      "r2": 0.9493965019366728
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 24,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09876373626373626,
+      "rmse": 0.6686463281047105,
+      "r2": -0.7968753480977624
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 24,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.380723443223443,
+      "rmse": 8.876041444338334,
+      "r2": 0.8072948167649869
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 24,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.2177312271062271,
+      "rmse": 0.6011564519077622,
+      "r2": 0.9189125073252744
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 24,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.8087328296703297,
+      "rmse": 1.1081962221367847,
+      "r2": -0.4136733753461852
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 24,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 71.0088141025641,
+      "rmse": 104.12672512631488,
+      "r2": -0.3072382917569587,
+      "angular_n": 8489,
+      "angular_rmse": 71.6509623632948
+    },
+    {
+      "family": "seasonal_naive",
+      "horizon": 24,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07509157509157509,
+      "rmse": 0.2740284202260326,
+      "r2": -0.6297399697815862,
+      "brier": 0.07509157509157509
+    },
+    {
+      "family": "ridge",
+      "horizon": 1,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 1.798356504030144,
+      "rmse": 2.997065241551206,
+      "r2": 0.9969474146472312
+    },
+    {
+      "family": "ridge",
+      "horizon": 1,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 0.8017875035061308,
+      "rmse": 1.0963912681041512,
+      "r2": 0.9840263427226107
+    },
+    {
+      "family": "ridge",
+      "horizon": 1,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.05288928793010135,
+      "rmse": 0.2841773759098108,
+      "r2": 0.6753311373974125
+    },
+    {
+      "family": "ridge",
+      "horizon": 1,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 2.8187884074750027,
+      "rmse": 3.8248377256478423,
+      "r2": 0.9642675170633591
+    },
+    {
+      "family": "ridge",
+      "horizon": 1,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.1528941024726605,
+      "rmse": 0.2782243377013143,
+      "r2": 0.9826321027570394
+    },
+    {
+      "family": "ridge",
+      "horizon": 1,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.2830032082034146,
+      "rmse": 0.39694852585940843,
+      "r2": 0.8187637568774524
+    },
+    {
+      "family": "ridge",
+      "horizon": 1,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 17.983285768637977,
+      "rmse": 51.44677489518468,
+      "r2": 0.6808202603384191,
+      "angular_n": 8489,
+      "angular_rmse": 18.47393607301603
+    },
+    {
+      "family": "ridge",
+      "horizon": 1,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.0669986466442949,
+      "rmse": 0.16741763369501322,
+      "r2": 0.3805531761167812,
+      "brier": 0.028028664072037628
+    },
+    {
+      "family": "ridge",
+      "horizon": 2,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 3.8497895235493,
+      "rmse": 5.97925015321321,
+      "r2": 0.9878405141776102
+    },
+    {
+      "family": "ridge",
+      "horizon": 2,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.0881493120174337,
+      "rmse": 1.4285002280140755,
+      "r2": 0.9728780404471102
+    },
+    {
+      "family": "ridge",
+      "horizon": 2,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.07656947461172825,
+      "rmse": 0.4027197047363543,
+      "r2": 0.3479702677418932
+    },
+    {
+      "family": "ridge",
+      "horizon": 2,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 3.917215109842722,
+      "rmse": 5.164527795071825,
+      "r2": 0.9348412990290311
+    },
+    {
+      "family": "ridge",
+      "horizon": 2,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.3194868147485578,
+      "rmse": 0.5330528229672402,
+      "r2": 0.9362474586350749
+    },
+    {
+      "family": "ridge",
+      "horizon": 2,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.44297835826478305,
+      "rmse": 0.5949540316591166,
+      "r2": 0.5928447296490607
+    },
+    {
+      "family": "ridge",
+      "horizon": 2,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 31.660901829385246,
+      "rmse": 68.47114972748399,
+      "r2": 0.43461574166597605,
+      "angular_n": 8489,
+      "angular_rmse": 32.31713315844393
+    },
+    {
+      "family": "ridge",
+      "horizon": 2,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07579322775032182,
+      "rmse": 0.1818100665204039,
+      "r2": 0.2694709621319189,
+      "brier": 0.033054900288153694
+    },
+    {
+      "family": "ridge",
+      "horizon": 3,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 5.530928251304415,
+      "rmse": 8.269698511845789,
+      "r2": 0.9767210396857579
+    },
+    {
+      "family": "ridge",
+      "horizon": 3,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.1918808083423134,
+      "rmse": 1.5397277945128056,
+      "r2": 0.9684839257255083
+    },
+    {
+      "family": "ridge",
+      "horizon": 3,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.08508490347846265,
+      "rmse": 0.44608659047174354,
+      "r2": 0.19998119250678115
+    },
+    {
+      "family": "ridge",
+      "horizon": 3,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 4.530540132265731,
+      "rmse": 5.8720585880595335,
+      "r2": 0.9157549082165843
+    },
+    {
+      "family": "ridge",
+      "horizon": 3,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.45194303441100425,
+      "rmse": 0.7304864474353326,
+      "r2": 0.8802759685495827
+    },
+    {
+      "family": "ridge",
+      "horizon": 3,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.5284905285691267,
+      "rmse": 0.6992329899896713,
+      "r2": 0.4376275888412342
+    },
+    {
+      "family": "ridge",
+      "horizon": 3,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 41.00924607887565,
+      "rmse": 77.83081135893161,
+      "r2": 0.2694222330395539,
+      "angular_n": 8489,
+      "angular_rmse": 41.841315153332346
+    },
+    {
+      "family": "ridge",
+      "horizon": 3,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07950045156078826,
+      "rmse": 0.1864532769110746,
+      "r2": 0.23168082338869211,
+      "brier": 0.03476482447087787
+    },
+    {
+      "family": "ridge",
+      "horizon": 4,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 6.672117640085807,
+      "rmse": 9.855082319739687,
+      "r2": 0.9669112559449498
+    },
+    {
+      "family": "ridge",
+      "horizon": 4,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.3870434869221444,
+      "rmse": 1.7612921680454028,
+      "r2": 0.9587538973593651
+    },
+    {
+      "family": "ridge",
+      "horizon": 4,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.08866834293776267,
+      "rmse": 0.46560480611872085,
+      "r2": 0.1284410454451107
+    },
+    {
+      "family": "ridge",
+      "horizon": 4,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 5.148358005767672,
+      "rmse": 6.5993076026511766,
+      "r2": 0.8935855399239656
+    },
+    {
+      "family": "ridge",
+      "horizon": 4,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.523174229274186,
+      "rmse": 0.8450162985410273,
+      "r2": 0.8397918427257066
+    },
+    {
+      "family": "ridge",
+      "horizon": 4,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.5729505892089216,
+      "rmse": 0.7563436147022885,
+      "r2": 0.34200115166987277
+    },
+    {
+      "family": "ridge",
+      "horizon": 4,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 47.186584016522964,
+      "rmse": 83.71590908644468,
+      "r2": 0.15465604346165984,
+      "angular_n": 8489,
+      "angular_rmse": 47.89379139420539
+    },
+    {
+      "family": "ridge",
+      "horizon": 4,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08181127280193802,
+      "rmse": 0.1900440692108309,
+      "r2": 0.20180266422519322,
+      "brier": 0.03611674824221108
+    },
+    {
+      "family": "ridge",
+      "horizon": 5,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 7.484214062871936,
+      "rmse": 11.02208587360099,
+      "r2": 0.9585751655182576
+    },
+    {
+      "family": "ridge",
+      "horizon": 5,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4628897733036812,
+      "rmse": 1.8482817813330763,
+      "r2": 0.9545698754624999
+    },
+    {
+      "family": "ridge",
+      "horizon": 5,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09019072831345626,
+      "rmse": 0.4743652412083841,
+      "r2": 0.0953354387690416
+    },
+    {
+      "family": "ridge",
+      "horizon": 5,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 5.446375632917677,
+      "rmse": 6.998083959420753,
+      "r2": 0.8803152886874188
+    },
+    {
+      "family": "ridge",
+      "horizon": 5,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5420719479975061,
+      "rmse": 0.8816285427075352,
+      "r2": 0.8256096627275221
+    },
+    {
+      "family": "ridge",
+      "horizon": 5,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.5950918091449762,
+      "rmse": 0.7880828475103803,
+      "r2": 0.2856457890926152
+    },
+    {
+      "family": "ridge",
+      "horizon": 5,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 50.79973496971328,
+      "rmse": 86.20653331097722,
+      "r2": 0.10348867821908503,
+      "angular_n": 8489,
+      "angular_rmse": 51.850758336256405
+    },
+    {
+      "family": "ridge",
+      "horizon": 5,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08274355937326355,
+      "rmse": 0.19199799935343315,
+      "r2": 0.1853050230840957,
+      "brier": 0.03686323175572091
+    },
+    {
+      "family": "ridge",
+      "horizon": 6,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 8.210937742788834,
+      "rmse": 12.023393345122486,
+      "r2": 0.9506646648762617
+    },
+    {
+      "family": "ridge",
+      "horizon": 6,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4972562266788563,
+      "rmse": 1.8980625717253317,
+      "r2": 0.9520794087289326
+    },
+    {
+      "family": "ridge",
+      "horizon": 6,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09090014381492051,
+      "rmse": 0.47984356816681517,
+      "r2": 0.07431928535201526
+    },
+    {
+      "family": "ridge",
+      "horizon": 6,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 5.636158561445494,
+      "rmse": 7.272428318750778,
+      "r2": 0.8707175516638512
+    },
+    {
+      "family": "ridge",
+      "horizon": 6,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5537615153554692,
+      "rmse": 0.8999317485402725,
+      "r2": 0.818294844882602
+    },
+    {
+      "family": "ridge",
+      "horizon": 6,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6062294149312608,
+      "rmse": 0.8076610554305634,
+      "r2": 0.24977321694582733
+    },
+    {
+      "family": "ridge",
+      "horizon": 6,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 53.87384417249704,
+      "rmse": 89.32506937520225,
+      "r2": 0.037329204893308154,
+      "angular_n": 8489,
+      "angular_rmse": 54.57034332902687
+    },
+    {
+      "family": "ridge",
+      "horizon": 6,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08357124792507162,
+      "rmse": 0.19361255442795802,
+      "r2": 0.17154549916434303,
+      "brier": 0.03748582123211901
+    },
+    {
+      "family": "ridge",
+      "horizon": 7,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 8.996876652901925,
+      "rmse": 13.057717232566542,
+      "r2": 0.9417620063420901
+    },
+    {
+      "family": "ridge",
+      "horizon": 7,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.5052444475080355,
+      "rmse": 1.9105144350172718,
+      "r2": 0.9514384545790961
+    },
+    {
+      "family": "ridge",
+      "horizon": 7,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.091779619430733,
+      "rmse": 0.485959971170393,
+      "r2": 0.05057020780382182
+    },
+    {
+      "family": "ridge",
+      "horizon": 7,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 5.8089624360905745,
+      "rmse": 7.513765178080343,
+      "r2": 0.8619660185623855
+    },
+    {
+      "family": "ridge",
+      "horizon": 7,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.586381668182852,
+      "rmse": 0.9437143879058146,
+      "r2": 0.8001807034908085
+    },
+    {
+      "family": "ridge",
+      "horizon": 7,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6173071164149612,
+      "rmse": 0.8220865215948038,
+      "r2": 0.22267384438173832
+    },
+    {
+      "family": "ridge",
+      "horizon": 7,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 56.17058758973158,
+      "rmse": 91.79297734032036,
+      "r2": -0.016695247577038996,
+      "angular_n": 8489,
+      "angular_rmse": 56.513221264841
+    },
+    {
+      "family": "ridge",
+      "horizon": 7,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08448561837082667,
+      "rmse": 0.1954096174383512,
+      "r2": 0.15609511468641446,
+      "brier": 0.03818491858740277
+    },
+    {
+      "family": "ridge",
+      "horizon": 8,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 9.838629832773812,
+      "rmse": 14.186296870335013,
+      "r2": 0.931200775458651
+    },
+    {
+      "family": "ridge",
+      "horizon": 8,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.5348461882314497,
+      "rmse": 1.9499357083303905,
+      "r2": 0.9494067607818735
+    },
+    {
+      "family": "ridge",
+      "horizon": 8,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09190810393447671,
+      "rmse": 0.48781646232002124,
+      "r2": 0.04330173779338364
+    },
+    {
+      "family": "ridge",
+      "horizon": 8,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 5.969329066837282,
+      "rmse": 7.743868953513118,
+      "r2": 0.8533711059045312
+    },
+    {
+      "family": "ridge",
+      "horizon": 8,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6078393473670609,
+      "rmse": 0.9714133327849943,
+      "r2": 0.7882703310481075
+    },
+    {
+      "family": "ridge",
+      "horizon": 8,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6242425078005663,
+      "rmse": 0.8328111661128902,
+      "r2": 0.20217671643581459
+    },
+    {
+      "family": "ridge",
+      "horizon": 8,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 57.29562958045345,
+      "rmse": 92.67989895172792,
+      "r2": -0.03649342369899178,
+      "angular_n": 8489,
+      "angular_rmse": 57.48603062021534
+    },
+    {
+      "family": "ridge",
+      "horizon": 8,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08509148832695876,
+      "rmse": 0.19702432046438653,
+      "r2": 0.14209083261917443,
+      "brier": 0.03881858285445328
+    },
+    {
+      "family": "ridge",
+      "horizon": 9,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 10.687197975041595,
+      "rmse": 15.377042445163452,
+      "r2": 0.9190969294823161
+    },
+    {
+      "family": "ridge",
+      "horizon": 9,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.5549499648416494,
+      "rmse": 1.9819438722039906,
+      "r2": 0.9477277777559296
+    },
+    {
+      "family": "ridge",
+      "horizon": 9,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0926550254057093,
+      "rmse": 0.4884320849829475,
+      "r2": 0.040885514425446856
+    },
+    {
+      "family": "ridge",
+      "horizon": 9,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.058488517387632,
+      "rmse": 7.863352839242231,
+      "r2": 0.8488094389854641
+    },
+    {
+      "family": "ridge",
+      "horizon": 9,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5832715445698924,
+      "rmse": 0.9423783853000932,
+      "r2": 0.8007331527156427
+    },
+    {
+      "family": "ridge",
+      "horizon": 9,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6319494640854351,
+      "rmse": 0.8433511725093268,
+      "r2": 0.18172775884878722
+    },
+    {
+      "family": "ridge",
+      "horizon": 9,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 58.31290973417268,
+      "rmse": 93.74682006585839,
+      "r2": -0.06044801302580627,
+      "angular_n": 8489,
+      "angular_rmse": 58.26457504393192
+    },
+    {
+      "family": "ridge",
+      "horizon": 9,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08581837201736318,
+      "rmse": 0.19840180850611328,
+      "r2": 0.13005281893771026,
+      "brier": 0.03936327761849644
+    },
+    {
+      "family": "ridge",
+      "horizon": 10,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 11.504169411430041,
+      "rmse": 16.51540692191992,
+      "r2": 0.906596340586943
+    },
+    {
+      "family": "ridge",
+      "horizon": 10,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.494745322582267,
+      "rmse": 1.9230079341410824,
+      "r2": 0.9507877074770404
+    },
+    {
+      "family": "ridge",
+      "horizon": 10,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09359805353227978,
+      "rmse": 0.4897541296403058,
+      "r2": 0.035694289691657
+    },
+    {
+      "family": "ridge",
+      "horizon": 10,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.024061934559525,
+      "rmse": 7.850585735397155,
+      "r2": 0.8493017595151341
+    },
+    {
+      "family": "ridge",
+      "horizon": 10,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5792390313225712,
+      "rmse": 0.913422048544908,
+      "r2": 0.8127905140131182
+    },
+    {
+      "family": "ridge",
+      "horizon": 10,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6412777140083081,
+      "rmse": 0.8539695954289951,
+      "r2": 0.16089918743767007
+    },
+    {
+      "family": "ridge",
+      "horizon": 10,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 59.19784642179393,
+      "rmse": 94.30781108503655,
+      "r2": -0.07288863576687765,
+      "angular_n": 8489,
+      "angular_rmse": 59.23231632656173
+    },
+    {
+      "family": "ridge",
+      "horizon": 10,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.086922406191725,
+      "rmse": 0.19999679649066063,
+      "r2": 0.11802825472608547,
+      "brier": 0.03999871860652673
+    },
+    {
+      "family": "ridge",
+      "horizon": 11,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 12.24032956866132,
+      "rmse": 17.50078634072961,
+      "r2": 0.8950296236815761
+    },
+    {
+      "family": "ridge",
+      "horizon": 11,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.5739880456693425,
+      "rmse": 2.0101825376861084,
+      "r2": 0.9462212630938688
+    },
+    {
+      "family": "ridge",
+      "horizon": 11,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09390186758306712,
+      "rmse": 0.4898645542745421,
+      "r2": 0.03525890509951868
+    },
+    {
+      "family": "ridge",
+      "horizon": 11,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.21455603825559,
+      "rmse": 8.07813001638272,
+      "r2": 0.8404433859250015
+    },
+    {
+      "family": "ridge",
+      "horizon": 11,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6243683889087243,
+      "rmse": 0.9636957549486737,
+      "r2": 0.791618130218555
+    },
+    {
+      "family": "ridge",
+      "horizon": 11,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.646679574643712,
+      "rmse": 0.8606640916970586,
+      "r2": 0.1476280458376722
+    },
+    {
+      "family": "ridge",
+      "horizon": 11,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 59.83341927530947,
+      "rmse": 94.55011590323508,
+      "r2": -0.07825035799395108,
+      "angular_n": 8489,
+      "angular_rmse": 59.90236502630094
+    },
+    {
+      "family": "ridge",
+      "horizon": 11,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08756235777093177,
+      "rmse": 0.2007881041883563,
+      "r2": 0.11103522562262924,
+      "brier": 0.04031586278355422
+    },
+    {
+      "family": "ridge",
+      "horizon": 12,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 12.922255690685192,
+      "rmse": 18.38188041932674,
+      "r2": 0.8840975853327719
+    },
+    {
+      "family": "ridge",
+      "horizon": 12,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.5975113679492297,
+      "rmse": 2.028633646048353,
+      "r2": 0.945226875774756
+    },
+    {
+      "family": "ridge",
+      "horizon": 12,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09380523588427563,
+      "rmse": 0.4903204913646598,
+      "r2": 0.03346172653324775
+    },
+    {
+      "family": "ridge",
+      "horizon": 12,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.270283857580137,
+      "rmse": 8.1359520372162,
+      "r2": 0.8381578330310524
+    },
+    {
+      "family": "ridge",
+      "horizon": 12,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6614783711092331,
+      "rmse": 1.028458769120851,
+      "r2": 0.7626700117685199
+    },
+    {
+      "family": "ridge",
+      "horizon": 12,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.652155626380729,
+      "rmse": 0.8665203955248173,
+      "r2": 0.1359074171692064
+    },
+    {
+      "family": "ridge",
+      "horizon": 12,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 60.927674442363596,
+      "rmse": 95.80218085530328,
+      "r2": -0.10689107380358465,
+      "angular_n": 8489,
+      "angular_rmse": 60.85865486488818
+    },
+    {
+      "family": "ridge",
+      "horizon": 12,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08784596750289597,
+      "rmse": 0.20160264088247495,
+      "r2": 0.10380807292212091,
+      "brier": 0.04064362481078816
+    },
+    {
+      "family": "ridge",
+      "horizon": 13,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 13.579631752673016,
+      "rmse": 19.259174082157195,
+      "r2": 0.8726662240316593
+    },
+    {
+      "family": "ridge",
+      "horizon": 13,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.6166914058600028,
+      "rmse": 2.0432974597669613,
+      "r2": 0.9444302456081709
+    },
+    {
+      "family": "ridge",
+      "horizon": 13,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0941982531799324,
+      "rmse": 0.4900324898874043,
+      "r2": 0.03459683185098128
+    },
+    {
+      "family": "ridge",
+      "horizon": 13,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.330761010131911,
+      "rmse": 8.224689776706766,
+      "r2": 0.8346116202351249
+    },
+    {
+      "family": "ridge",
+      "horizon": 13,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6399140121027408,
+      "rmse": 1.0019992299719869,
+      "r2": 0.7747246764050826
+    },
+    {
+      "family": "ridge",
+      "horizon": 13,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.655657826146007,
+      "rmse": 0.8691008362066928,
+      "r2": 0.13077274653721094
+    },
+    {
+      "family": "ridge",
+      "horizon": 13,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 62.430340693607555,
+      "rmse": 97.43578092188021,
+      "r2": -0.14481990111021448,
+      "angular_n": 8489,
+      "angular_rmse": 61.815499849017534
+    },
+    {
+      "family": "ridge",
+      "horizon": 13,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08833325975200772,
+      "rmse": 0.20225187708008846,
+      "r2": 0.09802662969765619,
+      "brier": 0.040905821782419215
+    },
+    {
+      "family": "ridge",
+      "horizon": 14,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 14.243842648690483,
+      "rmse": 20.161982576983693,
+      "r2": 0.8603339725490924
+    },
+    {
+      "family": "ridge",
+      "horizon": 14,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.6348757385196506,
+      "rmse": 2.0645408595800028,
+      "r2": 0.9432658842879251
+    },
+    {
+      "family": "ridge",
+      "horizon": 14,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09466199015689902,
+      "rmse": 0.4897293940738748,
+      "r2": 0.03579859353110637
+    },
+    {
+      "family": "ridge",
+      "horizon": 14,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.419306588895821,
+      "rmse": 8.317364585592923,
+      "r2": 0.8308651713573759
+    },
+    {
+      "family": "ridge",
+      "horizon": 14,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5767982089806037,
+      "rmse": 0.9040340283017794,
+      "r2": 0.8166215057533507
+    },
+    {
+      "family": "ridge",
+      "horizon": 14,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6578251530513377,
+      "rmse": 0.8715506191338377,
+      "r2": 0.12595573670066706
+    },
+    {
+      "family": "ridge",
+      "horizon": 14,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 64.20472735330084,
+      "rmse": 99.56821121818402,
+      "r2": -0.1953272809065827,
+      "angular_n": 8489,
+      "angular_rmse": 62.83929107864997
+    },
+    {
+      "family": "ridge",
+      "horizon": 14,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08904458177769319,
+      "rmse": 0.2029316968577073,
+      "r2": 0.09402159665704612,
+      "brier": 0.04118127358954841
+    },
+    {
+      "family": "ridge",
+      "horizon": 15,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 14.921537672160776,
+      "rmse": 21.07445052789722,
+      "r2": 0.8472791109638075
+    },
+    {
+      "family": "ridge",
+      "horizon": 15,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.651131295782267,
+      "rmse": 2.087000307892626,
+      "r2": 0.9420194222051366
+    },
+    {
+      "family": "ridge",
+      "horizon": 15,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09469609047824654,
+      "rmse": 0.4902568775433177,
+      "r2": 0.033745593291800824
+    },
+    {
+      "family": "ridge",
+      "horizon": 15,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.510218153943517,
+      "rmse": 8.435687303754658,
+      "r2": 0.8260187224177284
+    },
+    {
+      "family": "ridge",
+      "horizon": 15,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5280771125928492,
+      "rmse": 0.8419416167052995,
+      "r2": 0.8409466573575319
+    },
+    {
+      "family": "ridge",
+      "horizon": 15,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6599247364717497,
+      "rmse": 0.8742888558248247,
+      "r2": 0.12038008534645606
+    },
+    {
+      "family": "ridge",
+      "horizon": 15,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 65.52455742826639,
+      "rmse": 100.60866734949239,
+      "r2": -0.22036556027906085,
+      "angular_n": 8489,
+      "angular_rmse": 64.18356169822346
+    },
+    {
+      "family": "ridge",
+      "horizon": 15,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08957515363687205,
+      "rmse": 0.20356672190585698,
+      "r2": 0.09041431011604584,
+      "brier": 0.04143941026749651
+    },
+    {
+      "family": "ridge",
+      "horizon": 16,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 15.596035640185182,
+      "rmse": 21.971386325287472,
+      "r2": 0.8338614320202049
+    },
+    {
+      "family": "ridge",
+      "horizon": 16,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.7005588648858894,
+      "rmse": 2.1501954331115964,
+      "r2": 0.938445611543284
+    },
+    {
+      "family": "ridge",
+      "horizon": 16,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09526429873939699,
+      "rmse": 0.4911478091337258,
+      "r2": 0.03028203738235513
+    },
+    {
+      "family": "ridge",
+      "horizon": 16,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.657948606473912,
+      "rmse": 8.63423093126216,
+      "r2": 0.8177272423053437
+    },
+    {
+      "family": "ridge",
+      "horizon": 16,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5341969585891998,
+      "rmse": 0.8619896997285752,
+      "r2": 0.8332818051785208
+    },
+    {
+      "family": "ridge",
+      "horizon": 16,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6624469959474771,
+      "rmse": 0.8771330058333856,
+      "r2": 0.11465915718038144
+    },
+    {
+      "family": "ridge",
+      "horizon": 16,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 66.5685036261592,
+      "rmse": 101.24541663951184,
+      "r2": -0.23583505085655143,
+      "angular_n": 8489,
+      "angular_rmse": 65.3278308896345
+    },
+    {
+      "family": "ridge",
+      "horizon": 16,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09005970033886167,
+      "rmse": 0.2040659640348734,
+      "r2": 0.08801923889301799,
+      "brier": 0.04164291767748224
+    },
+    {
+      "family": "ridge",
+      "horizon": 17,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 16.233518486851167,
+      "rmse": 22.857093049381678,
+      "r2": 0.8200357692257007
+    },
+    {
+      "family": "ridge",
+      "horizon": 17,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.7166773317639512,
+      "rmse": 2.169473845537663,
+      "r2": 0.937324987508589
+    },
+    {
+      "family": "ridge",
+      "horizon": 17,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09596737703122328,
+      "rmse": 0.4917956151940001,
+      "r2": 0.027853447719863422
+    },
+    {
+      "family": "ridge",
+      "horizon": 17,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.76233082862468,
+      "rmse": 8.771490617505505,
+      "r2": 0.8118797342725677
+    },
+    {
+      "family": "ridge",
+      "horizon": 17,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5680745042039067,
+      "rmse": 0.8943470934408655,
+      "r2": 0.820530337356784
+    },
+    {
+      "family": "ridge",
+      "horizon": 17,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6648578826773429,
+      "rmse": 0.8795139714478017,
+      "r2": 0.10989978731630978
+    },
+    {
+      "family": "ridge",
+      "horizon": 17,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 67.52257580816095,
+      "rmse": 102.19992037414652,
+      "r2": -0.2591510386427933,
+      "angular_n": 8489,
+      "angular_rmse": 66.20505781903725
+    },
+    {
+      "family": "ridge",
+      "horizon": 17,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09063615409987079,
+      "rmse": 0.20482984707005525,
+      "r2": 0.08325624289287292,
+      "brier": 0.041955266250742224
+    },
+    {
+      "family": "ridge",
+      "horizon": 18,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 16.834458159531533,
+      "rmse": 23.751713550614628,
+      "r2": 0.8054901127658628
+    },
+    {
+      "family": "ridge",
+      "horizon": 18,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.712648361643146,
+      "rmse": 2.160947313942271,
+      "r2": 0.9378019977802018
+    },
+    {
+      "family": "ridge",
+      "horizon": 18,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09737707329165382,
+      "rmse": 0.4922659721879696,
+      "r2": 0.02604473165966703
+    },
+    {
+      "family": "ridge",
+      "horizon": 18,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.813039358425406,
+      "rmse": 8.845080812737349,
+      "r2": 0.8086968909983474
+    },
+    {
+      "family": "ridge",
+      "horizon": 18,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5582167789713047,
+      "rmse": 0.8753171910472142,
+      "r2": 0.8280865869252532
+    },
+    {
+      "family": "ridge",
+      "horizon": 18,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6649438100652594,
+      "rmse": 0.8796900008394795,
+      "r2": 0.1095988278009753
+    },
+    {
+      "family": "ridge",
+      "horizon": 18,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 68.21718771856162,
+      "rmse": 103.10332912541644,
+      "r2": -0.2813717691490909,
+      "angular_n": 8489,
+      "angular_rmse": 66.63566546421701
+    },
+    {
+      "family": "ridge",
+      "horizon": 18,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09168780094068182,
+      "rmse": 0.20546111952564092,
+      "r2": 0.07967715683291088,
+      "brier": 0.0422142716367297
+    },
+    {
+      "family": "ridge",
+      "horizon": 19,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 17.33640381829721,
+      "rmse": 24.5369235248437,
+      "r2": 0.7922129837387817
+    },
+    {
+      "family": "ridge",
+      "horizon": 19,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.6382583611691892,
+      "rmse": 2.071897354953938,
+      "r2": 0.9428092916316132
+    },
+    {
+      "family": "ridge",
+      "horizon": 19,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09854403552505639,
+      "rmse": 0.49309499536665946,
+      "r2": 0.02278691228091967
+    },
+    {
+      "family": "ridge",
+      "horizon": 19,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.697876818534886,
+      "rmse": 8.736514041801211,
+      "r2": 0.8133610388886267
+    },
+    {
+      "family": "ridge",
+      "horizon": 19,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.4941618119659607,
+      "rmse": 0.7987255837855992,
+      "r2": 0.8568557071191335
+    },
+    {
+      "family": "ridge",
+      "horizon": 19,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6626967118900026,
+      "rmse": 0.8772134779718479,
+      "r2": 0.11462943124743741
+    },
+    {
+      "family": "ridge",
+      "horizon": 19,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 68.33327244029242,
+      "rmse": 103.3086571532263,
+      "r2": -0.2863567170248109,
+      "angular_n": 8489,
+      "angular_rmse": 66.85890699244393
+    },
+    {
+      "family": "ridge",
+      "horizon": 19,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09290114510510789,
+      "rmse": 0.2062871519588704,
+      "r2": 0.07434928807378705,
+      "brier": 0.04255438906330209
+    },
+    {
+      "family": "ridge",
+      "horizon": 20,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 17.72066657737938,
+      "rmse": 25.15311971373532,
+      "r2": 0.7814287098224262
+    },
+    {
+      "family": "ridge",
+      "horizon": 20,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.6385958179938147,
+      "rmse": 2.0828286637318856,
+      "r2": 0.9421908798829236
+    },
+    {
+      "family": "ridge",
+      "horizon": 20,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09923505021220069,
+      "rmse": 0.49354148808019827,
+      "r2": 0.021024355295682473
+    },
+    {
+      "family": "ridge",
+      "horizon": 20,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.763380104675682,
+      "rmse": 8.823996934998164,
+      "r2": 0.8095910916231877
+    },
+    {
+      "family": "ridge",
+      "horizon": 20,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.39903615654365904,
+      "rmse": 0.692909389633144,
+      "r2": 0.8922712204820655
+    },
+    {
+      "family": "ridge",
+      "horizon": 20,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.66053942249132,
+      "rmse": 0.875281628709663,
+      "r2": 0.11853948920996793
+    },
+    {
+      "family": "ridge",
+      "horizon": 20,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 68.49560728958306,
+      "rmse": 103.77008820839099,
+      "r2": -0.2977806369924594,
+      "angular_n": 8489,
+      "angular_rmse": 66.87929926003963
+    },
+    {
+      "family": "ridge",
+      "horizon": 20,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.0944167217719163,
+      "rmse": 0.2073894593369172,
+      "r2": 0.06652979245956525,
+      "brier": 0.04301038784405883
+    },
+    {
+      "family": "ridge",
+      "horizon": 21,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 18.143114291775586,
+      "rmse": 25.769790390289703,
+      "r2": 0.770348581630727
+    },
+    {
+      "family": "ridge",
+      "horizon": 21,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.5797115278603688,
+      "rmse": 2.018604414146461,
+      "r2": 0.9456891218699042
+    },
+    {
+      "family": "ridge",
+      "horizon": 21,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09994599320134033,
+      "rmse": 0.49366971544891064,
+      "r2": 0.020515065830754464
+    },
+    {
+      "family": "ridge",
+      "horizon": 21,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.638559722064376,
+      "rmse": 8.721463017982789,
+      "r2": 0.8139804532753275
+    },
+    {
+      "family": "ridge",
+      "horizon": 21,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.3019027213651431,
+      "rmse": 0.6064475911747794,
+      "r2": 0.9174788261010107
+    },
+    {
+      "family": "ridge",
+      "horizon": 21,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6593122790582069,
+      "rmse": 0.8749103020064458,
+      "r2": 0.11927684070412203
+    },
+    {
+      "family": "ridge",
+      "horizon": 21,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 68.5632285971342,
+      "rmse": 103.93126942781312,
+      "r2": -0.30182249229929026,
+      "angular_n": 8489,
+      "angular_rmse": 66.82741633117902
+    },
+    {
+      "family": "ridge",
+      "horizon": 21,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09549524498102298,
+      "rmse": 0.20795783187779426,
+      "r2": 0.061406235443448365,
+      "brier": 0.04324645983931294
+    },
+    {
+      "family": "ridge",
+      "horizon": 22,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 18.653844124978566,
+      "rmse": 26.498994491330695,
+      "r2": 0.7569268666507593
+    },
+    {
+      "family": "ridge",
+      "horizon": 22,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4383521213780353,
+      "rmse": 1.8713650371042938,
+      "r2": 0.9533139718831849
+    },
+    {
+      "family": "ridge",
+      "horizon": 22,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.1006261864702461,
+      "rmse": 0.49397324690316824,
+      "r2": 0.0193097000309298
+    },
+    {
+      "family": "ridge",
+      "horizon": 22,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.384445596824361,
+      "rmse": 8.453074556531108,
+      "r2": 0.8252500459741051
+    },
+    {
+      "family": "ridge",
+      "horizon": 22,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.24886643910870035,
+      "rmse": 0.5700612964051728,
+      "r2": 0.9270841473057774
+    },
+    {
+      "family": "ridge",
+      "horizon": 22,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.658762429171714,
+      "rmse": 0.8768797684295726,
+      "r2": 0.11530790127563695
+    },
+    {
+      "family": "ridge",
+      "horizon": 22,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 68.45970259062345,
+      "rmse": 103.80909894101804,
+      "r2": -0.2988257039956912,
+      "angular_n": 8489,
+      "angular_rmse": 66.79544733024943
+    },
+    {
+      "family": "ridge",
+      "horizon": 22,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09590598514142767,
+      "rmse": 0.20857912562026218,
+      "r2": 0.05578958206692375,
+      "brier": 0.04350525164451311
+    },
+    {
+      "family": "ridge",
+      "horizon": 23,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 19.257586245955263,
+      "rmse": 27.32314852511699,
+      "r2": 0.7413220151346174
+    },
+    {
+      "family": "ridge",
+      "horizon": 23,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4124475556775031,
+      "rmse": 1.8471718474670522,
+      "r2": 0.9545045964115121
+    },
+    {
+      "family": "ridge",
+      "horizon": 23,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.1011532744168264,
+      "rmse": 0.493707242963775,
+      "r2": 0.02036561650557467
+    },
+    {
+      "family": "ridge",
+      "horizon": 23,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.387228289835778,
+      "rmse": 8.465876472756701,
+      "r2": 0.8247068015488875
+    },
+    {
+      "family": "ridge",
+      "horizon": 23,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.24033465070554275,
+      "rmse": 0.5607398563872316,
+      "r2": 0.9294492396293884
+    },
+    {
+      "family": "ridge",
+      "horizon": 23,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6618424613674704,
+      "rmse": 0.8826399897529305,
+      "r2": 0.10347221656946937
+    },
+    {
+      "family": "ridge",
+      "horizon": 23,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 68.72194291830506,
+      "rmse": 103.95073353254769,
+      "r2": -0.30271407196507405,
+      "angular_n": 8489,
+      "angular_rmse": 67.03646367295869
+    },
+    {
+      "family": "ridge",
+      "horizon": 23,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09656140414749444,
+      "rmse": 0.20877199572613606,
+      "r2": 0.05404257924524647,
+      "brier": 0.04358574619947377
+    },
+    {
+      "family": "ridge",
+      "horizon": 24,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 19.935653491301338,
+      "rmse": 28.22624136889112,
+      "r2": 0.7236807874626819
+    },
+    {
+      "family": "ridge",
+      "horizon": 24,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.406052253759787,
+      "rmse": 1.84033065421284,
+      "r2": 0.9548337745172705
+    },
+    {
+      "family": "ridge",
+      "horizon": 24,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.10186494436570522,
+      "rmse": 0.4938718243283899,
+      "r2": 0.019712369304699662
+    },
+    {
+      "family": "ridge",
+      "horizon": 24,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.399805368273213,
+      "rmse": 8.497091552544147,
+      "r2": 0.823398109396713
+    },
+    {
+      "family": "ridge",
+      "horizon": 24,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.23837986288663718,
+      "rmse": 0.5604066073540944,
+      "r2": 0.9295330716812724
+    },
+    {
+      "family": "ridge",
+      "horizon": 24,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6661412373642291,
+      "rmse": 0.8891476638845328,
+      "r2": 0.08995360911910322
+    },
+    {
+      "family": "ridge",
+      "horizon": 24,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 69.46059742120387,
+      "rmse": 104.57526745113583,
+      "r2": -0.31852481984242265,
+      "angular_n": 8489,
+      "angular_rmse": 67.68390375043687
+    },
+    {
+      "family": "ridge",
+      "horizon": 24,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09760216493221754,
+      "rmse": 0.208962589082909,
+      "r2": 0.05231461284130179,
+      "brier": 0.04366536363623267
+    },
+    {
+      "family": "sarimax",
+      "horizon": 1,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 2.9212881808428928,
+      "rmse": 4.658729906024061,
+      "r2": 0.9926241769841258
+    },
+    {
+      "family": "sarimax",
+      "horizon": 1,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 0.8143136720621162,
+      "rmse": 1.1504316696219097,
+      "r2": 0.982412873661205
+    },
+    {
+      "family": "sarimax",
+      "horizon": 1,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.05080291932609257,
+      "rmse": 0.2821714861287878,
+      "r2": 0.6798983658792268
+    },
+    {
+      "family": "sarimax",
+      "horizon": 1,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 2.850754256450701,
+      "rmse": 4.0010898165894355,
+      "r2": 0.9608984685335339
+    },
+    {
+      "family": "sarimax",
+      "horizon": 1,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.25531336131256066,
+      "rmse": 0.40221877099652165,
+      "r2": 0.963702085298695
+    },
+    {
+      "family": "sarimax",
+      "horizon": 1,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.29678575547822517,
+      "rmse": 0.4160841534666599,
+      "r2": 0.8008689351179383
+    },
+    {
+      "family": "sarimax",
+      "horizon": 1,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 20.134057692602383,
+      "rmse": 55.243995502595055,
+      "r2": 0.6319649600799764,
+      "angular_n": 8489,
+      "angular_rmse": 19.79467292969153
+    },
+    {
+      "family": "sarimax",
+      "horizon": 1,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.05416254834980089,
+      "rmse": 0.15962209782107806,
+      "r2": 0.4368972343223002,
+      "brier": 0.025479214112801813
+    },
+    {
+      "family": "sarimax",
+      "horizon": 2,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 5.4758368695385995,
+      "rmse": 8.480425292698259,
+      "r2": 0.975539967524579
+    },
+    {
+      "family": "sarimax",
+      "horizon": 2,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.111826937133198,
+      "rmse": 1.5087519939754825,
+      "r2": 0.9697450701689068
+    },
+    {
+      "family": "sarimax",
+      "horizon": 2,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.07260473131648972,
+      "rmse": 0.38780131725875827,
+      "r2": 0.3953832143545353
+    },
+    {
+      "family": "sarimax",
+      "horizon": 2,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 4.0490334262055265,
+      "rmse": 5.460024442086012,
+      "r2": 0.9271716697427285
+    },
+    {
+      "family": "sarimax",
+      "horizon": 2,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.4340691017627456,
+      "rmse": 0.6826572437207165,
+      "r2": 0.8954407613548427
+    },
+    {
+      "family": "sarimax",
+      "horizon": 2,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.4519655587189967,
+      "rmse": 0.6148932690635609,
+      "r2": 0.5650966877695688
+    },
+    {
+      "family": "sarimax",
+      "horizon": 2,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 33.425632714994826,
+      "rmse": 70.74627269092213,
+      "r2": 0.39641894574140146,
+      "angular_n": 8489,
+      "angular_rmse": 33.796650840005725
+    },
+    {
+      "family": "sarimax",
+      "horizon": 2,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.07364821105894223,
+      "rmse": 0.1837735831777799,
+      "r2": 0.25360658643783285,
+      "brier": 0.03377272987400038
+    },
+    {
+      "family": "sarimax",
+      "horizon": 3,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 7.592200697180561,
+      "rmse": 11.508523100050216,
+      "r2": 0.9549158990127359
+    },
+    {
+      "family": "sarimax",
+      "horizon": 3,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.2121077934028737,
+      "rmse": 1.6462089944282927,
+      "r2": 0.9639741566153248
+    },
+    {
+      "family": "sarimax",
+      "horizon": 3,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.08278346666621708,
+      "rmse": 0.4356712248343078,
+      "r2": 0.2369032333560871
+    },
+    {
+      "family": "sarimax",
+      "horizon": 3,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 4.6643254231323805,
+      "rmse": 6.279637805954792,
+      "r2": 0.9036541442580167
+    },
+    {
+      "family": "sarimax",
+      "horizon": 3,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5428560099600348,
+      "rmse": 0.8617021570018009,
+      "r2": 0.833401392701504
+    },
+    {
+      "family": "sarimax",
+      "horizon": 3,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.5420392879398205,
+      "rmse": 0.7236496936001205,
+      "r2": 0.3976665921261987
+    },
+    {
+      "family": "sarimax",
+      "horizon": 3,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 43.155942059655736,
+      "rmse": 80.73888186455262,
+      "r2": 0.21380767970244174,
+      "angular_n": 8489,
+      "angular_rmse": 43.35802436470304
+    },
+    {
+      "family": "sarimax",
+      "horizon": 3,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08218281087861112,
+      "rmse": 0.19465867815281204,
+      "r2": 0.16256873329966126,
+      "brier": 0.03789200098020006
+    },
+    {
+      "family": "sarimax",
+      "horizon": 4,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 9.289627393737266,
+      "rmse": 13.875866409482516,
+      "r2": 0.9344036022770671
+    },
+    {
+      "family": "sarimax",
+      "horizon": 4,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.4587104146465357,
+      "rmse": 1.9562855403222064,
+      "r2": 0.9491156067716513
+    },
+    {
+      "family": "sarimax",
+      "horizon": 4,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0873685121254892,
+      "rmse": 0.46044009479632625,
+      "r2": 0.14766930415518298
+    },
+    {
+      "family": "sarimax",
+      "horizon": 4,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 5.499438280634829,
+      "rmse": 7.304728894198389,
+      "r2": 0.869619660780469
+    },
+    {
+      "family": "sarimax",
+      "horizon": 4,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5963063763985034,
+      "rmse": 0.9510605987821646,
+      "r2": 0.797058515225511
+    },
+    {
+      "family": "sarimax",
+      "horizon": 4,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.593835291998927,
+      "rmse": 0.7863088352308288,
+      "r2": 0.2888304470858425
+    },
+    {
+      "family": "sarimax",
+      "horizon": 4,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 49.94490118308216,
+      "rmse": 86.77292113122276,
+      "r2": 0.09179080929106631,
+      "angular_n": 8489,
+      "angular_rmse": 50.143956032935755
+    },
+    {
+      "family": "sarimax",
+      "horizon": 4,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08657290438912411,
+      "rmse": 0.20133244428879526,
+      "r2": 0.10416265239809153,
+      "brier": 0.04053475312330085
+    },
+    {
+      "family": "sarimax",
+      "horizon": 5,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 10.648070757487131,
+      "rmse": 15.78410728208105,
+      "r2": 0.9150480701123896
+    },
+    {
+      "family": "sarimax",
+      "horizon": 5,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.627059096397211,
+      "rmse": 2.162089863808041,
+      "r2": 0.9378336966170785
+    },
+    {
+      "family": "sarimax",
+      "horizon": 5,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0897375271222139,
+      "rmse": 0.4728836994410198,
+      "r2": 0.10097752718864794
+    },
+    {
+      "family": "sarimax",
+      "horizon": 5,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.041124867323787,
+      "rmse": 8.018546205303089,
+      "r2": 0.8428654625339494
+    },
+    {
+      "family": "sarimax",
+      "horizon": 5,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.607426597651821,
+      "rmse": 0.9703788255253954,
+      "r2": 0.7887319828988054
+    },
+    {
+      "family": "sarimax",
+      "horizon": 5,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6222945339398709,
+      "rmse": 0.8219552221343766,
+      "r2": 0.22291920357199269
+    },
+    {
+      "family": "sarimax",
+      "horizon": 5,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 54.538297129210896,
+      "rmse": 90.52178030692988,
+      "r2": 0.01148880918979911,
+      "angular_n": 8489,
+      "angular_rmse": 54.74526016074358
+    },
+    {
+      "family": "sarimax",
+      "horizon": 5,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08855516613231439,
+      "rmse": 0.20453280472041285,
+      "r2": 0.07545601047970774,
+      "brier": 0.04183366820679854
+    },
+    {
+      "family": "sarimax",
+      "horizon": 6,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 11.773180139719376,
+      "rmse": 17.402377483216394,
+      "r2": 0.896647462968265
+    },
+    {
+      "family": "sarimax",
+      "horizon": 6,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.757317798772337,
+      "rmse": 2.310850652983775,
+      "r2": 0.9289694995670466
+    },
+    {
+      "family": "sarimax",
+      "horizon": 6,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09138265239715546,
+      "rmse": 0.48223620856645105,
+      "r2": 0.06506484038194171
+    },
+    {
+      "family": "sarimax",
+      "horizon": 6,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.461253076139019,
+      "rmse": 8.505593413255006,
+      "r2": 0.8231561721590993
+    },
+    {
+      "family": "sarimax",
+      "horizon": 6,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5948502286682125,
+      "rmse": 0.9524793116184143,
+      "r2": 0.796455578412896
+    },
+    {
+      "family": "sarimax",
+      "horizon": 6,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6349203422048868,
+      "rmse": 0.840359974658972,
+      "r2": 0.18779623442110227
+    },
+    {
+      "family": "sarimax",
+      "horizon": 6,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 58.287452490480746,
+      "rmse": 94.12438895369972,
+      "r2": -0.06889590178141525,
+      "angular_n": 8489,
+      "angular_rmse": 58.132799680835895
+    },
+    {
+      "family": "sarimax",
+      "horizon": 6,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08961307864687347,
+      "rmse": 0.20647244017381428,
+      "r2": 0.05783750322053216,
+      "brier": 0.04263086855132931
+    },
+    {
+      "family": "sarimax",
+      "horizon": 7,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 12.780393075376518,
+      "rmse": 18.86476927049177,
+      "r2": 0.8784444252322057
+    },
+    {
+      "family": "sarimax",
+      "horizon": 7,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.8538444970854757,
+      "rmse": 2.4272428759607,
+      "r2": 0.9216176422995915
+    },
+    {
+      "family": "sarimax",
+      "horizon": 7,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09255259149215411,
+      "rmse": 0.48957162298199625,
+      "r2": 0.03640545258044159
+    },
+    {
+      "family": "sarimax",
+      "horizon": 7,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.790625188818391,
+      "rmse": 8.887266803034555,
+      "r2": 0.8068889101522143
+    },
+    {
+      "family": "sarimax",
+      "horizon": 7,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.580138875934784,
+      "rmse": 0.9310718521045777,
+      "r2": 0.8054986286662945
+    },
+    {
+      "family": "sarimax",
+      "horizon": 7,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6425673784094162,
+      "rmse": 0.8499509093588684,
+      "r2": 0.16908631604411806
+    },
+    {
+      "family": "sarimax",
+      "horizon": 7,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 60.94947152208967,
+      "rmse": 96.64102530115869,
+      "r2": -0.1269248043711706,
+      "angular_n": 8489,
+      "angular_rmse": 60.39538005750452
+    },
+    {
+      "family": "sarimax",
+      "horizon": 7,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09023697026749486,
+      "rmse": 0.20774327527662864,
+      "r2": 0.04620381538043572,
+      "brier": 0.043157268422661106
+    },
+    {
+      "family": "sarimax",
+      "horizon": 8,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 13.709826277632008,
+      "rmse": 20.24913998419948,
+      "r2": 0.8598288550364291
+    },
+    {
+      "family": "sarimax",
+      "horizon": 8,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 1.9466539119792832,
+      "rmse": 2.5369812652528654,
+      "r2": 0.9143580748398794
+    },
+    {
+      "family": "sarimax",
+      "horizon": 8,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09324787773633868,
+      "rmse": 0.4928457368621799,
+      "r2": 0.023473374860526253
+    },
+    {
+      "family": "sarimax",
+      "horizon": 8,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 7.07616259628612,
+      "rmse": 9.23292725519726,
+      "r2": 0.7915593605640376
+    },
+    {
+      "family": "sarimax",
+      "horizon": 8,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5779604582919917,
+      "rmse": 0.9262286304836681,
+      "r2": 0.8075091895018045
+    },
+    {
+      "family": "sarimax",
+      "horizon": 8,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6496361473618274,
+      "rmse": 0.8577457006042734,
+      "r2": 0.15368755467997686
+    },
+    {
+      "family": "sarimax",
+      "horizon": 8,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 62.458759284011165,
+      "rmse": 97.67666327670261,
+      "r2": -0.15126970955099628,
+      "angular_n": 8489,
+      "angular_rmse": 61.753836391567944
+    },
+    {
+      "family": "sarimax",
+      "horizon": 8,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09055608299235333,
+      "rmse": 0.20842095170573152,
+      "r2": 0.03997093548534103,
+      "brier": 0.04343929310992287
+    },
+    {
+      "family": "sarimax",
+      "horizon": 9,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 14.619626461124358,
+      "rmse": 21.589504719883905,
+      "r2": 0.8405205470685855
+    },
+    {
+      "family": "sarimax",
+      "horizon": 9,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.07711406890144,
+      "rmse": 2.6856649613529906,
+      "r2": 0.9040175287767751
+    },
+    {
+      "family": "sarimax",
+      "horizon": 9,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09369080006370087,
+      "rmse": 0.4942172972663727,
+      "r2": 0.01803058073925945
+    },
+    {
+      "family": "sarimax",
+      "horizon": 9,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 7.440707604525546,
+      "rmse": 9.67282398580415,
+      "r2": 0.7712212294600821
+    },
+    {
+      "family": "sarimax",
+      "horizon": 9,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5869468138593144,
+      "rmse": 0.938789276563827,
+      "r2": 0.8022481035448831
+    },
+    {
+      "family": "sarimax",
+      "horizon": 9,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6544233376178054,
+      "rmse": 0.8638250425174296,
+      "r2": 0.14151543186436932
+    },
+    {
+      "family": "sarimax",
+      "horizon": 9,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 64.26527714016107,
+      "rmse": 99.97271647060427,
+      "r2": -0.20597770283887828,
+      "angular_n": 8489,
+      "angular_rmse": 62.615967863207445
+    },
+    {
+      "family": "sarimax",
+      "horizon": 9,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09075059308752734,
+      "rmse": 0.20884913454591408,
+      "r2": 0.03602229001613999,
+      "brier": 0.04361796100057732
+    },
+    {
+      "family": "sarimax",
+      "horizon": 10,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 15.484147902765137,
+      "rmse": 22.88255069415492,
+      "r2": 0.8206942567334078
+    },
+    {
+      "family": "sarimax",
+      "horizon": 10,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.079251926329668,
+      "rmse": 2.695561723877282,
+      "r2": 0.9033036666163914
+    },
+    {
+      "family": "sarimax",
+      "horizon": 10,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0940609360854832,
+      "rmse": 0.49491271146583743,
+      "r2": 0.015273235300146792
+    },
+    {
+      "family": "sarimax",
+      "horizon": 10,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 7.509778176420246,
+      "rmse": 9.774244564591339,
+      "r2": 0.7664012777870278
+    },
+    {
+      "family": "sarimax",
+      "horizon": 10,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5998067687984097,
+      "rmse": 0.9565510055322813,
+      "r2": 0.7946942395844028
+    },
+    {
+      "family": "sarimax",
+      "horizon": 10,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6585294139758509,
+      "rmse": 0.8694330753075162,
+      "r2": 0.13023557480010206
+    },
+    {
+      "family": "sarimax",
+      "horizon": 10,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 64.89055537238114,
+      "rmse": 100.11910135031651,
+      "r2": -0.20918625293111703,
+      "angular_n": 8489,
+      "angular_rmse": 63.637142140383176
+    },
+    {
+      "family": "sarimax",
+      "horizon": 10,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09099330759113665,
+      "rmse": 0.2094112256943229,
+      "r2": 0.033039995098089636,
+      "brier": 0.04385306144679865
+    },
+    {
+      "family": "sarimax",
+      "horizon": 11,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 16.30522553918112,
+      "rmse": 24.1128591694129,
+      "r2": 0.800726729746337
+    },
+    {
+      "family": "sarimax",
+      "horizon": 11,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.108326792023924,
+      "rmse": 2.732377956707647,
+      "r2": 0.9006378107201373
+    },
+    {
+      "family": "sarimax",
+      "horizon": 11,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09422236139306632,
+      "rmse": 0.4952659397733596,
+      "r2": 0.013866595092318468
+    },
+    {
+      "family": "sarimax",
+      "horizon": 11,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 7.645098016381987,
+      "rmse": 9.95139599360936,
+      "r2": 0.7578630036627061
+    },
+    {
+      "family": "sarimax",
+      "horizon": 11,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6095648492478009,
+      "rmse": 0.9662936627904556,
+      "r2": 0.790493114197151
+    },
+    {
+      "family": "sarimax",
+      "horizon": 11,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6616225800015508,
+      "rmse": 0.8740088630634983,
+      "r2": 0.12099072579069214
+    },
+    {
+      "family": "sarimax",
+      "horizon": 11,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 66.42129940616945,
+      "rmse": 101.94504441903196,
+      "r2": -0.2535097570609022,
+      "angular_n": 8489,
+      "angular_rmse": 64.66885824047255
+    },
+    {
+      "family": "sarimax",
+      "horizon": 11,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09108007757421054,
+      "rmse": 0.20960875926636616,
+      "r2": 0.031214905255861014,
+      "brier": 0.04393583196118544
+    },
+    {
+      "family": "sarimax",
+      "horizon": 12,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 17.076725942304808,
+      "rmse": 25.270154389857524,
+      "r2": 0.7809574929792877
+    },
+    {
+      "family": "sarimax",
+      "horizon": 12,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.1781452649905795,
+      "rmse": 2.8088976046112166,
+      "r2": 0.8949896561504121
+    },
+    {
+      "family": "sarimax",
+      "horizon": 12,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09435129142364604,
+      "rmse": 0.49550382304494567,
+      "r2": 0.01291855490267213
+    },
+    {
+      "family": "sarimax",
+      "horizon": 12,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 7.8958009180770965,
+      "rmse": 10.224087441132838,
+      "r2": 0.7444216655483544
+    },
+    {
+      "family": "sarimax",
+      "horizon": 12,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6072191073597702,
+      "rmse": 0.9617942089756492,
+      "r2": 0.7924402388281118
+    },
+    {
+      "family": "sarimax",
+      "horizon": 12,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6633489789450053,
+      "rmse": 0.8769338621349064,
+      "r2": 0.11501404285103323
+    },
+    {
+      "family": "sarimax",
+      "horizon": 12,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 67.65086987502212,
+      "rmse": 103.06661737541963,
+      "r2": -0.2811209694479262,
+      "angular_n": 8489,
+      "angular_rmse": 65.60460801376887
+    },
+    {
+      "family": "sarimax",
+      "horizon": 12,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.0911306699868271,
+      "rmse": 0.20972084011342512,
+      "r2": 0.030178581347727773,
+      "brier": 0.04398283077788082
+    },
+    {
+      "family": "sarimax",
+      "horizon": 13,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 17.808111792361334,
+      "rmse": 26.348700206818044,
+      "r2": 0.7616656209049388
+    },
+    {
+      "family": "sarimax",
+      "horizon": 13,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.1555047892025883,
+      "rmse": 2.7878031825678056,
+      "r2": 0.896557381342395
+    },
+    {
+      "family": "sarimax",
+      "horizon": 13,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09444682210584773,
+      "rmse": 0.49560979120898985,
+      "r2": 0.012496316411676811
+    },
+    {
+      "family": "sarimax",
+      "horizon": 13,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 7.954938692938826,
+      "rmse": 10.291962567733776,
+      "r2": 0.7410223196062804
+    },
+    {
+      "family": "sarimax",
+      "horizon": 13,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5933471820573515,
+      "rmse": 0.9443117870497625,
+      "r2": 0.7999172407378501
+    },
+    {
+      "family": "sarimax",
+      "horizon": 13,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6645503960178294,
+      "rmse": 0.8790815162508159,
+      "r2": 0.11069384896670753
+    },
+    {
+      "family": "sarimax",
+      "horizon": 13,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 69.35208701907553,
+      "rmse": 104.79583241484063,
+      "r2": -0.324305715210117,
+      "angular_n": 8489,
+      "angular_rmse": 66.37222659828579
+    },
+    {
+      "family": "sarimax",
+      "horizon": 13,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09116048569567015,
+      "rmse": 0.2097851054005057,
+      "r2": 0.029584120623776577,
+      "brier": 0.044009790447901286
+    },
+    {
+      "family": "sarimax",
+      "horizon": 14,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 18.514519099918278,
+      "rmse": 27.35366604758865,
+      "r2": 0.742927635999296
+    },
+    {
+      "family": "sarimax",
+      "horizon": 14,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.1743746310071805,
+      "rmse": 2.8083456922604237,
+      "r2": 0.8950219606491745
+    },
+    {
+      "family": "sarimax",
+      "horizon": 14,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09453158674268847,
+      "rmse": 0.4956521630709248,
+      "r2": 0.012335534061667763
+    },
+    {
+      "family": "sarimax",
+      "horizon": 14,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.108364896593118,
+      "rmse": 10.451228363486106,
+      "r2": 0.7329477479725521
+    },
+    {
+      "family": "sarimax",
+      "horizon": 14,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5741284352795766,
+      "rmse": 0.9209250556580435,
+      "r2": 0.8097049792754523
+    },
+    {
+      "family": "sarimax",
+      "horizon": 14,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6656999312121047,
+      "rmse": 0.8811523303922819,
+      "r2": 0.10659128723149691
+    },
+    {
+      "family": "sarimax",
+      "horizon": 14,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 71.35013904243158,
+      "rmse": 107.1211527434607,
+      "r2": -0.3835533068051553,
+      "angular_n": 8489,
+      "angular_rmse": 67.30286388854876
+    },
+    {
+      "family": "sarimax",
+      "horizon": 14,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09128747623282689,
+      "rmse": 0.21008404628316202,
+      "r2": 0.029033562319903505,
+      "brier": 0.044135306502705765
+    },
+    {
+      "family": "sarimax",
+      "horizon": 15,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 19.214302422139852,
+      "rmse": 28.301118419209427,
+      "r2": 0.7245814925622907
+    },
+    {
+      "family": "sarimax",
+      "horizon": 15,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.213714027456717,
+      "rmse": 2.8479379051760265,
+      "r2": 0.8920311328625652
+    },
+    {
+      "family": "sarimax",
+      "horizon": 15,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09460503977818568,
+      "rmse": 0.4957100320562907,
+      "r2": 0.012130643008417152
+    },
+    {
+      "family": "sarimax",
+      "horizon": 15,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.29133527897239,
+      "rmse": 10.657915954760135,
+      "r2": 0.7222806421600036
+    },
+    {
+      "family": "sarimax",
+      "horizon": 15,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5583464228634709,
+      "rmse": 0.9001210756570511,
+      "r2": 0.81820551353194
+    },
+    {
+      "family": "sarimax",
+      "horizon": 15,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6668345086983472,
+      "rmse": 0.8828357043190415,
+      "r2": 0.1030980964185988
+    },
+    {
+      "family": "sarimax",
+      "horizon": 15,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 73.22430081418032,
+      "rmse": 109.17268689536182,
+      "r2": -0.43696816987975207,
+      "angular_n": 8489,
+      "angular_rmse": 68.38995960468311
+    },
+    {
+      "family": "sarimax",
+      "horizon": 15,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09140983330269141,
+      "rmse": 0.21037335896954895,
+      "r2": 0.02856994616123998,
+      "brier": 0.0442569501641307
+    },
+    {
+      "family": "sarimax",
+      "horizon": 16,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 19.8966248516331,
+      "rmse": 29.200719813457752,
+      "r2": 0.7065442278500454
+    },
+    {
+      "family": "sarimax",
+      "horizon": 16,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.1852999543394143,
+      "rmse": 2.8030802002776976,
+      "r2": 0.8953897600585836
+    },
+    {
+      "family": "sarimax",
+      "horizon": 16,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.0946725650952058,
+      "rmse": 0.49575390947142567,
+      "r2": 0.012008260515845581
+    },
+    {
+      "family": "sarimax",
+      "horizon": 16,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.315061406796596,
+      "rmse": 10.653456158954656,
+      "r2": 0.722504790551229
+    },
+    {
+      "family": "sarimax",
+      "horizon": 16,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5492654898214895,
+      "rmse": 0.8877268902593894,
+      "r2": 0.8231774711685383
+    },
+    {
+      "family": "sarimax",
+      "horizon": 16,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6676463079619771,
+      "rmse": 0.8838371813187785,
+      "r2": 0.10107361516541324
+    },
+    {
+      "family": "sarimax",
+      "horizon": 16,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 74.6445928318654,
+      "rmse": 110.68760144854024,
+      "r2": -0.4770925846886369,
+      "angular_n": 8489,
+      "angular_rmse": 69.25262259150561
+    },
+    {
+      "family": "sarimax",
+      "horizon": 16,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09152985502589028,
+      "rmse": 0.21065708996350324,
+      "r2": 0.02815571013140361,
+      "brier": 0.044376409551891496
+    },
+    {
+      "family": "sarimax",
+      "horizon": 17,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 20.565245105296178,
+      "rmse": 30.053139675070817,
+      "r2": 0.6888828860453149
+    },
+    {
+      "family": "sarimax",
+      "horizon": 17,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.1869431868736218,
+      "rmse": 2.7967995759985027,
+      "r2": 0.895838246626049
+    },
+    {
+      "family": "sarimax",
+      "horizon": 17,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09475573635801492,
+      "rmse": 0.4958052834725031,
+      "r2": 0.011936772414936958
+    },
+    {
+      "family": "sarimax",
+      "horizon": 17,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.421862638199443,
+      "rmse": 10.741321721896204,
+      "r2": 0.7178992592396609
+    },
+    {
+      "family": "sarimax",
+      "horizon": 17,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5464612788470075,
+      "rmse": 0.8843025267475954,
+      "r2": 0.824539008754142
+    },
+    {
+      "family": "sarimax",
+      "horizon": 17,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6673590830906607,
+      "rmse": 0.8840738602061455,
+      "r2": 0.10064631434577809
+    },
+    {
+      "family": "sarimax",
+      "horizon": 17,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 75.79151723860903,
+      "rmse": 111.95510608498509,
+      "r2": -0.5110002104007678,
+      "angular_n": 8489,
+      "angular_rmse": 69.78730029477731
+    },
+    {
+      "family": "sarimax",
+      "horizon": 17,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09164745493904812,
+      "rmse": 0.21093556584061532,
+      "r2": 0.027787715714767236,
+      "brier": 0.044493812936500565
+    },
+    {
+      "family": "sarimax",
+      "horizon": 18,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 21.208292327629593,
+      "rmse": 30.845537287102193,
+      "r2": 0.6719527004235535
+    },
+    {
+      "family": "sarimax",
+      "horizon": 18,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.184909238797055,
+      "rmse": 2.7980921409697843,
+      "r2": 0.8957173396483921
+    },
+    {
+      "family": "sarimax",
+      "horizon": 18,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09481088980604743,
+      "rmse": 0.4958283874122745,
+      "r2": 0.01189714584489232
+    },
+    {
+      "family": "sarimax",
+      "horizon": 18,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.516743690458703,
+      "rmse": 10.835921324187783,
+      "r2": 0.7128888200713404
+    },
+    {
+      "family": "sarimax",
+      "horizon": 18,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5469278492769336,
+      "rmse": 0.8852754461587306,
+      "r2": 0.8241527081221744
+    },
+    {
+      "family": "sarimax",
+      "horizon": 18,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6674060554949901,
+      "rmse": 0.8847361050400899,
+      "r2": 0.09935443785569464
+    },
+    {
+      "family": "sarimax",
+      "horizon": 18,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 77.29409022830482,
+      "rmse": 113.89530344541575,
+      "r2": -0.5636566869115631,
+      "angular_n": 8489,
+      "angular_rmse": 70.28568275059446
+    },
+    {
+      "family": "sarimax",
+      "horizon": 18,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09176355040800468,
+      "rmse": 0.21121036167640356,
+      "r2": 0.02745133548716172,
+      "brier": 0.044609816879477196
+    },
+    {
+      "family": "sarimax",
+      "horizon": 19,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 21.79125327408855,
+      "rmse": 31.55924842245861,
+      "r2": 0.656258876419076
+    },
+    {
+      "family": "sarimax",
+      "horizon": 19,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.1914965314112824,
+      "rmse": 2.797060259210937,
+      "r2": 0.8957700211949423
+    },
+    {
+      "family": "sarimax",
+      "horizon": 19,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09485112237746372,
+      "rmse": 0.4958411058748555,
+      "r2": 0.011872148865191723
+    },
+    {
+      "family": "sarimax",
+      "horizon": 19,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.611222044273735,
+      "rmse": 10.916167378679662,
+      "r2": 0.7086155831636345
+    },
+    {
+      "family": "sarimax",
+      "horizon": 19,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5463463069091261,
+      "rmse": 0.8844361080509633,
+      "r2": 0.8244859950456696
+    },
+    {
+      "family": "sarimax",
+      "horizon": 19,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6675166179689836,
+      "rmse": 0.8854915625713263,
+      "r2": 0.09784046343631336
+    },
+    {
+      "family": "sarimax",
+      "horizon": 19,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 77.38250674797418,
+      "rmse": 113.74013853369388,
+      "r2": -0.5592490620917012,
+      "angular_n": 8489,
+      "angular_rmse": 70.70383492821189
+    },
+    {
+      "family": "sarimax",
+      "horizon": 19,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09187911829572168,
+      "rmse": 0.21148359821597368,
+      "r2": 0.027126975707749024,
+      "brier": 0.04472531231437539
+    },
+    {
+      "family": "sarimax",
+      "horizon": 20,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 22.2852119394204,
+      "rmse": 32.1744564828707,
+      "r2": 0.6423717326753439
+    },
+    {
+      "family": "sarimax",
+      "horizon": 20,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.1921783810807725,
+      "rmse": 2.7901830991511565,
+      "r2": 0.8962579859327076
+    },
+    {
+      "family": "sarimax",
+      "horizon": 20,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09487672216804828,
+      "rmse": 0.4958471353685952,
+      "r2": 0.011856149817369155
+    },
+    {
+      "family": "sarimax",
+      "horizon": 20,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.662481434654502,
+      "rmse": 10.953514170772628,
+      "r2": 0.7065976993627345
+    },
+    {
+      "family": "sarimax",
+      "horizon": 20,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5418002189928964,
+      "rmse": 0.8778498101877408,
+      "r2": 0.8270903284728858
+    },
+    {
+      "family": "sarimax",
+      "horizon": 20,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6675560531966764,
+      "rmse": 0.885994904052517,
+      "r2": 0.09682962785331939
+    },
+    {
+      "family": "sarimax",
+      "horizon": 20,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 77.04956188665224,
+      "rmse": 112.98956968594547,
+      "r2": -0.538627986539042,
+      "angular_n": 8489,
+      "angular_rmse": 70.96567091667396
+    },
+    {
+      "family": "sarimax",
+      "horizon": 20,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09199427394698839,
+      "rmse": 0.2117555594735874,
+      "r2": 0.02681199981147475,
+      "brier": 0.04484041696797201
+    },
+    {
+      "family": "sarimax",
+      "horizon": 21,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 22.66097733921954,
+      "rmse": 32.6823271950333,
+      "r2": 0.6306200594316766
+    },
+    {
+      "family": "sarimax",
+      "horizon": 21,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.1802300415221456,
+      "rmse": 2.7749444219328265,
+      "r2": 0.897365595670095
+    },
+    {
+      "family": "sarimax",
+      "horizon": 21,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09488927097855887,
+      "rmse": 0.4958510145896786,
+      "r2": 0.011840157110219018
+    },
+    {
+      "family": "sarimax",
+      "horizon": 21,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.68268565475951,
+      "rmse": 10.966254902467032,
+      "r2": 0.7058989549749681
+    },
+    {
+      "family": "sarimax",
+      "horizon": 21,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5337320599724179,
+      "rmse": 0.865970453091881,
+      "r2": 0.8317384075071238
+    },
+    {
+      "family": "sarimax",
+      "horizon": 21,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6673726892223544,
+      "rmse": 0.886301964046939,
+      "r2": 0.09619283624526276
+    },
+    {
+      "family": "sarimax",
+      "horizon": 21,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 77.25233591161933,
+      "rmse": 113.10150335828469,
+      "r2": -0.5416864751163424,
+      "angular_n": 8489,
+      "angular_rmse": 71.02321092768501
+    },
+    {
+      "family": "sarimax",
+      "horizon": 21,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09199460111767531,
+      "rmse": 0.211756229125908,
+      "r2": 0.02680584461408797,
+      "brier": 0.04484070057362405
+    },
+    {
+      "family": "sarimax",
+      "horizon": 22,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 22.948336088209146,
+      "rmse": 33.11165329781093,
+      "r2": 0.620475425814726
+    },
+    {
+      "family": "sarimax",
+      "horizon": 22,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.211205407978842,
+      "rmse": 2.809017554398599,
+      "r2": 0.8948089448991416
+    },
+    {
+      "family": "sarimax",
+      "horizon": 22,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09489718215494905,
+      "rmse": 0.4958528731084789,
+      "r2": 0.011832217213806562
+    },
+    {
+      "family": "sarimax",
+      "horizon": 22,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.7916884647958,
+      "rmse": 11.085102433431945,
+      "r2": 0.6994843509093793
+    },
+    {
+      "family": "sarimax",
+      "horizon": 22,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5250739001963952,
+      "rmse": 0.8532576724552585,
+      "r2": 0.83664243512292
+    },
+    {
+      "family": "sarimax",
+      "horizon": 22,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6673452190608089,
+      "rmse": 0.8866992819402307,
+      "r2": 0.09538296451569683
+    },
+    {
+      "family": "sarimax",
+      "horizon": 22,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 77.49087940565971,
+      "rmse": 113.2116288744212,
+      "r2": -0.5447638939034392,
+      "angular_n": 8489,
+      "angular_rmse": 70.99307542673678
+    },
+    {
+      "family": "sarimax",
+      "horizon": 22,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09199484038018277,
+      "rmse": 0.21175671432205237,
+      "r2": 0.026801384857746302,
+      "brier": 0.044840906060471294
+    },
+    {
+      "family": "sarimax",
+      "horizon": 23,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 23.240152046208916,
+      "rmse": 33.55289990983485,
+      "r2": 0.6099160281714977
+    },
+    {
+      "family": "sarimax",
+      "horizon": 23,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.222059225767499,
+      "rmse": 2.8172011554020058,
+      "r2": 0.894174912603227
+    },
+    {
+      "family": "sarimax",
+      "horizon": 23,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09489788695045356,
+      "rmse": 0.49585343129016785,
+      "r2": 0.011829992451171223
+    },
+    {
+      "family": "sarimax",
+      "horizon": 23,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.857331675206286,
+      "rmse": 11.15073037919588,
+      "r2": 0.6958920032111047
+    },
+    {
+      "family": "sarimax",
+      "horizon": 23,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5197262705389667,
+      "rmse": 0.8453380286285062,
+      "r2": 0.8396608193141482
+    },
+    {
+      "family": "sarimax",
+      "horizon": 23,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6675611681190347,
+      "rmse": 0.8872802670980658,
+      "r2": 0.09402085906064972
+    },
+    {
+      "family": "sarimax",
+      "horizon": 23,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 77.91575130202959,
+      "rmse": 113.45166718899931,
+      "r2": -0.5517285560944603,
+      "angular_n": 8489,
+      "angular_rmse": 71.2734004059787
+    },
+    {
+      "family": "sarimax",
+      "horizon": 23,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.0919949957832114,
+      "rmse": 0.21175702137476862,
+      "r2": 0.026798562529341208,
+      "brier": 0.044841036101514214
+    },
+    {
+      "family": "sarimax",
+      "horizon": 24,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 23.65750093819612,
+      "rmse": 34.111104575129026,
+      "r2": 0.5964507483489211
+    },
+    {
+      "family": "sarimax",
+      "horizon": 24,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.218848322530552,
+      "rmse": 2.809986184790002,
+      "r2": 0.894699496598881
+    },
+    {
+      "family": "sarimax",
+      "horizon": 24,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.09489847491211131,
+      "rmse": 0.49585392370241965,
+      "r2": 0.011828029825808328
+    },
+    {
+      "family": "sarimax",
+      "horizon": 24,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.90688571456769,
+      "rmse": 11.186064142382348,
+      "r2": 0.6939380337699029
+    },
+    {
+      "family": "sarimax",
+      "horizon": 24,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.520166926036005,
+      "rmse": 0.8456039705564462,
+      "r2": 0.8395599185696621
+    },
+    {
+      "family": "sarimax",
+      "horizon": 24,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6679955992485072,
+      "rmse": 0.8881554914209004,
+      "r2": 0.0919834613795617
+    },
+    {
+      "family": "sarimax",
+      "horizon": 24,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 78.43647342198352,
+      "rmse": 113.6648156403238,
+      "r2": -0.5576950691271312,
+      "angular_n": 8489,
+      "angular_rmse": 71.91844477026623
+    },
+    {
+      "family": "sarimax",
+      "horizon": 24,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09199507871165902,
+      "rmse": 0.2117571713030473,
+      "r2": 0.02679718443602419,
+      "brier": 0.044841099598268125
+    },
+    {
+      "family": "lstm",
+      "horizon": 1,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 18.314994419887388,
+      "rmse": 23.6902225201847,
+      "r2": 0.8092723305209121
+    },
+    {
+      "family": "lstm",
+      "horizon": 1,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.4166873229947283,
+      "rmse": 3.079381153055736,
+      "r2": 0.8739914190209366
+    },
+    {
+      "family": "lstm",
+      "horizon": 1,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12482528919382041,
+      "rmse": 0.46563405031879407,
+      "r2": 0.12833199968678333
+    },
+    {
+      "family": "lstm",
+      "horizon": 1,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.493479539186526,
+      "rmse": 8.164904434767386,
+      "r2": 0.8371681420548227
+    },
+    {
+      "family": "lstm",
+      "horizon": 1,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.655115337488269,
+      "rmse": 0.9365230250430804,
+      "r2": 0.8032141237580924
+    },
+    {
+      "family": "lstm",
+      "horizon": 1,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.5132449984274832,
+      "rmse": 0.6798056993257996,
+      "r2": 0.468447375612966
+    },
+    {
+      "family": "lstm",
+      "horizon": 1,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 34.8962826155631,
+      "rmse": 68.52776156988551,
+      "r2": 0.43369278008557166,
+      "angular_n": 8489,
+      "angular_rmse": 33.219904245834236
+    },
+    {
+      "family": "lstm",
+      "horizon": 1,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09610202365345705,
+      "rmse": 0.1871642990960313,
+      "r2": 0.2258098233662994,
+      "brier": 0.03503047485610866
+    },
+    {
+      "family": "lstm",
+      "horizon": 2,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 17.36211743284931,
+      "rmse": 22.487697981980965,
+      "r2": 0.8280066071117015
+    },
+    {
+      "family": "lstm",
+      "horizon": 2,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.303566578008753,
+      "rmse": 2.9441813251908284,
+      "r2": 0.8847901680321497
+    },
+    {
+      "family": "lstm",
+      "horizon": 2,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12532969607803465,
+      "rmse": 0.4798579075352865,
+      "r2": 0.07426442815626422
+    },
+    {
+      "family": "lstm",
+      "horizon": 2,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 6.990940042031117,
+      "rmse": 8.796851396543698,
+      "r2": 0.8109547844852945
+    },
+    {
+      "family": "lstm",
+      "horizon": 2,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.7173523796948408,
+      "rmse": 1.0478274506484497,
+      "r2": 0.7536590851520214
+    },
+    {
+      "family": "lstm",
+      "horizon": 2,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.5668277525587943,
+      "rmse": 0.7498626514722716,
+      "r2": 0.35321984888194247
+    },
+    {
+      "family": "lstm",
+      "horizon": 2,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 44.496670577373195,
+      "rmse": 79.1422786456443,
+      "r2": 0.24465462867466914,
+      "angular_n": 8489,
+      "angular_rmse": 43.5824647752738
+    },
+    {
+      "family": "lstm",
+      "horizon": 2,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10215188783131653,
+      "rmse": 0.19442125416894743,
+      "r2": 0.1646103069490351,
+      "brier": 0.03779962407262646
+    },
+    {
+      "family": "lstm",
+      "horizon": 3,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 16.082829026512172,
+      "rmse": 21.335812942068475,
+      "r2": 0.8450460624651712
+    },
+    {
+      "family": "lstm",
+      "horizon": 3,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.268569223970284,
+      "rmse": 2.8885539982611776,
+      "r2": 0.889081191058639
+    },
+    {
+      "family": "lstm",
+      "horizon": 3,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.1221916169364478,
+      "rmse": 0.4822986260702064,
+      "r2": 0.0648228009231453
+    },
+    {
+      "family": "lstm",
+      "horizon": 3,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 7.022194118508489,
+      "rmse": 8.918329562034327,
+      "r2": 0.8056740133086395
+    },
+    {
+      "family": "lstm",
+      "horizon": 3,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.7068354885657248,
+      "rmse": 1.0699013471382104,
+      "r2": 0.7431707549792868
+    },
+    {
+      "family": "lstm",
+      "horizon": 3,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6066194958119712,
+      "rmse": 0.8008759812903135,
+      "r2": 0.262247440765071
+    },
+    {
+      "family": "lstm",
+      "horizon": 3,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 48.56042379100769,
+      "rmse": 82.69553216454968,
+      "r2": 0.17524030653413647,
+      "angular_n": 8489,
+      "angular_rmse": 49.01362939791173
+    },
+    {
+      "family": "lstm",
+      "horizon": 3,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10026466183055976,
+      "rmse": 0.19400083893259476,
+      "r2": 0.1682192830258259,
+      "brier": 0.03763632550655058
+    },
+    {
+      "family": "lstm",
+      "horizon": 4,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 17.02157295754541,
+      "rmse": 22.561618914544194,
+      "r2": 0.8265795578795088
+    },
+    {
+      "family": "lstm",
+      "horizon": 4,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.486845065844365,
+      "rmse": 3.1891380443743715,
+      "r2": 0.8647719619298746
+    },
+    {
+      "family": "lstm",
+      "horizon": 4,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.11402591885802854,
+      "rmse": 0.48540903904141763,
+      "r2": 0.05272172194120983
+    },
+    {
+      "family": "lstm",
+      "horizon": 4,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 7.353189137938259,
+      "rmse": 9.334190220626736,
+      "r2": 0.7871090518139461
+    },
+    {
+      "family": "lstm",
+      "horizon": 4,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6959380126901241,
+      "rmse": 1.0695678452110846,
+      "r2": 0.7433323524827139
+    },
+    {
+      "family": "lstm",
+      "horizon": 4,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6379318130843259,
+      "rmse": 0.8395876978448991,
+      "r2": 0.18919022337479097
+    },
+    {
+      "family": "lstm",
+      "horizon": 4,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 54.34795054628756,
+      "rmse": 88.42712568767053,
+      "r2": 0.05683326734431793,
+      "angular_n": 8489,
+      "angular_rmse": 54.7155676362541
+    },
+    {
+      "family": "lstm",
+      "horizon": 4,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.105254895806026,
+      "rmse": 0.1976364591412779,
+      "r2": 0.13675164205323964,
+      "brier": 0.039060169981902
+    },
+    {
+      "family": "lstm",
+      "horizon": 5,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 15.594819929136898,
+      "rmse": 20.792404125459132,
+      "r2": 0.8525846810530578
+    },
+    {
+      "family": "lstm",
+      "horizon": 5,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.604653962245791,
+      "rmse": 3.317945283898926,
+      "r2": 0.8535983398012524
+    },
+    {
+      "family": "lstm",
+      "horizon": 5,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.118416129253456,
+      "rmse": 0.48840259657567264,
+      "r2": 0.04100180783145002
+    },
+    {
+      "family": "lstm",
+      "horizon": 5,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 7.871999705230797,
+      "rmse": 10.034602134138893,
+      "r2": 0.7539175201590318
+    },
+    {
+      "family": "lstm",
+      "horizon": 5,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6594551508477697,
+      "rmse": 1.0258109608896113,
+      "r2": 0.7639055358399647
+    },
+    {
+      "family": "lstm",
+      "horizon": 5,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6445357511528246,
+      "rmse": 0.8483132268556988,
+      "r2": 0.17228212200270987
+    },
+    {
+      "family": "lstm",
+      "horizon": 5,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 56.23226113974683,
+      "rmse": 88.9219680517817,
+      "r2": 0.04612042609910405,
+      "angular_n": 8489,
+      "angular_rmse": 57.58052009327931
+    },
+    {
+      "family": "lstm",
+      "horizon": 5,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10496613068777225,
+      "rmse": 0.19912086994899736,
+      "r2": 0.12373554741306847,
+      "brier": 0.03964912084924552
+    },
+    {
+      "family": "lstm",
+      "horizon": 6,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 16.8059601801219,
+      "rmse": 22.418054199786212,
+      "r2": 0.8284859106880156
+    },
+    {
+      "family": "lstm",
+      "horizon": 6,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.671959843030779,
+      "rmse": 3.391787804091362,
+      "r2": 0.8469763820433462
+    },
+    {
+      "family": "lstm",
+      "horizon": 6,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12342214028010831,
+      "rmse": 0.4882887258611555,
+      "r2": 0.04144893518075865
+    },
+    {
+      "family": "lstm",
+      "horizon": 6,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.196037169559535,
+      "rmse": 10.497896627890226,
+      "r2": 0.7306076532679131
+    },
+    {
+      "family": "lstm",
+      "horizon": 6,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6056420141587895,
+      "rmse": 0.9766119635374769,
+      "r2": 0.7860106389451682
+    },
+    {
+      "family": "lstm",
+      "horizon": 6,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6546221846833334,
+      "rmse": 0.8612500277163943,
+      "r2": 0.146914072608481
+    },
+    {
+      "family": "lstm",
+      "horizon": 6,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 58.53460659845307,
+      "rmse": 91.95328945715336,
+      "r2": -0.020153707329977344,
+      "angular_n": 8489,
+      "angular_rmse": 58.79380800524476
+    },
+    {
+      "family": "lstm",
+      "horizon": 6,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10462945022857142,
+      "rmse": 0.1993078153444041,
+      "r2": 0.12208940652257916,
+      "brier": 0.03972360525735908
+    },
+    {
+      "family": "lstm",
+      "horizon": 7,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 16.981744391577585,
+      "rmse": 22.849459908244476,
+      "r2": 0.8216702651780836
+    },
+    {
+      "family": "lstm",
+      "horizon": 7,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.7522074208373115,
+      "rmse": 3.484423847335183,
+      "r2": 0.8384697715584248
+    },
+    {
+      "family": "lstm",
+      "horizon": 7,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.1239926556385848,
+      "rmse": 0.4903073492763859,
+      "r2": 0.03350710426995995
+    },
+    {
+      "family": "lstm",
+      "horizon": 7,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.568833436284747,
+      "rmse": 10.90209542503848,
+      "r2": 0.7094032609882284
+    },
+    {
+      "family": "lstm",
+      "horizon": 7,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6486938948371467,
+      "rmse": 1.0658874010115476,
+      "r2": 0.7450946618063959
+    },
+    {
+      "family": "lstm",
+      "horizon": 7,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6641222976404668,
+      "rmse": 0.8711942114092455,
+      "r2": 0.1270322744691076
+    },
+    {
+      "family": "lstm",
+      "horizon": 7,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 59.02135407212685,
+      "rmse": 91.95947665500763,
+      "r2": -0.02038687172660114,
+      "angular_n": 8489,
+      "angular_rmse": 60.20143724752923
+    },
+    {
+      "family": "lstm",
+      "horizon": 7,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10603109040902459,
+      "rmse": 0.20117178460624366,
+      "r2": 0.10559180624985953,
+      "brier": 0.040470086921660896
+    },
+    {
+      "family": "lstm",
+      "horizon": 8,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 15.801210785960103,
+      "rmse": 21.144150980194865,
+      "r2": 0.8471638961969056
+    },
+    {
+      "family": "lstm",
+      "horizon": 8,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.8595311590930916,
+      "rmse": 3.6320740754715306,
+      "r2": 0.824465981328405
+    },
+    {
+      "family": "lstm",
+      "horizon": 8,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12333155791836883,
+      "rmse": 0.48799578370223085,
+      "r2": 0.042598243753819376
+    },
+    {
+      "family": "lstm",
+      "horizon": 8,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.85079527425242,
+      "rmse": 11.206135025511937,
+      "r2": 0.6929456380292196
+    },
+    {
+      "family": "lstm",
+      "horizon": 8,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.7328283118161983,
+      "rmse": 1.1821504814973238,
+      "r2": 0.6864411048387338
+    },
+    {
+      "family": "lstm",
+      "horizon": 8,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6646689592285471,
+      "rmse": 0.8740592403607808,
+      "r2": 0.12118924238804729
+    },
+    {
+      "family": "lstm",
+      "horizon": 8,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 59.015712830590516,
+      "rmse": 91.34239044089044,
+      "r2": -0.0067930146062413765,
+      "angular_n": 8489,
+      "angular_rmse": 60.254303362280815
+    },
+    {
+      "family": "lstm",
+      "horizon": 8,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.1048848476692021,
+      "rmse": 0.19972276918919538,
+      "r2": 0.1184300256871017,
+      "brier": 0.03988918453260061
+    },
+    {
+      "family": "lstm",
+      "horizon": 9,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 15.821636473302876,
+      "rmse": 21.27199338249649,
+      "r2": 0.8451769007684535
+    },
+    {
+      "family": "lstm",
+      "horizon": 9,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.73975543992205,
+      "rmse": 3.4767664737589437,
+      "r2": 0.8391432450222264
+    },
+    {
+      "family": "lstm",
+      "horizon": 9,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12064490376054839,
+      "rmse": 0.488424503371792,
+      "r2": 0.04091528960554003
+    },
+    {
+      "family": "lstm",
+      "horizon": 9,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.97806701249692,
+      "rmse": 11.396924850335486,
+      "r2": 0.6823970550008096
+    },
+    {
+      "family": "lstm",
+      "horizon": 9,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.699897775145655,
+      "rmse": 1.1556256238856806,
+      "r2": 0.700346922265723
+    },
+    {
+      "family": "lstm",
+      "horizon": 9,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6663702547877699,
+      "rmse": 0.8777717031807076,
+      "r2": 0.11357077693737605
+    },
+    {
+      "family": "lstm",
+      "horizon": 9,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 59.60294963210657,
+      "rmse": 92.75033900434792,
+      "r2": -0.038023781847156046,
+      "angular_n": 8489,
+      "angular_rmse": 60.55568736118971
+    },
+    {
+      "family": "lstm",
+      "horizon": 9,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10603679442235492,
+      "rmse": 0.20125485615692243,
+      "r2": 0.10485298279730437,
+      "brier": 0.04050351712674354
+    },
+    {
+      "family": "lstm",
+      "horizon": 10,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 16.99573930279239,
+      "rmse": 22.69482014334257,
+      "r2": 0.8236242698027019
+    },
+    {
+      "family": "lstm",
+      "horizon": 10,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.7927973907945796,
+      "rmse": 3.5797630064459387,
+      "r2": 0.8294624592063776
+    },
+    {
+      "family": "lstm",
+      "horizon": 10,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12314635280603071,
+      "rmse": 0.4916419448545971,
+      "r2": 0.02824590114712966
+    },
+    {
+      "family": "lstm",
+      "horizon": 10,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 9.228585810888381,
+      "rmse": 11.619079324960117,
+      "r2": 0.6698985033799922
+    },
+    {
+      "family": "lstm",
+      "horizon": 10,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6762797201919886,
+      "rmse": 1.1204930179058872,
+      "r2": 0.7182894061947376
+    },
+    {
+      "family": "lstm",
+      "horizon": 10,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6728864721069625,
+      "rmse": 0.8878024236977015,
+      "r2": 0.09309462173041971
+    },
+    {
+      "family": "lstm",
+      "horizon": 10,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 61.80101936568093,
+      "rmse": 94.9349931242145,
+      "r2": -0.08720630427455367,
+      "angular_n": 8489,
+      "angular_rmse": 62.537683443895624
+    },
+    {
+      "family": "lstm",
+      "horizon": 10,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10691361572488335,
+      "rmse": 0.20307764585469376,
+      "r2": 0.09064630807824847,
+      "brier": 0.04124053024588442
+    },
+    {
+      "family": "lstm",
+      "horizon": 11,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 17.53942261248718,
+      "rmse": 23.78681222713324,
+      "r2": 0.8060793236415404
+    },
+    {
+      "family": "lstm",
+      "horizon": 11,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.914243806118057,
+      "rmse": 3.663159833972461,
+      "r2": 0.8214123827119867
+    },
+    {
+      "family": "lstm",
+      "horizon": 11,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12494375237241634,
+      "rmse": 0.49112288089746675,
+      "r2": 0.030296233044974197
+    },
+    {
+      "family": "lstm",
+      "horizon": 11,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 9.30101567048293,
+      "rmse": 11.726346202174891,
+      "r2": 0.6637838599825774
+    },
+    {
+      "family": "lstm",
+      "horizon": 11,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6179541250461412,
+      "rmse": 1.0155236886333254,
+      "r2": 0.7686017044961584
+    },
+    {
+      "family": "lstm",
+      "horizon": 11,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6768699790537357,
+      "rmse": 0.8861881287756092,
+      "r2": 0.09632214505970194
+    },
+    {
+      "family": "lstm",
+      "horizon": 11,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 61.580902655184225,
+      "rmse": 94.402893993394,
+      "r2": -0.07489513227955014,
+      "angular_n": 8489,
+      "angular_rmse": 62.59378932031259
+    },
+    {
+      "family": "lstm",
+      "horizon": 11,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.1064497872121737,
+      "rmse": 0.202286682876754,
+      "r2": 0.09771615937236611,
+      "brier": 0.040919902069280444
+    },
+    {
+      "family": "lstm",
+      "horizon": 12,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 17.561842540244918,
+      "rmse": 23.406027775534195,
+      "r2": 0.8120821465029608
+    },
+    {
+      "family": "lstm",
+      "horizon": 12,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.716908464294214,
+      "rmse": 3.454801280611348,
+      "r2": 0.8411429809063354
+    },
+    {
+      "family": "lstm",
+      "horizon": 12,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.1235001932865336,
+      "rmse": 0.49107241888998804,
+      "r2": 0.030494997592051765
+    },
+    {
+      "family": "lstm",
+      "horizon": 12,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.849902555182739,
+      "rmse": 11.09111874057417,
+      "r2": 0.6992361502986919
+    },
+    {
+      "family": "lstm",
+      "horizon": 12,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6253429899366875,
+      "rmse": 1.0366427661439572,
+      "r2": 0.7588778599240388
+    },
+    {
+      "family": "lstm",
+      "horizon": 12,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6832006564736366,
+      "rmse": 0.8985078465644503,
+      "r2": 0.07093425681397603
+    },
+    {
+      "family": "lstm",
+      "horizon": 12,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 63.23735424939794,
+      "rmse": 95.84810083387511,
+      "r2": -0.10795243995401704,
+      "angular_n": 8489,
+      "angular_rmse": 64.16944921930397
+    },
+    {
+      "family": "lstm",
+      "horizon": 12,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.1069298503170879,
+      "rmse": 0.20374940426405466,
+      "r2": 0.08462027477804424,
+      "brier": 0.041513819737957175
+    },
+    {
+      "family": "lstm",
+      "horizon": 13,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 18.17615239349477,
+      "rmse": 24.513510040742492,
+      "r2": 0.7937094644463385
+    },
+    {
+      "family": "lstm",
+      "horizon": 13,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.696195099838488,
+      "rmse": 3.47432559468529,
+      "r2": 0.839336834854946
+    },
+    {
+      "family": "lstm",
+      "horizon": 13,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12098121578837291,
+      "rmse": 0.4912381955872012,
+      "r2": 0.029840314252980726
+    },
+    {
+      "family": "lstm",
+      "horizon": 13,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.931485583275666,
+      "rmse": 11.252069760131835,
+      "r2": 0.6904500253912356
+    },
+    {
+      "family": "lstm",
+      "horizon": 13,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6477018089064751,
+      "rmse": 1.065934855869761,
+      "r2": 0.7450587128081365
+    },
+    {
+      "family": "lstm",
+      "horizon": 13,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6865846984541459,
+      "rmse": 0.9061238177397649,
+      "r2": 0.05513863492676652
+    },
+    {
+      "family": "lstm",
+      "horizon": 13,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 64.75280024390327,
+      "rmse": 96.96330105032801,
+      "r2": -0.1337440336233373,
+      "angular_n": 8489,
+      "angular_rmse": 65.32351242907212
+    },
+    {
+      "family": "lstm",
+      "horizon": 13,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10884685550511247,
+      "rmse": 0.20496092028252036,
+      "r2": 0.0737020165105785,
+      "brier": 0.04200897884305766
+    },
+    {
+      "family": "lstm",
+      "horizon": 14,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 18.300734418652432,
+      "rmse": 25.131142533103198,
+      "r2": 0.7830054746508157
+    },
+    {
+      "family": "lstm",
+      "horizon": 14,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.7183026766165708,
+      "rmse": 3.5629005463861443,
+      "r2": 0.8310318983951476
+    },
+    {
+      "family": "lstm",
+      "horizon": 14,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.11586596658157555,
+      "rmse": 0.4911301730668865,
+      "r2": 0.030274870806853982
+    },
+    {
+      "family": "lstm",
+      "horizon": 14,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.894969733425112,
+      "rmse": 11.125177183444048,
+      "r2": 0.6973954576569115
+    },
+    {
+      "family": "lstm",
+      "horizon": 14,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6205473935972564,
+      "rmse": 1.0248268825226226,
+      "r2": 0.7643432604776799
+    },
+    {
+      "family": "lstm",
+      "horizon": 14,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6919142942239731,
+      "rmse": 0.9127236072494792,
+      "r2": 0.04142353427688461
+    },
+    {
+      "family": "lstm",
+      "horizon": 14,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 64.50569291433555,
+      "rmse": 96.91382919370098,
+      "r2": -0.13244450445179634,
+      "angular_n": 8489,
+      "angular_rmse": 64.92254546222827
+    },
+    {
+      "family": "lstm",
+      "horizon": 14,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10727488646317221,
+      "rmse": 0.2043685158397807,
+      "r2": 0.081146966408156,
+      "brier": 0.04176649026655469
+    },
+    {
+      "family": "lstm",
+      "horizon": 15,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 19.174994892253107,
+      "rmse": 26.165752575535468,
+      "r2": 0.7645751057330537
+    },
+    {
+      "family": "lstm",
+      "horizon": 15,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.486519524236739,
+      "rmse": 3.2917389414003804,
+      "r2": 0.8557591466395758
+    },
+    {
+      "family": "lstm",
+      "horizon": 15,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.11346067983392377,
+      "rmse": 0.49013483655670065,
+      "r2": 0.03422659812463724
+    },
+    {
+      "family": "lstm",
+      "horizon": 15,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.804981890069696,
+      "rmse": 11.019271066573953,
+      "r2": 0.703129322853755
+    },
+    {
+      "family": "lstm",
+      "horizon": 15,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6251078523516576,
+      "rmse": 1.007263915617443,
+      "r2": 0.7723511825614775
+    },
+    {
+      "family": "lstm",
+      "horizon": 15,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6843948477855969,
+      "rmse": 0.8995946262997926,
+      "r2": 0.06872300903910256
+    },
+    {
+      "family": "lstm",
+      "horizon": 15,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 65.16861017661394,
+      "rmse": 97.32996949019845,
+      "r2": -0.1421215462422012,
+      "angular_n": 8489,
+      "angular_rmse": 65.9004222137973
+    },
+    {
+      "family": "lstm",
+      "horizon": 15,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10880765484639779,
+      "rmse": 0.2057888564911065,
+      "r2": 0.07044784771354218,
+      "brier": 0.042349053455917225
+    },
+    {
+      "family": "lstm",
+      "horizon": 16,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 19.62363994077885,
+      "rmse": 26.51708389908066,
+      "r2": 0.7580046241370956
+    },
+    {
+      "family": "lstm",
+      "horizon": 16,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.585367031258978,
+      "rmse": 3.349539314330296,
+      "r2": 0.8506265850491472
+    },
+    {
+      "family": "lstm",
+      "horizon": 16,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.11593681337125386,
+      "rmse": 0.4918004035815066,
+      "r2": 0.027703371762984763
+    },
+    {
+      "family": "lstm",
+      "horizon": 16,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.646275726648478,
+      "rmse": 10.85733829864182,
+      "r2": 0.7117819443415037
+    },
+    {
+      "family": "lstm",
+      "horizon": 16,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5773972802682358,
+      "rmse": 0.9530103821927636,
+      "r2": 0.7962141099916477
+    },
+    {
+      "family": "lstm",
+      "horizon": 16,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6877960273181344,
+      "rmse": 0.9062300186434685,
+      "r2": 0.05494631322603272
+    },
+    {
+      "family": "lstm",
+      "horizon": 16,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 66.60651605734253,
+      "rmse": 99.92762109261493,
+      "r2": -0.2038735198702648,
+      "angular_n": 8489,
+      "angular_rmse": 65.9647038845977
+    },
+    {
+      "family": "lstm",
+      "horizon": 16,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10768379619119701,
+      "rmse": 0.205489410951289,
+      "r2": 0.07525195744766378,
+      "brier": 0.04222589801310773
+    },
+    {
+      "family": "lstm",
+      "horizon": 17,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 20.502497390076353,
+      "rmse": 27.55019824100566,
+      "r2": 0.7385469826082816
+    },
+    {
+      "family": "lstm",
+      "horizon": 17,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.4102954395961413,
+      "rmse": 3.1185285637175593,
+      "r2": 0.8704954449309792
+    },
+    {
+      "family": "lstm",
+      "horizon": 17,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12465548742032133,
+      "rmse": 0.4929381638827288,
+      "r2": 0.023331182931853656
+    },
+    {
+      "family": "lstm",
+      "horizon": 17,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.575880997346871,
+      "rmse": 10.742907044040503,
+      "r2": 0.7178159820479542
+    },
+    {
+      "family": "lstm",
+      "horizon": 17,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.587271204221244,
+      "rmse": 0.9174756110236585,
+      "r2": 0.8111278590106108
+    },
+    {
+      "family": "lstm",
+      "horizon": 17,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6902091165514657,
+      "rmse": 0.904951810621673,
+      "r2": 0.05766716126108096
+    },
+    {
+      "family": "lstm",
+      "horizon": 17,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 67.25327931917973,
+      "rmse": 100.67351748832077,
+      "r2": -0.22181991342891139,
+      "angular_n": 8489,
+      "angular_rmse": 66.3248965146742
+    },
+    {
+      "family": "lstm",
+      "horizon": 17,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10937592393968974,
+      "rmse": 0.20727599919229217,
+      "r2": 0.06122932581410068,
+      "brier": 0.0429633398411631
+    },
+    {
+      "family": "lstm",
+      "horizon": 18,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 20.426524303771636,
+      "rmse": 27.65711721590299,
+      "r2": 0.7362663114621399
+    },
+    {
+      "family": "lstm",
+      "horizon": 18,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.562651831915964,
+      "rmse": 3.2774178636971443,
+      "r2": 0.8569289674135521
+    },
+    {
+      "family": "lstm",
+      "horizon": 18,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.11461648164005056,
+      "rmse": 0.4918724912973758,
+      "r2": 0.02760112452085206
+    },
+    {
+      "family": "lstm",
+      "horizon": 18,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.594715915975117,
+      "rmse": 10.78523045540006,
+      "r2": 0.7155687718390447
+    },
+    {
+      "family": "lstm",
+      "horizon": 18,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6420173158898602,
+      "rmse": 0.9848556385248515,
+      "r2": 0.7823673761831719
+    },
+    {
+      "family": "lstm",
+      "horizon": 18,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6892070435778999,
+      "rmse": 0.9005297523382242,
+      "r2": 0.06691212959621673
+    },
+    {
+      "family": "lstm",
+      "horizon": 18,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 67.53696511470288,
+      "rmse": 101.83490468949834,
+      "r2": -0.25003765916208587,
+      "angular_n": 8489,
+      "angular_rmse": 66.31907514423051
+    },
+    {
+      "family": "lstm",
+      "horizon": 18,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10820534561215746,
+      "rmse": 0.20658638135415847,
+      "r2": 0.06956877187967825,
+      "brier": 0.0426779329610058
+    },
+    {
+      "family": "lstm",
+      "horizon": 19,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 21.45730226642483,
+      "rmse": 28.843334399919225,
+      "r2": 0.7128762494831158
+    },
+    {
+      "family": "lstm",
+      "horizon": 19,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.4990241838571357,
+      "rmse": 3.1733735959201805,
+      "r2": 0.8658374168393725
+    },
+    {
+      "family": "lstm",
+      "horizon": 19,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.11776753068499858,
+      "rmse": 0.4914957172223211,
+      "r2": 0.029115514839408885
+    },
+    {
+      "family": "lstm",
+      "horizon": 19,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.606070937472822,
+      "rmse": 10.781040886054134,
+      "r2": 0.7157847768188662
+    },
+    {
+      "family": "lstm",
+      "horizon": 19,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.626675214153772,
+      "rmse": 0.9780010304749687,
+      "r2": 0.7853862854544104
+    },
+    {
+      "family": "lstm",
+      "horizon": 19,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6816587705102378,
+      "rmse": 0.8973930534070217,
+      "r2": 0.07342645480773335
+    },
+    {
+      "family": "lstm",
+      "horizon": 19,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 68.66839736686455,
+      "rmse": 102.56520313840103,
+      "r2": -0.26790897126219293,
+      "angular_n": 8489,
+      "angular_rmse": 67.03420304779044
+    },
+    {
+      "family": "lstm",
+      "horizon": 19,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.10899320841641523,
+      "rmse": 0.2074682757136205,
+      "r2": 0.0637190770081476,
+      "brier": 0.04304308542758286
+    },
+    {
+      "family": "lstm",
+      "horizon": 20,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 21.520748791677175,
+      "rmse": 29.01397712255635,
+      "r2": 0.7091802285735841
+    },
+    {
+      "family": "lstm",
+      "horizon": 20,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.4218854313695823,
+      "rmse": 3.079189551778569,
+      "r2": 0.8736538197708412
+    },
+    {
+      "family": "lstm",
+      "horizon": 20,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12167935108188233,
+      "rmse": 0.4916839420779271,
+      "r2": 0.028379644372937385
+    },
+    {
+      "family": "lstm",
+      "horizon": 20,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.78265155344219,
+      "rmse": 11.015245972232057,
+      "r2": 0.7032812676144043
+    },
+    {
+      "family": "lstm",
+      "horizon": 20,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6465110036198114,
+      "rmse": 0.989887476409784,
+      "r2": 0.7801378319367155
+    },
+    {
+      "family": "lstm",
+      "horizon": 20,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6820645808917044,
+      "rmse": 0.8993357658197232,
+      "r2": 0.06942589126011223
+    },
+    {
+      "family": "lstm",
+      "horizon": 20,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 66.81085549862036,
+      "rmse": 99.88694891799165,
+      "r2": -0.20247045281470877,
+      "angular_n": 8489,
+      "angular_rmse": 66.36056743251673
+    },
+    {
+      "family": "lstm",
+      "horizon": 20,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.11021973015603523,
+      "rmse": 0.21009956545873465,
+      "r2": 0.0419737450580282,
+      "brier": 0.04414182740594913
+    },
+    {
+      "family": "lstm",
+      "horizon": 21,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 21.993662122405055,
+      "rmse": 29.69353919167873,
+      "r2": 0.6950902660738318
+    },
+    {
+      "family": "lstm",
+      "horizon": 21,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.280494711654527,
+      "rmse": 2.9121996444343345,
+      "r2": 0.8869614243320665
+    },
+    {
+      "family": "lstm",
+      "horizon": 21,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.12589408857788945,
+      "rmse": 0.4920231259174748,
+      "r2": 0.027038131353962047
+    },
+    {
+      "family": "lstm",
+      "horizon": 21,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.68304917052552,
+      "rmse": 10.888407618908376,
+      "r2": 0.7100596651203532
+    },
+    {
+      "family": "lstm",
+      "horizon": 21,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.6195588992542106,
+      "rmse": 0.9427568273339394,
+      "r2": 0.8005756344589037
+    },
+    {
+      "family": "lstm",
+      "horizon": 21,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.674190989052638,
+      "rmse": 0.8892288916319667,
+      "r2": 0.09021350576667775
+    },
+    {
+      "family": "lstm",
+      "horizon": 21,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 67.2233825998339,
+      "rmse": 101.21766653570141,
+      "r2": -0.23472985411165714,
+      "angular_n": 8489,
+      "angular_rmse": 66.3667121925672
+    },
+    {
+      "family": "lstm",
+      "horizon": 21,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.11043176542699547,
+      "rmse": 0.21046086881727719,
+      "r2": 0.038675920756798154,
+      "brier": 0.04429377730332315
+    },
+    {
+      "family": "lstm",
+      "horizon": 22,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 22.277834814546747,
+      "rmse": 30.239245967189625,
+      "r2": 0.6834662049306528
+    },
+    {
+      "family": "lstm",
+      "horizon": 22,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.523588235059501,
+      "rmse": 3.176679976777943,
+      "r2": 0.8654707143998434
+    },
+    {
+      "family": "lstm",
+      "horizon": 22,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.11872014173320111,
+      "rmse": 0.4920003423990907,
+      "r2": 0.027127712678732263
+    },
+    {
+      "family": "lstm",
+      "horizon": 22,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.288459217155372,
+      "rmse": 10.521876402393332,
+      "r2": 0.7292465101777819
+    },
+    {
+      "family": "lstm",
+      "horizon": 22,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5617937898165566,
+      "rmse": 0.8544275677649907,
+      "r2": 0.8361941713199786
+    },
+    {
+      "family": "lstm",
+      "horizon": 22,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6664858183073691,
+      "rmse": 0.8815006511558259,
+      "r2": 0.10595923118263784
+    },
+    {
+      "family": "lstm",
+      "horizon": 22,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 67.57001478786302,
+      "rmse": 101.6618432534981,
+      "r2": -0.24564988271273536,
+      "angular_n": 8489,
+      "angular_rmse": 66.57823716189532
+    },
+    {
+      "family": "lstm",
+      "horizon": 22,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.11219086529497925,
+      "rmse": 0.21150494802756967,
+      "r2": 0.02911416113544063,
+      "brier": 0.044734343040144946
+    },
+    {
+      "family": "lstm",
+      "horizon": 23,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 22.815431891780197,
+      "rmse": 31.081149182573995,
+      "r2": 0.6652719411165968
+    },
+    {
+      "family": "lstm",
+      "horizon": 23,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.478132736235311,
+      "rmse": 3.159623703590343,
+      "r2": 0.8668860267517478
+    },
+    {
+      "family": "lstm",
+      "horizon": 23,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.11364452133070861,
+      "rmse": 0.4914223517416556,
+      "r2": 0.02941218587708805
+    },
+    {
+      "family": "lstm",
+      "horizon": 23,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.275637573593265,
+      "rmse": 10.499691006281926,
+      "r2": 0.7303662525553714
+    },
+    {
+      "family": "lstm",
+      "horizon": 23,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.570233543429921,
+      "rmse": 0.8562594003123535,
+      "r2": 0.8354910420701496
+    },
+    {
+      "family": "lstm",
+      "horizon": 23,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.6663362357042212,
+      "rmse": 0.8863587084802907,
+      "r2": 0.095901841500448
+    },
+    {
+      "family": "lstm",
+      "horizon": 23,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 68.2283290479803,
+      "rmse": 101.8087148152594,
+      "r2": -0.2495795183794911,
+      "angular_n": 8489,
+      "angular_rmse": 66.99654171294942
+    },
+    {
+      "family": "lstm",
+      "horizon": 23,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.11277313438650764,
+      "rmse": 0.21216153408149205,
+      "r2": 0.023076859655112192,
+      "brier": 0.04501251654381211
+    },
+    {
+      "family": "lstm",
+      "horizon": 24,
+      "metric": "us_aqi",
+      "n": 8736,
+      "mae": 22.788142821727654,
+      "rmse": 31.20764142603825,
+      "r2": 0.6622254879554684
+    },
+    {
+      "family": "lstm",
+      "horizon": 24,
+      "metric": "temperature_2m",
+      "n": 8736,
+      "mae": 2.4078417480210246,
+      "rmse": 3.049928702579895,
+      "r2": 0.875948662220691
+    },
+    {
+      "family": "lstm",
+      "horizon": 24,
+      "metric": "precipitation",
+      "n": 8736,
+      "mae": 0.11024274930648416,
+      "rmse": 0.49073800748481883,
+      "r2": 0.03211354330360183
+    },
+    {
+      "family": "lstm",
+      "horizon": 24,
+      "metric": "relative_humidity_2m",
+      "n": 8736,
+      "mae": 8.181013231094067,
+      "rmse": 10.363175122797728,
+      "r2": 0.7373118828336063
+    },
+    {
+      "family": "lstm",
+      "horizon": 24,
+      "metric": "uv_index",
+      "n": 8736,
+      "mae": 0.5829657579880194,
+      "rmse": 0.883672400959429,
+      "r2": 0.824788975480242
+    },
+    {
+      "family": "lstm",
+      "horizon": 24,
+      "metric": "wind_speed_10m",
+      "n": 8736,
+      "mae": 0.673771735611525,
+      "rmse": 0.8944081605777913,
+      "r2": 0.07915347354689528
+    },
+    {
+      "family": "lstm",
+      "horizon": 24,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 68.36996989102605,
+      "rmse": 101.48602488394337,
+      "r2": -0.2417747514652142,
+      "angular_n": 8489,
+      "angular_rmse": 67.84121300366105
+    },
+    {
+      "family": "lstm",
+      "horizon": 24,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.11093666457357661,
+      "rmse": 0.21249158906659718,
+      "r2": 0.02003494011938467,
+      "brier": 0.0451526754240476
+    },
+    {
+      "family": "ridge_rain_logistic",
+      "horizon": 24,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.08841129142053472,
+      "rmse": 0.20672561549535384,
+      "r2": 0.07249621592050215,
+      "brier": 0.04273548010193288
+    }
+  ],
+  "limitations": [
+    "2025 was explored; no independent final-test claim",
+    "Archive availability assumed at issue time",
+    "Rain probability from Gaussian SARIMAX and bounded Ridge is not calibrated",
+    "No live deployment promotion"
+  ],
+  "registry": {
+    "updated_at": "2026-11-25T15:34:40.103942+00:00",
+    "status": "offline_experiment_not_live_validated",
+    "input_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
+    "validation": "2025 development, all horizons 1-24; choose on +24h",
+    "selections": {
+      "us_aqi": {
+        "family": "ridge",
+        "loss": 28.22624136889112,
+        "artifact": "models\\experiments\\20261125T153137Z",
+        "validation_rmse": 28.22624136889112
+      },
+      "temperature_2m": {
+        "family": "ridge",
+        "loss": 1.84033065421284,
+        "artifact": "models\\experiments\\20261125T153137Z",
+        "validation_rmse": 1.84033065421284
+      },
+      "precipitation": {
+        "family": "lstm",
+        "loss": 0.49073800748481883,
+        "artifact": "models\\experiments\\20261125T153137Z",
+        "validation_rmse": 0.49073800748481883
+      },
+      "relative_humidity_2m": {
+        "family": "ridge",
+        "loss": 8.497091552544147,
+        "artifact": "models\\experiments\\20261125T153137Z",
+        "validation_rmse": 8.497091552544147
+      },
+      "uv_index": {
+        "family": "ridge",
+        "loss": 0.5604066073540944,
+        "artifact": "models\\experiments\\20261125T153137Z",
+        "validation_rmse": 0.5604066073540944
+      },
+      "wind_speed_10m": {
+        "family": "sarimax",
+        "loss": 0.8881554914209004,
+        "artifact": "models\\experiments\\20261125T153137Z",
+        "validation_rmse": 0.8881554914209004
+      },
+      "wind_direction_10m": {
+        "family": "ridge",
+        "loss": 67.68390375043687,
+        "artifact": "models\\experiments\\20261125T153137Z",
+        "validation_rmse": 67.68390375043687
+      },
+      "rain_probability": {
+        "family": "ridge_rain_logistic",
+        "loss": 0.04273548010193288,
+        "artifact": "models\\experiments\\20261125T153428Z",
+        "validation_rmse": 0.20672561549535384
+      }
+    },
+    "decisions": [
+      {
+        "metric": "us_aqi",
+        "action": "retain_incumbent",
+        "candidate": "ridge"
+      },
+      {
+        "metric": "temperature_2m",
+        "action": "retain_incumbent",
+        "candidate": "ridge"
+      },
+      {
+        "metric": "precipitation",
+        "action": "retain_incumbent",
+        "candidate": "lstm"
+      },
+      {
+        "metric": "relative_humidity_2m",
+        "action": "retain_incumbent",
+        "candidate": "ridge"
+      },
+      {
+        "metric": "uv_index",
+        "action": "retain_incumbent",
+        "candidate": "ridge"
+      },
+      {
+        "metric": "wind_speed_10m",
+        "action": "retain_incumbent",
+        "candidate": "sarimax"
+      },
+      {
+        "metric": "wind_direction_10m",
+        "action": "retain_incumbent",
+        "candidate": "ridge"
+      },
+      {
+        "metric": "rain_probability",
+        "action": "accept",
+        "candidate": "ridge_rain_logistic"
+      }
+    ]
+  },
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.3.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.7.2",
+    "torch": "2.13.0",
+    "statsmodels": "0.15.0"
+  }
+}

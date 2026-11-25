@@ -1,0 +1,56 @@
+import json
+import joblib
+import numpy as np
+import pandas as pd
+
+from .common import ROOT, artifact_path
+from .data import METRICS, features_for, sequence_array, seasonal_naive, encoded_observations
+from .models import ridge_predict, statistical_predict, lstm_predict
+
+
+def forecast(frame):
+    registry_path = ROOT / "models/registry/current.json"
+    if not registry_path.exists():
+        raise ValueError("Train models before running a forecast")
+    registry = json.loads(registry_path.read_text())
+    features, fill_flags = features_for(frame, fill_hours=2)
+    effective = frame.copy(deep=True)
+    non_rain = [column for column in effective if column != "precipitation"]
+    effective[non_rain] = effective[non_rain].ffill(limit=2)
+    sequences = sequence_array(features)
+    position = len(frame)-1
+    if not features.iloc[-1].notna().all() or not np.isfinite(sequences[-1]).all():
+        raise ValueError("Latest feature window is incomplete; refusing stale or invented forecast")
+    outputs, artifacts = {}, {}
+    for metric, selected in registry["selections"].items():
+        relative = selected["artifact"]
+        if relative not in artifacts:
+            saved = joblib.load(artifact_path(relative) / "models.joblib")
+            if saved["feature_columns"] != list(features.columns):
+                raise ValueError("Forecast feature schema differs from registry")
+            artifacts[relative] = saved
+        saved = artifacts[relative]
+        family = selected["family"]
+        key = (relative, family)
+        if key not in outputs:
+            if family in ("ridge", "ridge_rain_logistic"):
+                values = ridge_predict(saved["ridge"], features.iloc[[-1]])
+                if family == "ridge_rain_logistic":
+                    values[:, -1, -1] = saved["rain_24h"].predict_proba(features.iloc[[-1]])[:, 1]
+            elif family == "sarimax":
+                values = statistical_predict(saved["sarimax"], frame.index[[-1]], encoded_observations(effective).iloc[[-1]].to_numpy())
+            elif family == "lstm":
+                values = lstm_predict(saved["lstm"], sequences[[-1]])
+            else:
+                values = seasonal_naive(effective, [position])
+            if not np.isfinite(values).all():
+                raise ValueError("Selected model returned nonfinite forecasts")
+            outputs[key] = values[0]
+    rows = []
+    for horizon in range(1, 25):
+        row = {"issue_time": frame.index[-1].isoformat(), "target_time": (frame.index[-1]+pd.Timedelta(hours=horizon)).isoformat(), "horizon": horizon}
+        for col, metric in enumerate(METRICS):
+            selected = registry["selections"][metric]
+            row[metric] = float(outputs[(selected["artifact"], selected["family"])][horizon-1, col])
+        rows.append(row)
+    return rows, registry, features, int(fill_flags.to_numpy().sum())

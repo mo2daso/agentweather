@@ -15,7 +15,10 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
-import prepare_forecasting as prep
+try:
+    import prepare_forecasting as prep
+except ModuleNotFoundError:
+    from scripts import prepare_forecasting as prep
 
 
 # Fixed small candidate set, declared before the 2025 comparison.

@@ -1,0 +1,122 @@
+"""Four LangGraph nodes with persistent decisions, state, forecasts, and failures."""
+import hashlib
+import json
+import os
+from typing import TypedDict
+
+import joblib
+import pandas as pd
+from langgraph.graph import StateGraph, START, END
+
+from .alerts import detect, audience_text
+from .common import ROOT, now_utc, write_json, artifact_path
+from .data import METRICS
+from .drift import data_drift, model_drift
+from .forecast import forecast
+from .llm import generate
+from .serialization import reference_frame
+
+
+class State(TypedDict, total=False):
+    run_id: str
+    created_at: str
+    mode: str
+    forecasts: list
+    alerts: list
+    audience_messages: dict
+    report: str
+    drift: list
+    request_training: bool
+    registry_status: str
+
+
+def run_graph(observations, ledger, mode="retrospective"):
+    registry_bytes = (ROOT / "models/registry/current.json").read_bytes()
+    run_id = hashlib.sha256(f"{mode}:{observations.index[-1].isoformat()}:".encode()+registry_bytes).hexdigest()
+    previous = ledger.state(run_id)
+    if previous:
+        return previous
+    issue_date = str(observations.index[-1].tz_convert("Asia/Karachi").date())
+
+    def decision(agent, action, details=None):
+        ledger.log("decision", {"run_id": run_id, "agent": agent, "action": action, "details": details or {}})
+
+    context = {}
+
+    def forecast_node(state):
+        rows, registry, features, filled = forecast(observations)
+        context.update(registry=registry, features=features)
+        for row in rows:
+            for metric in METRICS:
+                selected = registry["selections"][metric]
+                ledger.log("forecast", {"run_id": run_id, "issue_time": row["issue_time"], "target_time": row["target_time"],
+                           "horizon": row["horizon"], "metric": metric, "prediction": row[metric],
+                           "model": selected["family"], "model_version": selected["artifact"],
+                           "validation_rmse": selected["validation_rmse"]},
+                           event_id=f"{run_id}:{row['horizon']}:{metric}")
+        decision("Forecast", "saved", {"rows": len(rows), "filled_source_values": filled})
+        return {"forecasts": rows, "registry_status": registry["status"]}
+
+    def alert_node(state):
+        alerts = detect(state["forecasts"])
+        signatures = sorted(alert["id"] for alert in alerts)
+        old = ledger.events("alerts", limit=1)
+        new = not old or signatures != old[0].get("signatures", [])
+        messages = generate(ledger, "Alert", audience_text(alerts))
+        ledger.log("alerts", {"run_id": run_id, "signatures": signatures, "alerts": alerts, "messages": messages, "new_alert": new})
+        context["new_alert"] = new
+        decision("Alert", "evaluated", {"hazards": len(alerts), "new_alert": new})
+        return {"alerts": alerts, "audience_messages": messages}
+
+    def report_node(state):
+        reports = ledger.events("report", limit=1)
+        if reports and reports[0].get("local_date") == issue_date and not context["new_alert"]:
+            decision("Weather Report", "skipped", {"reason": "already_reported_today_and_no_new_alert"})
+            return {"report": reports[0]["report"]}
+        rows = state["forecasts"]
+        summary = f"Experimental Faisalabad outlook for the next 24 hours from {rows[0]['issue_time']}. "
+        summary += f"Temperature {min(r['temperature_2m'] for r in rows):.1f} to {max(r['temperature_2m'] for r in rows):.1f} C; "
+        summary += f"US AQI {min(r['us_aqi'] for r in rows):.0f} to {max(r['us_aqi'] for r in rows):.0f}; "
+        summary += f"maximum hourly rain probability {max(r['rain_probability'] for r in rows)*100:.0f}%. "
+        summary += " ".join(a["title"]+"." for a in state["alerts"])
+        summary += " These model-based experimental forecasts are not official warnings."
+        result = generate(ledger, "Weather Report", {"report": summary})["report"]
+        ledger.log("report", {"run_id": run_id, "local_date": issue_date, "report": result})
+        decision("Weather Report", "written")
+        return {"report": result}
+
+    def drift_node(state):
+        registry, features = context["registry"], context["features"]
+        selection = registry["selections"]["temperature_2m"]
+        saved = joblib.load(artifact_path(selection["artifact"]) / "models.joblib")
+        columns = [column for column in features if column.endswith("_now")]
+        rows = data_drift(reference_frame(saved)[columns], features[columns].tail(168))
+        rows += model_drift(ledger, observations, {m: s["validation_rmse"] for m, s in registry["selections"].items()})
+        requests = any(row["action"] == "request_training" for row in rows)
+        previous_requests = ledger.events("training_request", limit=1)
+        cooldown = bool(previous_requests and pd.Timestamp.now(tz="UTC")-pd.Timestamp(previous_requests[0]["time"]) < pd.Timedelta(hours=24))
+        for row in rows:
+            ledger.log("drift", {"run_id": run_id, **row})
+        if requests and not cooldown:
+            ledger.log("training_request", {"run_id": run_id, "mode": mode, "action": "requested", "external_notification": "not_configured"})
+        decision("Drift", "cooldown" if cooldown and requests else "training_requested" if requests else "checked",
+                 {"events": len(rows), "notification": "logged_for_team_dashboard"})
+        return {"drift": rows, "request_training": requests and not cooldown}
+
+    graph = StateGraph(State)
+    for name, node in [("forecast", forecast_node), ("alert", alert_node), ("weather_report", report_node), ("drift", drift_node)]:
+        def guarded(state, function=node, agent=name):
+            try:
+                return function(state)
+            except Exception as error:
+                ledger.log("failure", {"run_id": run_id, "agent": agent, "error": type(error).__name__, "detail": str(error)[:400]})
+                raise
+        graph.add_node(name, guarded)
+    graph.add_edge(START, "forecast")
+    graph.add_edge("forecast", "alert")
+    graph.add_edge("alert", "weather_report")
+    graph.add_edge("weather_report", "drift")
+    graph.add_edge("drift", END)
+    state = graph.compile().invoke({"run_id": run_id, "created_at": now_utc(), "mode": mode})
+    ledger.save(run_id, state)
+    return state

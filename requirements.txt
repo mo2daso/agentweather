@@ -1,0 +1,3 @@
+# Streamlit hosting reads precomputed results; training dependencies are separate.
+streamlit>=1.40,<2
+pandas>=2.2,<4

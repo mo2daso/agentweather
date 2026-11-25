@@ -1,0 +1,11 @@
+{
+  "local_pandas": "3.1.1",
+  "cloud_pandas": "2.3.3",
+  "matched_outputs": {
+    "ridge": 0.0,
+    "sarimax": 0.0,
+    "lstm": 0.0,
+    "rain_24h": 0.0
+  },
+  "check": "Isolated local compatibility check; no authenticated Hopsworks calls; original artifacts unchanged"
+}

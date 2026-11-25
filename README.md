@@ -15,7 +15,9 @@ The project will use historical weather and air-quality data to train models and
 
 ## Current status
 
-Historical weather, AQI, and UV data for 2023-2025 have been downloaded and checked for coverage. The aligned dataset contains 26,304 hourly records with no missing values. EDA covers distributions, seasonal and daily patterns, rain events, wind direction, correlations, and unusual observations. Offline preparation creates past-only features, +24h targets, and chronological development splits. A first Ridge/logistic model has been trained and compared with daily seasonal naive and rain-frequency benchmarks. Results are mixed and remain experimental. The dashboard has not been built yet.
+The local system trains Ridge, SARIMAX and PyTorch LSTM models, compares them with a daily-repeat baseline, and produces all 24 future hourly targets. A four-node LangGraph pipeline saves forecasts, alerts, reports and drift checks in a persistent ledger. The Streamlit dashboard includes EDA, agent activity, monitoring and SHAP candidate explanations.
+
+The development archive contains 26,304 hourly records from 2023-2025. A frozen evaluation uses a separately collected January-June 2026 period. Results are experimental and use modelled weather/air-quality series. Hopsworks connection, authenticated LLM checks, public hosting and live-source validation remain unfinished. The included dashboard snapshot is clearly labelled historical.
 
 - [EDA notebook with plots and explanations](notebooks/01_faisalabad_eda.ipynb)
 - [Findings and data decisions](docs/EDA.md)
@@ -24,6 +26,22 @@ Historical weather, AQI, and UV data for 2023-2025 have been downloaded and chec
 - [Forecasting preparation and baseline results](docs/FORECASTING.md)
 - [First trained model and its limitations](docs/CLASSICAL_MODEL.md)
 - [Rain-probability diagnosis, improvement, and plots](docs/RAIN_PROBABILITY.md)
+- [Run the local system](docs/SYSTEM.md)
+- [Implementation report and frozen evaluation](docs/FINAL_REPORT.md)
+- [Cloud setup still required](docs/CLOUD_SETUP.md)
+
+## Run the dashboard and agent pipeline
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-runtime.txt
+.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m agentweather.train --epochs 8
+.\.venv\Scripts\python.exe -m agentweather.run
+.\.venv\Scripts\python.exe -m agentweather.explain
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+
+Download the documented archive first if it is absent. A dashboard-only checkout can use `requirements.txt` and the committed historical snapshot, without model binaries. There is no public dashboard URL yet.
 
 ## Collect a sample
 

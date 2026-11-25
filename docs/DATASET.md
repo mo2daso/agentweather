@@ -6,6 +6,8 @@ Faisalabad remains the selected city for investigation. The full 2023-2025 UTC h
 
 The mentor allows any dataset with enough complete data for a Pakistani city, provided the chosen dataset and its processing are documented.
 
+A later frozen evaluation collected January-June 2026 separately: 4,344 source hours and 4,320 eligible issue times for full 24-hour trajectories. Requests, retrieval times and response fingerprints are in [the holdout report](final_holdout/report.json). This period has now been evaluated and is no longer an untouched dataset for future tuning.
+
 ## Location and sources
 
 Requested location: Faisalabad, Punjab, Pakistan, latitude **31.41554**, longitude **73.08969**. Coordinates were checked using the [Open-Meteo geocoding API](https://geocoding-api.open-meteo.com/v1/search?name=Faisalabad&count=1&language=en&format=json).

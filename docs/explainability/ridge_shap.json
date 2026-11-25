@@ -1,0 +1,345 @@
+{
+  "method": "SHAP LinearExplainer",
+  "candidate": "Ridge",
+  "input_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
+  "issue_time": "2025-12-31T23:00:00+00:00",
+  "scope": "Pre-bound Ridge candidate outputs; not explanations of selected SARIMAX/LSTM/naive forecasts",
+  "outputs": [
+    {
+      "metric": "us_aqi",
+      "horizon": 24,
+      "base_value": 152.7248404170834,
+      "raw_prediction": 192.80943287024576,
+      "contributions": [
+        {
+          "feature": "temperature_2m_mean_24h",
+          "shap_value": 28.430538398339305
+        },
+        {
+          "feature": "us_aqi_lag_24h",
+          "shap_value": 22.285681243943486
+        },
+        {
+          "feature": "issue_month",
+          "shap_value": -18.982229984105118
+        },
+        {
+          "feature": "target_month",
+          "shap_value": 13.478865564237951
+        },
+        {
+          "feature": "us_aqi_lag_1h",
+          "shap_value": 12.179696794816296
+        },
+        {
+          "feature": "us_aqi_now",
+          "shap_value": 11.934706276701597
+        },
+        {
+          "feature": "pm2_5_change_24h",
+          "shap_value": -8.770536289044111
+        },
+        {
+          "feature": "us_aqi_mean_24h",
+          "shap_value": -7.714209967379957
+        },
+        {
+          "feature": "temperature_2m_mean_3h",
+          "shap_value": -7.0305472844571195
+        },
+        {
+          "feature": "pm2_5_mean_3h",
+          "shap_value": 5.580102525688571
+        },
+        {
+          "feature": "target_month_cos",
+          "shap_value": -5.523262488930116
+        },
+        {
+          "feature": "temperature_2m_lag_168h",
+          "shap_value": 5.249380856408809
+        }
+      ]
+    },
+    {
+      "metric": "temperature_2m",
+      "horizon": 24,
+      "base_value": 24.965115465614055,
+      "raw_prediction": 10.075754831596608,
+      "contributions": [
+        {
+          "feature": "temperature_2m_lag_24h",
+          "shap_value": -3.2195844991585356
+        },
+        {
+          "feature": "temperature_2m_now",
+          "shap_value": -3.135379150412614
+        },
+        {
+          "feature": "temperature_2m_lag_1h",
+          "shap_value": -2.9519888848906497
+        },
+        {
+          "feature": "issue_month_cos",
+          "shap_value": -1.5361161655188953
+        },
+        {
+          "feature": "temperature_2m_mean_3h",
+          "shap_value": -1.1459782719964948
+        },
+        {
+          "feature": "uv_index_mean_24h",
+          "shap_value": -1.0518529833066617
+        },
+        {
+          "feature": "temperature_2m_lag_168h",
+          "shap_value": -0.9617713577434154
+        },
+        {
+          "feature": "issue_month",
+          "shap_value": 0.844524492187312
+        },
+        {
+          "feature": "pm2_5_mean_24h",
+          "shap_value": -0.6318450411904619
+        },
+        {
+          "feature": "target_month",
+          "shap_value": -0.6112978777023573
+        },
+        {
+          "feature": "us_aqi_mean_24h",
+          "shap_value": 0.5226143119155763
+        },
+        {
+          "feature": "pm2_5_mean_3h",
+          "shap_value": 0.4498033303932194
+        }
+      ]
+    },
+    {
+      "metric": "precipitation",
+      "horizon": 24,
+      "base_value": 0.051104852127388634,
+      "raw_prediction": 0.14954610514781846,
+      "contributions": [
+        {
+          "feature": "temperature_2m_mean_3h",
+          "shap_value": -0.16263778190866193
+        },
+        {
+          "feature": "temperature_2m_mean_24h",
+          "shap_value": 0.15157431202456667
+        },
+        {
+          "feature": "target_month_cos",
+          "shap_value": -0.1356227439830228
+        },
+        {
+          "feature": "issue_month_cos",
+          "shap_value": 0.10602020395580478
+        },
+        {
+          "feature": "temperature_2m_lag_168h",
+          "shap_value": -0.09497524828971238
+        },
+        {
+          "feature": "uv_index_mean_24h",
+          "shap_value": 0.0551973652827474
+        },
+        {
+          "feature": "pm2_5_mean_24h",
+          "shap_value": 0.041284071482475336
+        },
+        {
+          "feature": "issue_hour_sin",
+          "shap_value": 0.03224220061934545
+        },
+        {
+          "feature": "target_hour_sin",
+          "shap_value": 0.032242200619322585
+        },
+        {
+          "feature": "issue_month",
+          "shap_value": 0.027823016490997585
+        },
+        {
+          "feature": "relative_humidity_2m_lag_1h",
+          "shap_value": 0.021369176353052275
+        },
+        {
+          "feature": "relative_humidity_2m_now",
+          "shap_value": 0.017007341966405087
+        }
+      ]
+    },
+    {
+      "metric": "relative_humidity_2m",
+      "horizon": 24,
+      "base_value": 65.1869230451605,
+      "raw_prediction": 95.77704853767571,
+      "contributions": [
+        {
+          "feature": "issue_month_cos",
+          "shap_value": 5.094250892250375
+        },
+        {
+          "feature": "uv_index_mean_24h",
+          "shap_value": 4.869374729166275
+        },
+        {
+          "feature": "relative_humidity_2m_now",
+          "shap_value": 4.866314758695709
+        },
+        {
+          "feature": "pm2_5_mean_24h",
+          "shap_value": 4.660550375306803
+        },
+        {
+          "feature": "relative_humidity_2m_lag_1h",
+          "shap_value": 4.645893643033608
+        },
+        {
+          "feature": "temperature_2m_mean_24h",
+          "shap_value": -4.527867944696009
+        },
+        {
+          "feature": "relative_humidity_2m_mean_3h",
+          "shap_value": 4.497343946255012
+        },
+        {
+          "feature": "temperature_2m_mean_3h",
+          "shap_value": -4.47564316169774
+        },
+        {
+          "feature": "us_aqi_mean_24h",
+          "shap_value": -4.326112941934336
+        },
+        {
+          "feature": "relative_humidity_2m_lag_24h",
+          "shap_value": 3.7179948474338063
+        },
+        {
+          "feature": "target_month_cos",
+          "shap_value": -3.0360715451238196
+        },
+        {
+          "feature": "target_month",
+          "shap_value": 2.617878272589525
+        }
+      ]
+    },
+    {
+      "metric": "uv_index",
+      "horizon": 24,
+      "base_value": 1.1898858635494935,
+      "raw_prediction": 0.02549745010730753,
+      "contributions": [
+        {
+          "feature": "uv_index_now",
+          "shap_value": -0.33471749760287306
+        },
+        {
+          "feature": "uv_index_lag_24h",
+          "shap_value": -0.3096409350936728
+        },
+        {
+          "feature": "issue_month_cos",
+          "shap_value": -0.3024031328954973
+        },
+        {
+          "feature": "uv_index_lag_1h",
+          "shap_value": -0.2982820453379989
+        },
+        {
+          "feature": "uv_index_lag_168h",
+          "shap_value": -0.23012063471268795
+        },
+        {
+          "feature": "uv_index_mean_24h",
+          "shap_value": 0.13358618586837168
+        },
+        {
+          "feature": "target_month_cos",
+          "shap_value": 0.12407218799749287
+        },
+        {
+          "feature": "temperature_2m_mean_3h",
+          "shap_value": -0.1076528873023812
+        },
+        {
+          "feature": "relative_humidity_2m_mean_3h",
+          "shap_value": 0.07767396946006576
+        },
+        {
+          "feature": "pm10_lag_168h",
+          "shap_value": -0.05862991366604362
+        },
+        {
+          "feature": "relative_humidity_2m_now",
+          "shap_value": -0.058222181091171096
+        },
+        {
+          "feature": "uv_index_mean_3h",
+          "shap_value": 0.05817402530866803
+        }
+      ]
+    },
+    {
+      "metric": "wind_speed_10m",
+      "horizon": 24,
+      "base_value": 1.9808752328509758,
+      "raw_prediction": 1.9142799696130153,
+      "contributions": [
+        {
+          "feature": "temperature_2m_mean_3h",
+          "shap_value": -0.6173391253827131
+        },
+        {
+          "feature": "us_aqi_mean_24h",
+          "shap_value": 0.2667442626056297
+        },
+        {
+          "feature": "temperature_2m_lag_168h",
+          "shap_value": 0.2457022826760412
+        },
+        {
+          "feature": "relative_humidity_2m_mean_24h",
+          "shap_value": -0.1918428069302138
+        },
+        {
+          "feature": "issue_month_cos",
+          "shap_value": 0.17667642613757634
+        },
+        {
+          "feature": "issue_month",
+          "shap_value": 0.16536064204382056
+        },
+        {
+          "feature": "uv_index_mean_24h",
+          "shap_value": 0.15528030495280085
+        },
+        {
+          "feature": "relative_humidity_2m_mean_3h",
+          "shap_value": 0.14710515066660756
+        },
+        {
+          "feature": "wind_direction_cos_mean_3h",
+          "shap_value": -0.13868956939292768
+        },
+        {
+          "feature": "target_month_cos",
+          "shap_value": -0.11435152956130336
+        },
+        {
+          "feature": "target_month",
+          "shap_value": -0.10901821678227247
+        },
+        {
+          "feature": "relative_humidity_2m_lag_168h",
+          "shap_value": -0.10877777796427099
+        }
+      ]
+    }
+  ]
+}

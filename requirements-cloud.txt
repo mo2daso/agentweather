@@ -1,0 +1,2 @@
+-r requirements-runtime.txt
+hopsworks[python]>=5.2,<5.3

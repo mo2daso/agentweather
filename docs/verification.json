@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-11-25T16:12:03.545517+00:00",
+  "local_unit_tests": 62,
+  "unit_test_result": "passed",
+  "syntax_check": "passed",
+  "dashboard": "Six tabs rendered in AppTest; Forecast and Model explanations visually checked in local browser",
+  "local_http_health": 200,
+  "actual_model_families": [
+    "Ridge",
+    "SARIMAX",
+    "PyTorch LSTM"
+  ],
+  "forecast_horizons": 24,
+  "original_history_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
+  "current_collection_rows": 256,
+  "cloud_transport": {
+    "local_pandas": "3.1.1",
+    "cloud_pandas": "2.3.3",
+    "matched_outputs": {
+      "ridge": 0.0,
+      "sarimax": 0.0,
+      "lstm": 0.0,
+      "rain_24h": 0.0
+    },
+    "check": "Isolated local compatibility check; no authenticated Hopsworks calls; original artifacts unchanged"
+  },
+  "external_checks": {
+    "hopsworks_authenticated": "not_configured",
+    "llm_authenticated": "not_configured",
+    "public_dashboard": "not_deployed",
+    "live_source_compatibility": "not_validated"
+  }
+}

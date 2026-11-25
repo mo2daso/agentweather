@@ -1,0 +1,77 @@
+# AgentWeather implementation report
+
+This report describes implemented work and measured evidence. The system runs locally with an explicit historical demonstration. Hopsworks connection, public deployment, authenticated LLM calls, and live-source validation remain unfinished; this is not yet a completed cloud submission.
+
+## Data
+
+The selected city is Faisalabad at 31.41554 N, 73.08969 E. Open-Meteo supplies ERA5 weather reanalysis and archived CAMS US AQI, particulate concentrations, and UV. These are modelled grid-cell series, not independent city-station observations. Source coordinates, units, requests, retrieval times, and fingerprints are documented in [DATASET.md](DATASET.md), the historical audit, and manifests.
+
+The 2023-2025 development archive has 26,304 aligned hourly records with no missing requested values or timestamps. All three years were explored. A separately collected January-June 2026 period supplies 4,344 source hours and 4,320 eligible full-trajectory evaluation examples. Its source responses and retrieval metadata are in [final_holdout/report.json](final_holdout/report.json).
+
+The raw archive is preserved. Zero rain and nighttime UV remain valid zeros. Sharp temperature changes, the AQI plateau, and the long dry spell were retained and investigated instead of automatically deleted. Their unresolved source-processing explanations remain documented limitations.
+
+The runtime can forward-fill non-precipitation inputs for at most two hours using past values only, records fill counts, and refuses incomplete required feature windows. It never fills rain or training labels. Missing historical timestamps are regularized rather than compressed into shorter row lags. The complete current archive needed no filling. This policy is tested on synthetic outages; no claim is made that a real outage has been independently validated.
+
+Historical reanalysis is published later than its represented weather time. Retrospective scores assume issue-hour inputs are available and are not real-time backtests. Current collection uses currently available forecast-model estimates, with retrieval times recorded. Training/live product differences have not been validated away.
+
+## Features and models
+
+The shared transformation produces calendar/cyclic, current, lag, rolling-mean, and change features. Circular wind representations avoid treating north as a discontinuity. Inputs contain no future measurements. Labels cover horizons 1-24; training excludes labels reaching the 2025 validation issue-time block and excludes the newest unlabelled 24 hours.
+
+Three families were actually fitted: Ridge, SARIMAX with AR(1) residuals and deterministic Fourier seasonality, and a PyTorch LSTM. The LSTM uses 24 input hours, 32 hidden units, eight fixed epochs, a fixed seed, and regression/BCE outputs. The initial improved logistic rain model remains eligible at +24h. Model artifacts, scalers, losses, settings, and fingerprints are stored locally; versions are recorded in [model_comparison/report.json](model_comparison/report.json).
+
+Every family is compared with the same-clock-hour previous-day baseline for every output and horizon. For horizon h, that baseline is the observation at t+h-24, not always the observation at t. MAE, RMSE, and R-squared are exported; direction adds angular error and rain adds Brier score. Per-output experimental selection uses 2025 development scores and retains an incumbent unless validation improves. Registered cloud model versions are not claimed because no account is connected.
+
+The selected +24h families are Ridge for US AQI, temperature, humidity, UV and direction; LSTM for precipitation amount; SARIMAX for wind speed; and the improved logistic candidate for rain probability. Shorter rain horizons use the direct Ridge reference in that composite. Selecting on +24h does not prove the same family is optimal at every shorter horizon.
+
+## Separate frozen evaluation
+
+Selections and artifact fingerprints were frozen before the January-June 2026 evaluation. No fitting or reselection used that period. The dataset is now evaluated and must not be repeatedly used for future tuning while still being described as untouched.
+
+| +24h output | Frozen selection RMSE | Daily-repeat RMSE |
+| --- | ---: | ---: |
+| US AQI | 26.112 | 30.487 |
+| Temperature (C) | 2.049 | 2.214 |
+| Precipitation (mm/hour) | 0.203 | 0.274 |
+| Humidity (%) | 8.163 | 8.982 |
+| UV Index | 0.517 | 0.584 |
+| Wind speed (m/s) | 1.022 | 1.343 |
+| Direction, angular degrees | 77.200 | 82.492 |
+| Rain probability, RMSE | 0.18178 | 0.24627 |
+
+Direction's angular comparison uses 4,208 non-calm target hours. Its ordinary degree R-squared is negative, and angular errors remain large. Rain amount and rain probability also have negative R-squared despite lower RMSE than daily repetition. This warns against claiming strong rain skill from one weak benchmark. The rain-probability Brier score is 0.03304 versus 0.06065 for daily repetition. A stronger reference using the fixed pre-2025 training wet frequency achieves approximately 0.03272, which is slightly better than the selected model. The earlier validation probability improvement therefore did not generalize over that constant reference on this holdout. The reference was added in a frozen-weight reproduction; no model was tuned or reselected. Live calibration still needs work. No claim of statistical significance is made.
+
+The earlier [rain investigation](RAIN_PROBABILITY.md) distinguishes probability improvement from the cutoff trade-off. On 2025 development data, lowering the revised model's cutoff to 7.5% detected 56.3% of wet hours but precision was only 12.3%. That diagnostic cutoff was not adopted as a public alert rule.
+
+## Agents, alerts, and monitoring
+
+Four nodes execute in one LangGraph graph: Forecast, Alert, Weather Report, and Drift. Shared state and event IDs persist in SQLite. Cloud adapters preserve state/events across workers when configured. Replaying an identical run does not duplicate 192 forecast records (24 horizons by eight outputs).
+
+The real local historical run produced 24 forecasts and two rule-based hazards. Alerts are provided for public, sensitive-group, and outdoor-worker audiences. AQI and UV categories have external references; other weather thresholds are explicit project conventions. Boundary checks passed in automated tests. This checks implementation, not expert-labelled alert usefulness. Public-alert precision, recall, and audience comprehension have not been evaluated against independent labels.
+
+Weather reports run daily or after a hazard-signature change. Both text-producing nodes have deterministic fallbacks. The local run used two `fallback_unconfigured` LLM calls because no API key/model is configured. Simulated timeout and invalid-output tests verified failure logging and fallbacks; they are not real provider-failure statistics.
+
+Data drift uses KS-statistic comparisons against training features. The first historical run flagged seven feature comparisons and left three below threshold. Seasonal context can explain some changes, so this is not evidence of seven operational incidents. Model drift explicitly returned insufficient data for all eight outputs because no matured forecast pairs existed in that first run. Tests verified that only matured +24h forecasts enter the error comparison and that a synthetic error increase requests training.
+
+A 24-hour training-request cooldown prevents repeated requests in the local/shared ledger. Requests are logged for the team dashboard. No external team-notification destination is configured. Enabled GitHub workflows can dispatch training; their account-based execution and adaptive live training remain unverified.
+
+## Dashboard and explainability
+
+The Streamlit dashboard contains all eight forecast outputs, the news-style report, audience alerts and agent activity, drift/failure/LLM-call panels, EDA plots, and candidate explanations. It explicitly distinguishes the historical snapshot from current experimental data. Streamlit AppTest exercised all six tabs without exceptions.
+
+SHAP LinearExplainer results are saved for the Ridge candidate's six continuous +24h outputs. Their base value plus all contributions was checked against the raw Ridge prediction. The dashboard identifies these as Ridge candidate explanations; they are not presented as explanations of selected LSTM or SARIMAX predictions, or as causal effects.
+
+The app has not been publicly deployed. There is no authenticated Feature Store or Model Registry evidence yet. [CLOUD_SETUP.md](CLOUD_SETUP.md) provides concrete bootstrap, secret, workflow, and deployment steps.
+
+## Issues and fixes
+
+- Interrupted historical downloads received retries and resumable validated monthly caching.
+- UV's dimensionless empty unit was preserved instead of rejected.
+- Unusual historical values were investigated and retained with documented uncertainty.
+- Rain probability needed stronger regularization and a simpler weather feature design; false-alarm limitations remain explicit.
+- A saved-LSTM check initially compared different batch sizes. Float32 kernels differed slightly; identical pre/post-save batches verified serialization correctly.
+- SQLite context managers committed but did not reliably close handles on Windows. Explicit connection closing fixed file locks and restart-test cleanup.
+- Windows registry paths were normalized for Linux workers without changing fitted weights.
+- An older Hopsworks dependency range caused resolver backtracking. The 5.2 dependency plan resolves. A reference-table pickle was incompatible between pandas 3.1 and 2.3; numeric-array transport repacking preserved the original artifacts and produced identical Ridge, SARIMAX, LSTM and logistic predictions in isolated compatibility checks. Cloud authentication/API behaviour still requires account testing.
+
+The original 2023-2025 source fingerprint remains unchanged. The repository includes reproducible scripts, reports, test code, and the [requirements checklist](REQUIREMENTS.md), which distinguishes local completion from cloud and production work.

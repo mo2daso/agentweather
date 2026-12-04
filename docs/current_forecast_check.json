@@ -1,0 +1,72 @@
+{
+  "checked_at": "2026-12-04T10:38:43.445048+00:00",
+  "run_id": "589488dd4a0476a057a3b369ca7a149ffae52d9a383525011dbf1f28e87f4196",
+  "source_id": "2a0f99632665bfc9581396dae17fd1b06326b010ee9766c937d961a1fb59a36a",
+  "source_rows": 251,
+  "missing_by_field": {
+    "temperature_2m": 0,
+    "relative_humidity_2m": 0,
+    "precipitation": 0,
+    "wind_speed_10m": 0,
+    "wind_direction_10m": 0,
+    "us_aqi": 0,
+    "pm2_5": 0,
+    "pm10": 0,
+    "uv_index": 0
+  },
+  "cutoff": "2026-12-04T10:00:00+00:00",
+  "target_start": "2026-12-04T11:00:00+00:00",
+  "target_end": "2026-12-05T10:00:00+00:00",
+  "forecast_hours": 24,
+  "checks": [
+    "validated provider units",
+    "no future-valid-time features",
+    "24 consecutive future targets",
+    "finite bounded predictions",
+    "immutable source snapshots with fingerprints",
+    "four-agent run completed"
+  ],
+  "sources": [
+    {
+      "source": "weather",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=31.41554&longitude=73.08969&timezone=UTC&past_days=10&forecast_days=1&hourly=temperature_2m%2Crelative_humidity_2m%2Cprecipitation%2Cwind_speed_10m%2Cwind_direction_10m&wind_speed_unit=ms",
+      "retrieved_at": "2026-12-04T10:37:58.419941+00:00",
+      "kind": "currently available forecast-model estimates, including past valid times",
+      "response_sha256": "cc5e4a6fba6634c6976f58e90b2743180e3cbc3b8c6b99e64c4eca07c0bd43e6",
+      "response_file": "data/live/snapshots/20261204T103755895969Z_17684280/weather.json",
+      "units": {
+        "time": "iso8601",
+        "temperature_2m": "\u00b0C",
+        "relative_humidity_2m": "%",
+        "precipitation": "mm",
+        "wind_speed_10m": "m/s",
+        "wind_direction_10m": "\u00b0"
+      },
+      "coordinates": [
+        31.458698,
+        73.11828
+      ]
+    },
+    {
+      "source": "air_quality",
+      "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=31.41554&longitude=73.08969&timezone=UTC&past_days=10&forecast_days=1&hourly=us_aqi%2Cpm2_5%2Cpm10%2Cuv_index",
+      "retrieved_at": "2026-12-04T10:37:59.546355+00:00",
+      "kind": "currently available forecast-model estimates, including past valid times",
+      "response_sha256": "4017f7461055fe73d03654453d945c2885fc2986c867e35f9342655800e64c86",
+      "response_file": "data/live/snapshots/20261204T103755895969Z_17684280/air_quality.json",
+      "units": {
+        "time": "iso8601",
+        "us_aqi": "USAQI",
+        "pm2_5": "\u03bcg/m\u00b3",
+        "pm10": "\u03bcg/m\u00b3",
+        "uv_index": ""
+      },
+      "coordinates": [
+        31.400002,
+        73.100006
+      ]
+    }
+  ],
+  "live_accuracy": "not yet measured; target outcomes must mature first",
+  "cloud": "not_synced"
+}

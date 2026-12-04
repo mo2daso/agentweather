@@ -65,6 +65,8 @@ The app has not been publicly deployed. There is no authenticated Feature Store 
 
 ## Issues and fixes
 
+A [current-data integration check](CURRENT_DATA.md) on 4 December 2026 ran all four agents against 251 newly retrieved hourly input rows and published 24 future targets. It retained immutable response files and fingerprints, validated provider units and forecast freshness, and separated historical replay records from current forecast-error monitoring. The dashboard now displays PKT dates, plain-language units and expandable technical records. This is execution evidence; prospective live accuracy and cloud deployment remain unverified.
+
 - Interrupted historical downloads received retries and resumable validated monthly caching.
 - UV's dimensionless empty unit was preserved instead of rejected.
 - Unusual historical values were investigated and retained with documented uncertainty.

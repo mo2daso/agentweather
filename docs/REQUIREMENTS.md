@@ -10,8 +10,8 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Pakistani city and documented data sources | Partial | Faisalabad; [dataset investigation](DATASET.md); acceptance remains conditional |
 | Python implementation | Done | Collection and audit scripts use Python 3.11+ |
 | Historical backfill | Partial | Monthly download, audit, and local causal feature preparation implemented; Hopsworks upload pending |
-| Collect live weather and pollutant data hourly | Partial | Current provider collector checked on 256 hours; hourly workflow prepared but disabled; live-source validation pending |
-| Fuse and time-align sources to one record per timestamp | Partial | Local historical UTC alignment; live fusion pending |
+| Collect live weather and pollutant data hourly | Partial | [Current-data graph run](CURRENT_DATA.md) checked on 251 rows; immutable captures and freshness checks implemented; hourly cloud workflow disabled |
+| Fuse and time-align sources to one record per timestamp | Done | Historical and current sources joined on UTC timestamps; current integration check completed; provider estimates remain distinct from station readings |
 | Document and implement missing-data handling | Done | Bounded past-only filling for non-rain inputs, no target/rain filling, strict incomplete-window failure; [runtime policy](SYSTEM.md) and synthetic outage tests |
 | Time features: hour, day, month | Done | Shared local transformation used for historical and current normalized sources |
 | Rate-of-change and rolling-average features | Done | Shared past-only changes and complete-window means |
@@ -29,7 +29,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Hopsworks Model Registry | Partial | Bundle upload/download code prepared; account-based registration not performed |
 | Promote new models only when validation improves | Partial | Local per-output retention rule tested; cloud path and live production promotion unverified |
 | Daily and drift-requested training | Partial | Gated workflows prepared; actual cloud execution and expanding live training dataset pending |
-| Forecast all six groups, including rain probability and wind direction | Partial | All 24 hourly outputs generated in real retrospective run; live validation and public hosting pending |
+| Forecast all six groups, including rain probability and wind direction | Partial | All 24 hourly outputs generated in historical and current-data runs; prospective accuracy and public hosting pending |
 | Four agents in one LangGraph graph | Done | Forecast, Alert, Weather Report, Drift executed in a single graph |
 | Shared state persists in Forecast Ledger | Partial | SQLite persistence/replay verified; cloud state transport prepared but unconnected |
 | Forecast Agent hourly after ingestion | Partial | Runtime and gated hourly workflow implemented; real cloud schedule not enabled |

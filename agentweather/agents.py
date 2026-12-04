@@ -15,6 +15,7 @@ from .drift import data_drift, model_drift
 from .forecast import forecast
 from .llm import generate
 from .serialization import reference_frame
+from .presentation import validate_forecast
 
 
 class State(TypedDict, total=False):
@@ -25,31 +26,37 @@ class State(TypedDict, total=False):
     alerts: list
     audience_messages: dict
     report: str
+    report_issue_time: str | None
+    report_status: str
     drift: list
     request_training: bool
     registry_status: str
 
 
-def run_graph(observations, ledger, mode="retrospective"):
+def run_graph(observations, ledger, mode="retrospective", source_id=None):
     registry_bytes = (ROOT / "models/registry/current.json").read_bytes()
-    run_id = hashlib.sha256(f"{mode}:{observations.index[-1].isoformat()}:".encode()+registry_bytes).hexdigest()
+    run_id = hashlib.sha256(f"{mode}:{observations.index[-1].isoformat()}:{source_id or 'legacy'}:".encode()+registry_bytes).hexdigest()
     previous = ledger.state(run_id)
     if previous:
         return previous
     issue_date = str(observations.index[-1].tz_convert("Asia/Karachi").date())
 
     def decision(agent, action, details=None):
-        ledger.log("decision", {"run_id": run_id, "agent": agent, "action": action, "details": details or {}})
+        ledger.log("decision", {"run_id": run_id, "mode": mode, "agent": agent, "action": action, "details": details or {}})
+
+    def previous_events(kind):
+        return [event for event in ledger.events(kind, limit=1000) if event.get("mode", "retrospective") == mode]
 
     context = {}
 
     def forecast_node(state):
         rows, registry, features, filled = forecast(observations)
+        validate_forecast(rows, pd.Timestamp.now(tz="UTC") if mode != "retrospective" else None)
         context.update(registry=registry, features=features)
         for row in rows:
             for metric in METRICS:
                 selected = registry["selections"][metric]
-                ledger.log("forecast", {"run_id": run_id, "issue_time": row["issue_time"], "target_time": row["target_time"],
+                ledger.log("forecast", {"run_id": run_id, "mode": mode, "issue_time": row["issue_time"], "target_time": row["target_time"],
                            "horizon": row["horizon"], "metric": metric, "prediction": row[metric],
                            "model": selected["family"], "model_version": selected["artifact"],
                            "validation_rmse": selected["validation_rmse"]},
@@ -60,19 +67,19 @@ def run_graph(observations, ledger, mode="retrospective"):
     def alert_node(state):
         alerts = detect(state["forecasts"])
         signatures = sorted(alert["id"] for alert in alerts)
-        old = ledger.events("alerts", limit=1)
+        old = previous_events("alerts")
         new = not old or signatures != old[0].get("signatures", [])
-        messages = generate(ledger, "Alert", audience_text(alerts))
-        ledger.log("alerts", {"run_id": run_id, "signatures": signatures, "alerts": alerts, "messages": messages, "new_alert": new})
+        messages = generate(ledger, "Alert", audience_text(alerts), run_id=run_id)
+        ledger.log("alerts", {"run_id": run_id, "mode": mode, "signatures": signatures, "alerts": alerts, "messages": messages, "new_alert": new})
         context["new_alert"] = new
         decision("Alert", "evaluated", {"hazards": len(alerts), "new_alert": new})
         return {"alerts": alerts, "audience_messages": messages}
 
     def report_node(state):
-        reports = ledger.events("report", limit=1)
+        reports = previous_events("report")
         if reports and reports[0].get("local_date") == issue_date and not context["new_alert"]:
             decision("Weather Report", "skipped", {"reason": "already_reported_today_and_no_new_alert"})
-            return {"report": reports[0]["report"]}
+            return {"report": reports[0]["report"], "report_issue_time": reports[0].get("issue_time"), "report_status": "reused_daily_report"}
         rows = state["forecasts"]
         summary = f"Experimental Faisalabad outlook for the next 24 hours from {rows[0]['issue_time']}. "
         summary += f"Temperature {min(r['temperature_2m'] for r in rows):.1f} to {max(r['temperature_2m'] for r in rows):.1f} C; "
@@ -80,10 +87,10 @@ def run_graph(observations, ledger, mode="retrospective"):
         summary += f"maximum hourly rain probability {max(r['rain_probability'] for r in rows)*100:.0f}%. "
         summary += " ".join(a["title"]+"." for a in state["alerts"])
         summary += " These model-based experimental forecasts are not official warnings."
-        result = generate(ledger, "Weather Report", {"report": summary})["report"]
-        ledger.log("report", {"run_id": run_id, "local_date": issue_date, "report": result})
+        result = generate(ledger, "Weather Report", {"report": summary}, run_id=run_id)["report"]
+        ledger.log("report", {"run_id": run_id, "mode": mode, "issue_time": rows[0]["issue_time"], "local_date": issue_date, "report": result})
         decision("Weather Report", "written")
-        return {"report": result}
+        return {"report": result, "report_issue_time": rows[0]["issue_time"], "report_status": "new_report"}
 
     def drift_node(state):
         registry, features = context["registry"], context["features"]
@@ -91,9 +98,9 @@ def run_graph(observations, ledger, mode="retrospective"):
         saved = joblib.load(artifact_path(selection["artifact"]) / "models.joblib")
         columns = [column for column in features if column.endswith("_now")]
         rows = data_drift(reference_frame(saved)[columns], features[columns].tail(168))
-        rows += model_drift(ledger, observations, {m: s["validation_rmse"] for m, s in registry["selections"].items()})
+        rows += model_drift(ledger, observations, {m: s["validation_rmse"] for m, s in registry["selections"].items()}, mode=mode)
         requests = any(row["action"] == "request_training" for row in rows)
-        previous_requests = ledger.events("training_request", limit=1)
+        previous_requests = previous_events("training_request")
         cooldown = bool(previous_requests and pd.Timestamp.now(tz="UTC")-pd.Timestamp(previous_requests[0]["time"]) < pd.Timedelta(hours=24))
         for row in rows:
             ledger.log("drift", {"run_id": run_id, **row})

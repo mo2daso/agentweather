@@ -11,7 +11,7 @@ def number_tokens(text):
     return set(re.findall(r"\d+(?:\.\d+)?", text))
 
 
-def generate(ledger, agent, fallback, requester=requests.post):
+def generate(ledger, agent, fallback, requester=requests.post, run_id=None):
     serialized = json.dumps(fallback, ensure_ascii=True)
     prompt = "Rewrite the supplied experimental weather text clearly. Preserve facts and audience keys. Add no new numbers, advice, claims, URLs, or official-warning language. Return JSON with exactly the same keys. Input: " + serialized
     started = time.monotonic()
@@ -34,9 +34,9 @@ def generate(ledger, agent, fallback, requester=requests.post):
         except Exception as exc:
             # Do not persist HTTP headers or response bodies that may contain credentials.
             error, status = type(exc).__name__, "fallback_failure"
-    call = {"agent": agent, "prompt": prompt, "response": response_text, "latency_ms": round((time.monotonic()-started)*1000, 2),
+    call = {"run_id": run_id, "agent": agent, "prompt": prompt, "response": response_text, "latency_ms": round((time.monotonic()-started)*1000, 2),
             "status": status, "error": error, "model": model or "unconfigured"}
     ledger.log("llm_call", call)
     if error:
-        ledger.log("failure", {"agent": agent, "error": error, "action": "deterministic_fallback"})
+        ledger.log("failure", {"run_id": run_id, "agent": agent, "error": error, "action": "deterministic_fallback"})
     return result

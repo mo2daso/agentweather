@@ -2,7 +2,7 @@
 
 Weather and air-quality forecasting for Faisalabad, Pakistan.
 
-The project will use historical weather and air-quality data to train models and produce forecasts for the next 24 hours.
+The project uses historical weather and air-quality data to train models and produce forecasts for the next 24 hours.
 
 ## Forecast outputs
 
@@ -17,7 +17,7 @@ The project will use historical weather and air-quality data to train models and
 
 The local system trains Ridge, SARIMAX and PyTorch LSTM models, compares them with a daily-repeat baseline, and produces all 24 future hourly targets. A four-node LangGraph pipeline saves forecasts, alerts, reports and drift checks in a persistent ledger. The Streamlit dashboard includes EDA, agent activity, monitoring and SHAP candidate explanations.
 
-The development archive contains 26,304 hourly records from 2023-2025. A frozen evaluation uses a separately collected January-June 2026 period. Results are experimental and use modelled weather/air-quality series. Hopsworks connection, authenticated LLM checks, public hosting and live-source validation remain unfinished. The included dashboard snapshot is clearly labelled historical.
+The development archive contains 26,304 hourly records from 2023-2025. A frozen evaluation uses a separately collected January-June 2026 period. The local pipeline also produces forecasts from newly retrieved Faisalabad inputs; [the current-data check](docs/CURRENT_DATA.md) records what was verified. Results are experimental and use modelled weather/air-quality series. Hopsworks connection, authenticated LLM checks, public hosting and live accuracy evaluation remain unfinished. A dashboard-only checkout uses the included historical snapshot.
 
 - [EDA notebook with plots and explanations](notebooks/01_faisalabad_eda.ipynb)
 - [Findings and data decisions](docs/EDA.md)
@@ -42,6 +42,15 @@ The development archive contains 26,304 hourly records from 2023-2025. A frozen 
 ```
 
 Download the documented archive first if it is absent. A dashboard-only checkout can use `requirements.txt` and the committed historical snapshot, without model binaries. There is no public dashboard URL yet.
+
+With the trained model artifacts available locally, run a labelled current-data forecast:
+
+```powershell
+$env:ALLOW_EXPERIMENTAL_LIVE = 'true'
+.\.venv\Scripts\python.exe -m agentweather.run --live --write-check
+```
+
+The dashboard reads the saved result and shows its input and target times in Pakistan time. Run the command again for a new hourly cutoff, then refresh the page. Local updates are manual until the cloud workflow is configured.
 
 ## Collect a sample
 
@@ -83,7 +92,7 @@ The source comparison downloads one day of ERA5-Land data for diagnosis. It does
 .\.venv\Scripts\python.exe scripts/prepare_forecasting.py
 ```
 
-This creates local training, validation, and forecast-only tables under `data/forecasting/`, plus aggregate benchmark results under `docs/forecasting/`. The experiment uses a +24h horizon and assumes issue-hour data is available. Source publication delays and live compatibility still need checking. Since all three historical years were explored, 2025 is development validation; the final test needs a separate period.
+This creates local training, validation, and forecast-only tables under `data/forecasting/`, plus aggregate benchmark results under `docs/forecasting/`. The experiment uses a +24h horizon and assumes issue-hour data is available. Source publication delays and live compatibility still need checking. Since all three historical years were explored, 2025 is development validation. The later frozen evaluation uses January-June 2026; see the implementation report for results and limitations.
 
 ## Train the first classical model
 

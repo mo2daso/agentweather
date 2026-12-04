@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 import numpy as np
 import pandas as pd
@@ -102,6 +102,20 @@ class LedgerAndLLMTests(unittest.TestCase):
 
 
 class HazardAndDriftTests(unittest.TestCase):
+    def test_historical_forecasts_cannot_count_as_current_error_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            ledger = Ledger(Path(folder)/"test.sqlite")
+            obs = sample_frame(24)
+            for mode in (None, "retrospective", "experimental_live_model_estimates"):
+                event = {"horizon": 24, "metric": "temperature_2m", "target_time": obs.index[0].isoformat(), "prediction": 10.}
+                if mode:
+                    event["mode"] = mode
+                ledger.log("forecast", event)
+            result = drift.model_drift(ledger, obs, {"temperature_2m": 1}, minimum=2, mode="experimental_live_model_estimates")
+            temperature = next(row for row in result if row["metric"] == "temperature_2m")
+            self.assertEqual(temperature["matched_forecasts"], 1)
+            self.assertEqual(temperature["action"], "insufficient_data")
+
     def test_every_fixed_rule_includes_its_boundary(self):
         base = {"us_aqi": 50, "temperature_2m": 20, "precipitation": 0, "relative_humidity_2m": 50,
                 "uv_index": 0, "wind_speed_10m": 1, "wind_direction_10m": 0, "target_time": "2025-01-01T01:00Z"}
@@ -175,6 +189,20 @@ class RegistryTests(unittest.TestCase):
 
 
 class GraphTests(unittest.TestCase):
+    def test_replay_key_separates_source_snapshots_and_modes(self):
+        from agentweather import agents
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_json(root/"models/registry/current.json", {"version": 1})
+            ledger = Mock()
+            ledger.state.return_value = {"saved": True}
+            with patch.object(agents, "ROOT", root):
+                for mode, source in [("retrospective", "a"), ("retrospective", "b"), ("experimental_live_model_estimates", "a"), ("retrospective", "a")]:
+                    agents.run_graph(sample_frame(), ledger, mode=mode, source_id=source)
+            keys = [call.args[0] for call in ledger.state.call_args_list]
+            self.assertEqual(len(set(keys[:3])), 3)
+            self.assertEqual(keys[0], keys[3])
+
     def test_four_nodes_execute_and_replay_is_idempotent(self):
         from agentweather import agents
         with tempfile.TemporaryDirectory() as folder:

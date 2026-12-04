@@ -19,11 +19,13 @@ def data_drift(reference, recent, threshold=.25, minimum=48):
     return rows
 
 
-def model_drift(ledger, observations, validation_rmse, minimum=24, ratio=1.5):
+def model_drift(ledger, observations, validation_rmse, minimum=24, ratio=1.5, mode=None):
     joined = {metric: [] for metric in METRICS}
     seen = set()
     # Use only +24h forecasts so errors match the registry comparison horizon.
     for event in ledger.events("forecast", limit=10000):
+        if mode is not None and event.get("mode", "retrospective") != mode:
+            continue
         if event.get("horizon") != 24:
             continue
         timestamp = pd.Timestamp(event["target_time"])

@@ -56,7 +56,7 @@ All families are evaluated on the same 8,736 issue times and all eight outputs f
 
 ## Agent behaviour
 
-The four nodes run in a single graph and share one serializable state. A run identifier combines mode, feature cutoff, and registry contents. Repeating the same run returns persisted state and does not duplicate the forecast ledger.
+The four nodes run in a single graph and share one serializable state. A run identifier combines mode, feature cutoff, source-response fingerprints, and registry contents. Repeating the same run returns persisted state and does not duplicate the forecast ledger. A new provider retrieval has its own provenance even when the cutoff hour is unchanged. Historical and current modes have separate report history, cooldowns and forecast-error evidence.
 
 Forecast records contain issue/target times, metric, horizon, prediction, model family, and artifact version. The Alert node checks fixed rules for all six metric groups. Direction is context for wind alerts, not a hazard by itself. Public, sensitive-group, and outdoor-worker messages are separate.
 

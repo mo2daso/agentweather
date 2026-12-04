@@ -1,5 +1,7 @@
 """Fetch currently available model estimates without using future valid times."""
 from urllib.parse import urlencode
+import hashlib
+import uuid
 
 import pandas as pd
 
@@ -7,22 +9,36 @@ from scripts.collect_sample import LATITUDE, LONGITUDE, fetch_json
 from scripts import prepare_forecasting as prep
 from .common import ROOT, now_utc, write_json
 
+EXPECTED_UNITS = {"temperature_2m": "\u00b0C", "relative_humidity_2m": "%", "precipitation": "mm",
+                  "wind_speed_10m": "m/s", "wind_direction_10m": "\u00b0", "us_aqi": "USAQI",
+                  "pm2_5": "\u03bcg/m\u00b3", "pm10": "\u03bcg/m\u00b3", "uv_index": ""}
+
 
 def align_payload(payload, fields):
+    if payload.get("error"):
+        raise ValueError("Provider returned an error response")
     if payload.get("utc_offset_seconds") != 0:
         raise ValueError("Expected UTC provider response")
     hourly = payload.get("hourly", {})
     index = pd.to_datetime(hourly.get("time", []), utc=True)
     if len(index) == 0 or index.has_duplicates or not index.is_monotonic_increasing:
         raise ValueError("Provider timeline is empty, duplicated, or unsorted")
+    if index.isna().any() or not index.equals(index.floor("h")):
+        raise ValueError("Provider timestamps must be present and on exact hours")
     for field in fields:
         if len(hourly.get(field, [])) != len(index):
             raise ValueError(f"Misaligned provider field {field}")
+        if payload.get("hourly_units", {}).get(field) != EXPECTED_UNITS[field]:
+            raise ValueError(f"Unexpected or missing unit for {field}")
+        if any(isinstance(value, bool) for value in hourly[field]):
+            raise ValueError(f"Unexpected boolean measurement for {field}")
     return pd.DataFrame({field: hourly[field] for field in fields}, index=index)
 
 
 def collect_live():
     cutoff = pd.Timestamp.now(tz="UTC").floor("h")
+    snapshot_id = pd.Timestamp.now(tz="UTC").strftime("%Y%m%dT%H%M%S%fZ")+"_"+uuid.uuid4().hex[:8]
+    folder = ROOT/"data/live/snapshots"/snapshot_id
     common = {"latitude": LATITUDE, "longitude": LONGITUDE, "timezone": "UTC", "past_days": 10, "forecast_days": 1}
     weather_fields = prep.FIELDS[:5]
     air_fields = ["us_aqi", "pm2_5", "pm10", "uv_index"]
@@ -33,10 +49,13 @@ def collect_live():
         url = endpoint + "?" + urlencode({**common, "hourly": ",".join(fields), **options})
         payload = fetch_json(url)
         retrieved_at = now_utc()
-        write_json(ROOT / "data/live" / f"{name}.json", payload)
+        raw_path = folder/f"{name}.json"
+        write_json(raw_path, payload)
         frames.append(align_payload(payload, fields))
         manifest.append({"source": name, "url": url, "retrieved_at": retrieved_at,
                          "kind": "currently available forecast-model estimates, including past valid times",
+                         "response_sha256": hashlib.sha256(raw_path.read_bytes()).hexdigest(),
+                         "response_file": raw_path.relative_to(ROOT).as_posix(),
                          "units": payload.get("hourly_units"), "coordinates": [payload.get("latitude"), payload.get("longitude")]})
     combined = frames[0].join(frames[1], how="outer").loc[lambda x: x.index <= cutoff]
     if combined.empty or combined.index[-1] != cutoff:
@@ -44,9 +63,14 @@ def collect_live():
     raw = combined.reset_index(names="timestamp_utc")
     raw["city"] = "Faisalabad"
     observations = prep.normalize(raw)
+    if len(observations) < 192:
+        raise ValueError("Provider history is too short for the required feature window")
     observations.attrs["source_kind"] = "current_forecast_API_estimates"
-    write_json(ROOT / "data/live/manifest.json", {"sources": manifest, "cutoff": cutoff.isoformat(),
-               "availability_caveat": "Retrieved snapshots are available now; their past values do not prove historical issue-time availability"})
+    record = {"snapshot_id": snapshot_id, "sources": manifest, "cutoff": cutoff.isoformat(),
+              "rows": len(observations), "missing_by_field": observations.isna().sum().to_dict(),
+              "availability_caveat": "Retrieved snapshots are available now; their past values do not prove historical issue-time availability"}
+    write_json(folder/"manifest.json", record)
+    write_json(ROOT / "data/live/manifest.json", record)
     return observations, manifest
 
 

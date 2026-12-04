@@ -1,17 +1,40 @@
 """Exercise the dashboard from the committed historical snapshot, without cloud keys."""
 from pathlib import Path
 import os
+import json
+import tempfile
 import unittest
+import pandas as pd
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
 
 class DashboardTests(unittest.TestCase):
+    def test_current_and_expired_forecasts_have_distinct_notices(self):
+        path = Path(__file__).resolve().parents[1]/"streamlit_app.py"
+        original = json.loads((path.parent/"dashboard_data/retrospective.json").read_text())
+        with tempfile.TemporaryDirectory() as folder:
+            fixture = Path(folder)/"snapshot.json"
+            for hours_old in (0, 3):
+                issue = pd.Timestamp.now(tz="UTC").floor("h")-pd.Timedelta(hours=hours_old)
+                state = original["state"]
+                state["mode"] = "experimental_live_model_estimates"
+                state["created_at"] = issue.isoformat()
+                for h, row in enumerate(state["forecasts"], 1):
+                    row.update(issue_time=issue.isoformat(), target_time=(issue+pd.Timedelta(hours=h)).isoformat())
+                fixture.write_text(json.dumps(original), encoding="utf-8")
+                with patch.dict(os.environ, {"HOPSWORKS_PROJECT": "", "HOPSWORKS_API_KEY": "", "AGENTWEATHER_SNAPSHOT": str(fixture)}):
+                    app = AppTest.from_file(str(path)).run(timeout=60)
+                self.assertEqual(len(app.exception), 0)
+                notices = app.info if hours_old == 0 else app.warning
+                expected = "Current-data model forecast" if hours_old == 0 else "Update overdue"
+                self.assertTrue(any(expected in item.value for item in notices))
+
     def test_historical_dashboard_tabs_and_warning_render(self):
         path = Path(__file__).resolve().parents[1]/"streamlit_app.py"
         # Preserve OS home/profile settings needed by Streamlit on Windows.
-        with patch.dict(os.environ, {"HOPSWORKS_PROJECT": "", "HOPSWORKS_API_KEY": ""}):
+        with patch.dict(os.environ, {"HOPSWORKS_PROJECT": "", "HOPSWORKS_API_KEY": "", "AGENTWEATHER_SNAPSHOT": str(path.parent/"dashboard_data/retrospective.json")}):
             app = AppTest.from_file(str(path)).run(timeout=60)
         self.assertEqual(len(app.exception), 0)
         self.assertEqual(len(app.tabs), 6)

@@ -1,4 +1,4 @@
-"""Read-only dashboard; no expensive model training occurs during page requests."""
+"""Read-only forecasts with dated provenance and optional technical details."""
 import json
 import os
 from pathlib import Path
@@ -6,14 +6,18 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from agentweather.presentation import LABELS, feature_label, public_drift, snapshot_status
+
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="AgentWeather · Faisalabad", page_icon="🌤️", layout="wide")
 st.title("AgentWeather")
-st.caption("Weather and US air quality · Faisalabad, Pakistan")
+st.caption("Faisalabad, Pakistan · Weather and US air quality")
 
 
-@st.cache_data(ttl=120)
-def snapshot():
+@st.cache_data(ttl=60)
+def snapshot(override="", modification_time=0):
+    if override:
+        return json.loads(Path(override).read_text(encoding="utf-8"))
     try:
         secrets = dict(st.secrets)
     except FileNotFoundError:
@@ -23,86 +27,143 @@ def snapshot():
             os.environ[name] = str(secrets[name])
     if os.getenv("HOPSWORKS_PROJECT") and os.getenv("HOPSWORKS_API_KEY"):
         from agentweather.cloud import read_dashboard
-        # Surface connection errors; do not silently present historical data as live.
         return read_dashboard()
     path = ROOT / "data/dashboard/latest.json"
     if not path.exists():
         path = ROOT / "dashboard_data/retrospective.json"
-    return json.loads(path.read_text()) if path.exists() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-payload = snapshot()
+override = os.getenv("AGENTWEATHER_SNAPSHOT", "")
+if st.button("Refresh saved forecast", help="Reload the latest pipeline result. This does not train models or collect data."):
+    snapshot.clear()
+    st.rerun()
+local = Path(override) if override else ROOT / "data/dashboard/latest.json"
+payload = snapshot(override, local.stat().st_mtime_ns if local.exists() else 0)
 if payload is None:
-    st.info("No forecast run is available. Train the models and run the four-agent pipeline first.")
+    st.info("No saved forecast is available yet. Run the forecasting pipeline first.")
     st.stop()
 state, events = payload["state"], payload.get("events", [])
-if state["mode"] == "retrospective":
-    st.warning("Historical demonstration from the archived dataset. These are not forecasts for today's weather.")
+status, message = snapshot_status(state)
+if status == "current":
+    st.info(message)
 else:
-    st.warning("Experimental model-based forecast. Historical/live source compatibility is not validated. Not an official warning service.")
-cutoff_text = pd.Timestamp(state['forecasts'][0]['issue_time']).tz_convert('Asia/Karachi').strftime('%d %b %Y, %H:%M')
-created_text = pd.Timestamp(state['created_at']).tz_convert('Asia/Karachi').strftime('%d %b %Y, %H:%M')
-st.caption(f"Data through {cutoff_text} PKT · Calculated {created_text} PKT")
-data = pd.DataFrame(state["forecasts"])
+    st.warning(message)
+update_path = ROOT/"data/dashboard/update_status.json"
+if not override and update_path.exists():
+    update = json.loads(update_path.read_text(encoding="utf-8"))
+    if update["status"] == "failed" and pd.Timestamp(update["time"]) >= pd.Timestamp(state["created_at"]):
+        st.warning("The latest update failed. Showing the last saved forecast with its original dates.")
+
+rows = state["forecasts"]
+data = pd.DataFrame(rows)
 data["Pakistan time"] = pd.to_datetime(data["target_time"], utc=True).dt.tz_convert("Asia/Karachi")
 data = data.set_index("Pakistan time")
-metrics = {"us_aqi": "US AQI", "temperature_2m": "Temperature (°C)", "precipitation": "Precipitation (mm/hour)",
-           "rain_probability": "Rain probability (%)", "relative_humidity_2m": "Humidity (%)", "uv_index": "UV Index",
-           "wind_speed_10m": "Wind speed (m/s)", "wind_direction_10m": "Wind direction (degrees from)"}
-columns = st.columns(4)
-for column, key in zip(columns, ["us_aqi", "temperature_2m", "rain_probability", "wind_speed_10m"]):
-    maximum = data[key].max()
-    column.metric("Peak " + metrics[key], f"{maximum*100:.0f}%" if key == "rain_probability" else f"{maximum:.1f}")
-tabs = st.tabs(["Forecast", "Alerts and agents", "Monitoring", "Explore the data", "Model explanations", "Sources"])
-display = data[list(metrics)].copy()
-display['rain_probability'] *= 100
+cutoff = pd.Timestamp(rows[0]["issue_time"]).tz_convert("Asia/Karachi")
+created = pd.Timestamp(state["created_at"]).tz_convert("Asia/Karachi")
+st.caption(f"Inputs through {cutoff:%d %b %Y, %H:%M} PKT · Calculated {created:%d %b %Y, %H:%M} PKT")
+st.caption(f"Forecast period: {data.index[0]:%d %b %Y, %H:%M} to {data.index[-1]:%d %b %Y, %H:%M} PKT")
+
+cards = [("us_aqi", "Highest US AQI", "Higher index values mean poorer air quality. This is a model estimate, not a station reading."),
+         ("temperature_2m", "Highest temperature", "The highest predicted temperature among these 24 hours."),
+         ("rain_probability", "Highest hourly rain chance", "Chance of precipitation above 0.1 mm in an individual hour. This is not model accuracy or the probability for the entire day."),
+         ("wind_speed_10m", "Highest wind speed", "Wind at 10 metres above ground, measured in metres per second.")]
+for panel, (key, title, help_text) in zip(st.columns(4), cards):
+    value = float(data[key].max())
+    value_text = f"{value*100:.0f}%" if key == "rain_probability" else f"{value:.1f} C" if key == "temperature_2m" else f"{value:.1f} m/s" if key == "wind_speed_10m" else f"{value:.0f}"
+    panel.metric(title, value_text, help=help_text)
+
+tabs = st.tabs(["Forecast", "Alerts and agents", "Monitoring", "Explore the data", "Model explanations", "Sources and status"])
+display = data[list(LABELS)].copy()
+display["rain_probability"] *= 100
 with tabs[0]:
-    st.subheader("Next 24 hourly targets")
-    st.write(state["report"].replace(state['forecasts'][0]['issue_time'], cutoff_text + ' PKT'))
-    for start in range(0, len(metrics), 2):
-        panels = st.columns(2)
-        for panel, (key, label) in zip(panels, list(metrics.items())[start:start+2]):
+    st.subheader("Hourly forecast")
+    st.write(state["report"].replace(rows[0]["issue_time"], f"{cutoff:%d %b %Y, %H:%M} PKT"))
+    if state.get("report_status") == "reused_daily_report":
+        report_time = state.get("report_issue_time")
+        st.caption("This is the saved daily report. Hourly charts below use the latest forecast." + (f" Report inputs: {pd.Timestamp(report_time).tz_convert('Asia/Karachi'):%d %b %Y, %H:%M} PKT." if report_time else ""))
+    llm_calls = [e for e in events if e["kind"] == "llm_call"]
+    if any(e.get("status", "").startswith("fallback") for e in llm_calls):
+        st.caption("The written summary uses a forecast-based template. A live LLM service is not connected or was unavailable.")
+    for start in range(0, len(LABELS), 2):
+        for panel, (key, label) in zip(st.columns(2), list(LABELS.items())[start:start+2]):
             panel.caption(label)
             if key == "wind_direction_10m":
-                panel.scatter_chart(data[[key]], height=180)
+                panel.scatter_chart(display[[key]].rename(columns=LABELS), height=180)
             else:
-                panel.line_chart(display[[key]], height=180)
-    st.caption("Rain probability refers to precipitation above 0.1 mm in each target hour. Wind direction wraps at north; it is not an ordinary linear quantity.")
-    st.dataframe(display.rename(columns=metrics).round(2), width="stretch")
+                panel.line_chart(display[[key]].rename(columns=LABELS), height=180)
+    st.caption("Each point is a prediction for one target hour. The date range above always identifies which hours are being shown.")
+    with st.expander("View the 24 hourly values"):
+        st.dataframe(display.rename(columns=LABELS).round(2), width="stretch")
+
 with tabs[1]:
-    for audience, message in state.get("audience_messages", {}).items():
-        st.markdown(f"**{audience.replace('_', ' ').title()}**")
-        st.write(message)
-    st.dataframe(pd.DataFrame(state.get("alerts", [])), width="stretch")
-    st.subheader("Agent decisions")
-    st.dataframe(pd.DataFrame([e for e in events if e["kind"] == "decision"]), width="stretch")
+    st.subheader("Forecast-based alerts")
+    alerts = state.get("alerts", [])
+    if not alerts:
+        st.info("No configured hazard threshold was crossed in this forecast.")
+    for alert in alerts:
+        when = pd.Timestamp(alert["target_time"]).tz_convert("Asia/Karachi")
+        st.warning(f"{alert['title']} · {LABELS.get(alert['metric'], alert['metric'])}: {alert['value']:.1f} · {when:%d %b, %H:%M} PKT")
+    audience_labels = {"public": "General public", "sensitive": "Sensitive groups", "outdoor_workers": "Outdoor workers"}
+    for audience, text in state.get("audience_messages", {}).items():
+        st.markdown(f"**{audience_labels.get(audience, audience)}**")
+        st.write(text)
+    st.subheader("What the agents did")
+    actions = {"saved": "Saved the hourly forecasts", "evaluated": "Checked the hazard rules", "written": "Wrote a weather report",
+               "skipped": "Kept the existing daily report", "training_requested": "Requested a model review and training",
+               "cooldown": "Kept the existing training request", "checked": "Completed monitoring checks"}
+    for event in events:
+        if event["kind"] == "decision":
+            st.write(f"**{event['agent']}:** {actions.get(event['action'], event['action'])}")
+    with st.expander("Technical alert and agent records"):
+        st.dataframe(pd.DataFrame(alerts), width="stretch")
+        st.dataframe(pd.DataFrame([e for e in events if e["kind"] == "decision"]), width="stretch")
+
 with tabs[2]:
-    st.caption("Insufficient data means a check could not be made; it does not mean there is no drift. Historical and live comparisons remain experimental.")
-    st.dataframe(pd.DataFrame(state.get("drift", [])), width="stretch")
-    st.subheader("Failed calls and pipeline failures")
-    st.dataframe(pd.DataFrame([e for e in events if e["kind"] == "failure"]), width="stretch")
-    st.subheader("LLM calls, including deterministic fallbacks")
-    st.dataframe(pd.DataFrame([e for e in events if e["kind"] == "llm_call"]), width="stretch")
+    st.subheader("Forecast monitoring")
+    checks = state.get("drift", [])
+    needing_review = sum(row["action"] == "request_training" for row in checks)
+    waiting = sum(row["action"] == "insufficient_data" for row in checks)
+    st.write(f"{needing_review} checks requested review. {waiting} checks need more matching data.")
+    st.caption("Input checks compare recent values with training data. Error checks need at least 24 saved +24h forecasts whose target hours have passed. Missing outcomes never count as a successful check.")
+    with st.expander("See monitoring scores and review thresholds"):
+        st.dataframe(public_drift(checks).round(3), width="stretch")
+    failures = [e for e in events if e["kind"] == "failure"]
+    st.write(f"Failed calls recorded in this run: {len(failures)}")
+    with st.expander("Failed calls and LLM request records"):
+        st.dataframe(pd.DataFrame(failures), width="stretch")
+        st.dataframe(pd.DataFrame([e for e in events if e["kind"] == "llm_call"]), width="stretch")
+
 with tabs[3]:
-    figures = sorted((ROOT / "docs/eda/figures").glob("*.png"))
+    st.caption("These plots describe the historical training candidate, not today's measurements.")
+    figures = sorted((ROOT/"docs/eda/figures").glob("*.png"))
     if figures:
-        selected = st.selectbox("EDA plot", figures, format_func=lambda p: p.stem.replace("_", " "))
-        st.image(str(selected))
-    st.markdown("[Read the EDA findings](https://github.com/mo2daso/agentweather/blob/main/docs/EDA.md)")
+        choice = st.selectbox("Historical data plot", figures, format_func=lambda p: p.stem.replace("_", " "))
+        st.image(str(choice))
+    st.markdown("[Read the plot explanations](https://github.com/mo2daso/agentweather/blob/main/docs/EDA.md)")
+
 with tabs[4]:
-    path = ROOT / "docs/explainability/ridge_shap.json"
+    st.caption("These explanations describe a saved historical Ridge prediction. They are not explanations of today's forecast or of other model families.")
+    path = ROOT/"docs/explainability/ridge_shap.json"
     if path.exists():
-        explanation = json.loads(path.read_text())
-        st.write(explanation["scope"])
-        choice = st.selectbox("Ridge +24h output", explanation["outputs"], format_func=lambda item: metrics[item["metric"]])
-        st.bar_chart(pd.DataFrame(choice["contributions"]).set_index("feature"))
-        st.caption("Positive SHAP values raise the candidate prediction relative to its background value; negative values lower it. These are model associations, not causal effects.")
-    else:
-        st.info("SHAP results have not been generated yet.")
-    comparison = ROOT / "docs/model_comparison/scores.csv"
-    if comparison.exists():
-        st.dataframe(pd.read_csv(comparison).query("horizon == 24"), width="stretch")
+        explanation = json.loads(path.read_text(encoding="utf-8"))
+        choice = st.selectbox("Historical Ridge output, 24 hours ahead", explanation["outputs"], format_func=lambda row: LABELS[row["metric"]])
+        contributions = pd.DataFrame(choice["contributions"])
+        contributions["Input"] = contributions["feature"].map(feature_label)
+        st.bar_chart(contributions.set_index("Input")[["shap_value"]].rename(columns={"shap_value": "Contribution to prediction"}))
+        st.caption("Positive contributions raise this model prediction; negative ones lower it. These associations do not establish causes.")
+    with st.expander("Model comparison: what MAE, RMSE and R-squared mean"):
+        st.write("MAE is the average absolute error. RMSE gives large errors more weight. Lower MAE/RMSE is better. R-squared compares squared error with target variability and can be negative. These numbers measure historical evaluation, not a guarantee of live accuracy.")
+        comparison = ROOT/"docs/model_comparison/scores.csv"
+        if comparison.exists():
+            table = pd.read_csv(comparison).query("horizon == 24").copy()
+            table["metric"] = table["metric"].map(LABELS)
+            st.dataframe(table[["family", "metric", "mae", "rmse", "r2"]].round(3), width="stretch")
+
 with tabs[5]:
-    st.write("Historical weather: ERA5 reanalysis via Open-Meteo. AQI, particles and UV: archived CAMS output via Open-Meteo. These are modelled series, not independent Faisalabad station observations.")
-    st.write("US AQI uses the standard US index, not a 1–5 category. AQI and UV alert categories reference AirNow and US EPA; other thresholds are documented project conventions.")
-    st.markdown("Data attribution: [Open-Meteo](https://open-meteo.com/), ECMWF/Copernicus ERA5 and CAMS. See the repository for data provenance and limitations.")
+    st.write("Training weather comes from ERA5 reanalysis via Open-Meteo. Historical US AQI, particles and UV come from archived CAMS model output. Current runs use recently retrieved provider model estimates. These sources are not independent Faisalabad station observations.")
+    st.write("US AQI uses the US index, not a 1-5 category. AQI/UV rule categories reference AirNow and US EPA; other thresholds are documented project conventions.")
+    st.write("Local forecasts and cloud deployment are separate steps. This page can run locally while Hopsworks and public hosting remain unconnected.")
+    with st.expander("Data provenance and service status"):
+        st.json({"source_manifest": state.get("source_manifest"), "cloud_status": state.get("cloud_status", "not connected"), "registry_status": state.get("registry_status"), "mode": state["mode"]})
+    st.markdown("Data: [Open-Meteo](https://open-meteo.com/), ECMWF/Copernicus ERA5 and CAMS. [Project status](https://github.com/mo2daso/agentweather/blob/main/docs/REQUIREMENTS.md).")

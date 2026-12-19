@@ -33,16 +33,20 @@ def forecast(frame):
         family = selected["family"]
         key = (relative, family)
         if key not in outputs:
-            if family in ("ridge", "ridge_rain_logistic"):
+            if family in ("ridge", "ridge_rain_logistic", "ridge_rain_trees"):
                 values = ridge_predict(saved["ridge"], features.iloc[[-1]])
                 if family == "ridge_rain_logistic":
                     values[:, -1, -1] = saved["rain_24h"].predict_proba(features.iloc[[-1]])[:, 1]
+                elif family == "ridge_rain_trees":
+                    values[:, -1, -1] = saved["rain_tree_24h"].predict(features.iloc[[-1]])
             elif family == "sarimax":
                 values = statistical_predict(saved["sarimax"], frame.index[[-1]], encoded_observations(effective).iloc[[-1]].to_numpy())
             elif family == "lstm":
                 values = lstm_predict(saved["lstm"], sequences[[-1]])
-            else:
+            elif family == "seasonal_naive":
                 values = seasonal_naive(effective, [position])
+            else:
+                raise ValueError(f"Unrecognized model family in the registry: {family}")
             if not np.isfinite(values).all():
                 raise ValueError("Selected model returned nonfinite forecasts")
             outputs[key] = values[0]

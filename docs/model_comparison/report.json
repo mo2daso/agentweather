@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-25T15:34:39.874075+00:00",
+  "created_at": "2026-12-19T16:58:29.253885+00:00",
   "input_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
-  "artifact_sha256": "e2bd1963726375fe66e1075c1f4448475fb624c4f6db3db8cfb31e06f7572b07",
+  "artifact_sha256": "11105387d6ee1296ca87a66b7cebad2e6d811795adaa806026543a03208498a1",
   "train_rows": 17352,
   "validation_rows": 8736,
   "train_last_target": "2024-12-31T23:00:00+00:00",
@@ -7275,8 +7275,48 @@
       "rmse": 0.20672561549535384,
       "r2": 0.07249621592050215,
       "brier": 0.04273548010193288
+    },
+    {
+      "family": "ridge_rain_trees",
+      "horizon": 24,
+      "metric": "rain_probability",
+      "n": 8736,
+      "mae": 0.09398478487884566,
+      "rmse": 0.2055049158359834,
+      "r2": 0.08341755976021037,
+      "brier": 0.042232270432754626
     }
   ],
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.3.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.7.2",
+    "torch": "2.13.0",
+    "statsmodels": "0.15.0"
+  },
+  "settings": {
+    "ridge_alpha": 10,
+    "sarimax_order": [
+      1,
+      0,
+      0
+    ],
+    "sarimax_seasonality": "daily and yearly Fourier regressors",
+    "sarimax_maxiter": 100,
+    "lstm_hidden": 32,
+    "lstm_sequence_hours": 24,
+    "lstm_outputs": [
+      24,
+      9
+    ],
+    "lstm_batch": 256,
+    "lstm_lr": 0.003,
+    "lstm_seed": 42,
+    "lstm_epochs": 8,
+    "lstm_loss": "standardized MSE plus unweighted binary cross entropy",
+    "gradient_clip": 1
+  },
   "limitations": [
     "2025 was explored; no independent final-test claim",
     "Archive availability assumed at issue time",
@@ -7284,7 +7324,7 @@
     "No live deployment promotion"
   ],
   "registry": {
-    "updated_at": "2026-11-25T15:34:40.103942+00:00",
+    "updated_at": "2026-12-19T16:58:31.014879+00:00",
     "status": "offline_experiment_not_live_validated",
     "input_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
     "validation": "2025 development, all horizons 1-24; choose on +24h",
@@ -7332,10 +7372,10 @@
         "validation_rmse": 67.68390375043687
       },
       "rain_probability": {
-        "family": "ridge_rain_logistic",
-        "loss": 0.04273548010193288,
-        "artifact": "models\\experiments\\20261125T153428Z",
-        "validation_rmse": 0.20672561549535384
+        "family": "ridge_rain_trees",
+        "loss": 0.042232270432754626,
+        "artifact": "models/experiments/20261219T165705Z",
+        "validation_rmse": 0.2055049158359834
       }
     },
     "decisions": [
@@ -7377,16 +7417,8 @@
       {
         "metric": "rain_probability",
         "action": "accept",
-        "candidate": "ridge_rain_logistic"
+        "candidate": "ridge_rain_trees"
       }
     ]
-  },
-  "versions": {
-    "python": "3.11.9",
-    "numpy": "2.3.5",
-    "pandas": "3.1.1",
-    "scikit-learn": "1.7.2",
-    "torch": "2.13.0",
-    "statsmodels": "0.15.0"
   }
 }

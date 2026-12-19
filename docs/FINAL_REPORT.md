@@ -77,3 +77,17 @@ A [current-data integration check](CURRENT_DATA.md) on 4 December 2026 ran all f
 - An older Hopsworks dependency range caused resolver backtracking. The 5.2 dependency plan resolves. A reference-table pickle was incompatible between pandas 3.1 and 2.3; numeric-array transport repacking preserved the original artifacts and produced identical Ridge, SARIMAX, LSTM and logistic predictions in isolated compatibility checks. Cloud authentication/API behaviour still requires account testing.
 
 The original 2023-2025 source fingerprint remains unchanged. The repository includes reproducible scripts, reports, test code, and the [requirements checklist](REQUIREMENTS.md), which distinguishes local completion from cloud and production work.
+
+## Local hourly checks and rain model update
+
+The January-June 2026 reproduction reloaded the original fitted models and reproduced the saved score table. The [frozen registry](final_holdout/registry.json) identifies those selections even after local training selects a newer model.
+
+A two-hour replay ran the four agents at consecutive cutoffs. Both sets of 192 prediction records survived in the ledger, and replaying the second cutoff produced no duplicates. The second run reused the daily weather report and updated the hourly forecasts. The local hourly worker fetches new inputs while the computer is running. An open dashboard checks for saved updates every minute.
+
+The +24h rain experiment compared the existing logistic model with an Extra Trees regressor. Each tree estimates rain frequency in groups of training hours with similar features. The ensemble averages those estimates. It trained on 17,352 examples from 2023-2024 with a gap at the 2025 boundary. On 8,736 development hours, Brier score improved from 0.04274 to 0.04223. Smaller Brier scores indicate probabilities closer to the observed wet/dry outcomes.
+
+The fixed candidates then ran on 3,648 further issue hours from July through November 2026, including 119 wet target hours. The tree scored 0.03035, the previous rain model 0.03093, and training rain frequency 0.03187. The source is archived provider data. This evaluation measures a different period from the frozen January-June report; live performance still needs matched forecasts and outcomes. The tree competes in the registry for +24h rain only. Shorter horizons keep the existing Ridge predictions.
+
+The wind candidate trained on non-calm hours and predicted sine and cosine components. Its angular RMSE was higher on both comparisons: 69.43° versus 67.68° on development data and 62.16° versus 62.04° on the later period. The local selection keeps Ridge for wind direction.
+
+See the [development comparison](model_comparison/challengers_24h.json) and [later-period comparison with source fingerprints](model_comparison/challenger_later_period.json).

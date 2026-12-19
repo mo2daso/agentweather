@@ -1,0 +1,23 @@
+{
+  "source_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
+  "development_year": 2025,
+  "train_rows": 17352,
+  "evaluation_rows": 8736,
+  "noncalm_evaluation_rows": 8489,
+  "settings": {
+    "n_estimators": 80,
+    "min_samples_leaf": 40,
+    "max_features": 0.6,
+    "random_state": 17,
+    "n_jobs": 2
+  },
+  "rain_brier": {
+    "training_frequency": 0.04607916212632758,
+    "incumbent": 0.04273548010193288,
+    "extra_trees": 0.042232270432754626
+  },
+  "direction_angular_rmse_degrees": {
+    "incumbent": 67.68390375043687,
+    "extra_trees": 69.42690256961997
+  }
+}

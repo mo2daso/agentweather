@@ -32,4 +32,4 @@ This check establishes that current collection, feature construction, model infe
 
 The frozen January-June 2026 evaluation and model weights are unchanged. Its rain-frequency benchmark limitation remains in the final report. Current-source performance needs prospective evaluation across more weather conditions, including wet hours.
 
-Local updates currently require another pipeline run and dashboard refresh. No hourly cloud schedule, Feature Store upload, authenticated LLM request or public dashboard deployment has been completed. Start the account steps in [CLOUD_SETUP.md](CLOUD_SETUP.md) with Hopsworks, then verify uploads and model downloads before enabling automation.
+For hourly updates, run the local PowerShell worker described in the README. An open dashboard checks for new saved results every minute. No hourly cloud schedule, Feature Store upload, authenticated LLM request or public dashboard deployment has been completed. Start the account steps in [CLOUD_SETUP.md](CLOUD_SETUP.md) with Hopsworks, then verify uploads and model downloads before enabling automation.

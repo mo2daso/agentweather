@@ -31,6 +31,14 @@ class Ledger:
             connection.execute("INSERT OR IGNORE INTO events VALUES(?,?,?,?)", (event_id, now_utc(), kind, json.dumps(payload, allow_nan=False, default=str)))
         return event_id
 
+    def log_forecasts(self, records):
+        """Commit one complete forecast window with stable IDs for retries."""
+        with self.connect() as connection:
+            connection.executemany("INSERT OR IGNORE INTO events VALUES(?,?,?,?)", [
+                (event_id, now_utc(), "forecast", json.dumps(payload, allow_nan=False))
+                for event_id, payload in records
+            ])
+
     def events(self, kind=None, limit=2000):
         with self.connect() as connection:
             rows = connection.execute("SELECT id,time,kind,payload FROM events " + ("WHERE kind=? " if kind else "") + "ORDER BY time DESC LIMIT ?", ((kind, limit) if kind else (limit,))).fetchall()

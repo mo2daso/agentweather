@@ -67,6 +67,15 @@ class LedgerAndLLMTests(unittest.TestCase):
         self.assertEqual(len(restored.events()), 1)
         self.assertEqual(restored.state("run"), {"forecasts": [1]})
 
+    def test_forecast_batch_rolls_back_if_a_prediction_is_invalid(self):
+        with self.assertRaises(ValueError):
+            self.ledger.log_forecasts([("one", {"prediction": 1.0}), ("two", {"prediction": float("nan")})])
+        self.assertEqual(self.ledger.events("forecast"), [])
+        records = [("one", {"prediction": 1.0}), ("two", {"prediction": 2.0})]
+        self.ledger.log_forecasts(records)
+        self.ledger.log_forecasts(records)
+        self.assertEqual(len(self.ledger.events("forecast")), 2)
+
     def test_unconfigured_llm_has_explicit_fallback(self):
         with patch.dict(os.environ, {}, clear=True):
             result = llm.generate(self.ledger, "Report", {"report": "AQI 150"})

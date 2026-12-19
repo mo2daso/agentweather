@@ -50,7 +50,7 @@ The historical input fingerprint must match the audit. Missing current inputs ca
 
 Wind direction is encoded as sine/cosine and decoded with `atan2`. Direction selection uses angular RMSE on target hours with wind speed at least 0.5 m/s. Ordinary degree metrics are retained for the brief but are not used to select direction models.
 
-The earlier improved weather logistic rain model remains a candidate at +24h. It is selected there because it beats the new multi-horizon alternatives. Horizons 1-23 use the Ridge candidate in that composite. The system does not imply that the +24h probability improvement was demonstrated for every shorter horizon.
+The earlier improved weather logistic rain model remains a candidate at +24h. The original frozen run selected it. The current training pipeline also compares an Extra Trees +24h rain model using the same validation Brier score. See the later comparisons in FINAL_REPORT.md. Horizons 1-23 use the Ridge candidate in that composite. The system does not imply that the +24h probability improvement was demonstrated for every shorter horizon.
 
 All families are evaluated on the same 8,736 issue times and all eight outputs for horizons 1-24. Selection uses +24h RMSE, angular RMSE for direction, and Brier score for rain probability. The daily-repeat baseline remains eligible. Each output can retain a different model. The local registry replaces an incumbent only when its validation loss decreases under the same source fingerprint. This is an offline experimental registry, not a substitute for authenticated Hopsworks registration.
 

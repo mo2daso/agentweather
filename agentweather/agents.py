@@ -53,14 +53,21 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
         rows, registry, features, filled = forecast(observations)
         validate_forecast(rows, pd.Timestamp.now(tz="UTC") if mode != "retrospective" else None)
         context.update(registry=registry, features=features)
+        records = []
         for row in rows:
             for metric in METRICS:
                 selected = registry["selections"][metric]
-                ledger.log("forecast", {"run_id": run_id, "mode": mode, "issue_time": row["issue_time"], "target_time": row["target_time"],
-                           "horizon": row["horizon"], "metric": metric, "prediction": row[metric],
-                           "model": selected["family"], "model_version": selected["artifact"],
-                           "validation_rmse": selected["validation_rmse"]},
-                           event_id=f"{run_id}:{row['horizon']}:{metric}")
+                family = selected["family"]
+                if row["horizon"] < 24 and family in ("ridge_rain_trees", "ridge_rain_logistic"):
+                    family = "ridge"
+                event_id = f"{run_id}:{row['horizon']}:{metric}"
+                records.append((event_id, {
+                    "run_id": run_id, "mode": mode, "issue_time": row["issue_time"],
+                    "target_time": row["target_time"], "horizon": row["horizon"],
+                    "metric": metric, "prediction": row[metric], "model": family,
+                    "model_version": selected["artifact"], "validation_rmse": selected["validation_rmse"],
+                }))
+        ledger.log_forecasts(records)
         decision("Forecast", "saved", {"rows": len(rows), "filled_source_values": filled})
         return {"forecasts": rows, "registry_status": registry["status"]}
 

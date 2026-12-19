@@ -18,8 +18,10 @@ from .models import ridge_predict, statistical_predict, lstm_predict
 from .train import scores
 
 
-def freeze():
+def freeze(reproduce=False):
     path = ROOT / "models/registry/current.json"
+    if reproduce and (ROOT / "docs/final_holdout/registry.json").exists():
+        path = ROOT / "docs/final_holdout/registry.json"
     registry = json.loads(path.read_text())
     paths = {selection["artifact"] for selection in registry["selections"].values()}
     return registry, {"registry_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -33,7 +35,7 @@ def main():
     parser.add_argument("--reproduce", action="store_true")
     args = parser.parse_args()
     output = ROOT / "docs/final_holdout/report.json"
-    registry, frozen = freeze()
+    registry, frozen = freeze(args.reproduce)
     first_evaluated_at = None
     if output.exists():
         previous = json.loads(output.read_text())

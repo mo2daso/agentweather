@@ -4,3 +4,4 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 *.sh text eol=lf
+docs/final_holdout/registry.json -text

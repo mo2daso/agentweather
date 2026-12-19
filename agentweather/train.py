@@ -124,6 +124,11 @@ def main():
     blended = predictions["ridge"].copy()
     blended[:, -1, -1] = rain.predict_proba(x_validation)[:, 1]
     rows += [row for row in scores(actual, blended, "ridge_rain_logistic") if row["metric"] == "rain_probability" and row["horizon"] == 24]
+    from sklearn.ensemble import ExtraTreesRegressor
+    tree = ExtraTreesRegressor(n_estimators=80, min_samples_leaf=40, max_features=.6, random_state=17, n_jobs=2)
+    artifact["rain_tree_24h"] = tree.fit(x_train, rain_labels.iloc[train])
+    blended[:, -1, -1] = tree.predict(x_validation)
+    rows += [row for row in scores(actual, blended, "ridge_rain_trees") if row["metric"] == "rain_probability" and row["horizon"] == 24]
     artifact_path = directory / "models.joblib"
     joblib.dump(artifact, artifact_path)
     restored = joblib.load(artifact_path)

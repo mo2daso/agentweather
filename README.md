@@ -50,7 +50,7 @@ $env:ALLOW_EXPERIMENTAL_LIVE = 'true'
 .\.venv\Scripts\python.exe -m agentweather.run --live --write-check
 ```
 
-The dashboard reads the saved result and shows its input and target times in Pakistan time. Run the command again for a new hourly cutoff, then refresh the page. Local updates are manual until the cloud workflow is configured.
+The dashboard reads the saved result and shows its input and target times in Pakistan time. For hourly updates on this computer, run `.\scripts\run_hourly_local.ps1` in a separate PowerShell window and keep it open. Press Ctrl+C to stop it. The dashboard checks for a new saved forecast every minute while the page is open.
 
 ## Collect a sample
 

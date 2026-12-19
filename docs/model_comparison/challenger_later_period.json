@@ -1,0 +1,21 @@
+{
+  "challenger_sha256": "6bb2bffc4978306aff6a9aa560e1cd5d10081d7bfc988f10354e169c195b851f",
+  "source_sha256": {
+    "weather": "b90bebcaaf296d9861085f5757a54d80c622910076e17f462bf36b9093a1c755",
+    "air_quality": "32e711353dddc28bf2bfcf79cbd724040f7169ee29b5ad7cb580bdd911f4b8b5"
+  },
+  "first_issue": "2026-07-01T00:00:00+00:00",
+  "last_issue": "2026-11-29T23:00:00+00:00",
+  "issue_hours": 3648,
+  "wet_target_hours": 119,
+  "wind_direction_scored_hours": 3533,
+  "rain_brier": {
+    "incumbent": 0.03093136396770468,
+    "training_frequency": 0.03186743081957007,
+    "extra_trees": 0.030351964332565696
+  },
+  "direction_angular_rmse_degrees": {
+    "incumbent": 62.0352080178943,
+    "extra_trees": 62.15846451083779
+  }
+}

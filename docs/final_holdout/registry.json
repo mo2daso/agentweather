@@ -1,0 +1,98 @@
+{
+  "updated_at": "2026-11-25T15:34:40.103942+00:00",
+  "status": "offline_experiment_not_live_validated",
+  "input_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
+  "validation": "2025 development, all horizons 1-24; choose on +24h",
+  "selections": {
+    "us_aqi": {
+      "family": "ridge",
+      "loss": 28.22624136889112,
+      "artifact": "models\\experiments\\20261125T153137Z",
+      "validation_rmse": 28.22624136889112
+    },
+    "temperature_2m": {
+      "family": "ridge",
+      "loss": 1.84033065421284,
+      "artifact": "models\\experiments\\20261125T153137Z",
+      "validation_rmse": 1.84033065421284
+    },
+    "precipitation": {
+      "family": "lstm",
+      "loss": 0.49073800748481883,
+      "artifact": "models\\experiments\\20261125T153137Z",
+      "validation_rmse": 0.49073800748481883
+    },
+    "relative_humidity_2m": {
+      "family": "ridge",
+      "loss": 8.497091552544147,
+      "artifact": "models\\experiments\\20261125T153137Z",
+      "validation_rmse": 8.497091552544147
+    },
+    "uv_index": {
+      "family": "ridge",
+      "loss": 0.5604066073540944,
+      "artifact": "models\\experiments\\20261125T153137Z",
+      "validation_rmse": 0.5604066073540944
+    },
+    "wind_speed_10m": {
+      "family": "sarimax",
+      "loss": 0.8881554914209004,
+      "artifact": "models\\experiments\\20261125T153137Z",
+      "validation_rmse": 0.8881554914209004
+    },
+    "wind_direction_10m": {
+      "family": "ridge",
+      "loss": 67.68390375043687,
+      "artifact": "models\\experiments\\20261125T153137Z",
+      "validation_rmse": 67.68390375043687
+    },
+    "rain_probability": {
+      "family": "ridge_rain_logistic",
+      "loss": 0.04273548010193288,
+      "artifact": "models\\experiments\\20261125T153428Z",
+      "validation_rmse": 0.20672561549535384
+    }
+  },
+  "decisions": [
+    {
+      "metric": "us_aqi",
+      "action": "retain_incumbent",
+      "candidate": "ridge"
+    },
+    {
+      "metric": "temperature_2m",
+      "action": "retain_incumbent",
+      "candidate": "ridge"
+    },
+    {
+      "metric": "precipitation",
+      "action": "retain_incumbent",
+      "candidate": "lstm"
+    },
+    {
+      "metric": "relative_humidity_2m",
+      "action": "retain_incumbent",
+      "candidate": "ridge"
+    },
+    {
+      "metric": "uv_index",
+      "action": "retain_incumbent",
+      "candidate": "ridge"
+    },
+    {
+      "metric": "wind_speed_10m",
+      "action": "retain_incumbent",
+      "candidate": "sarimax"
+    },
+    {
+      "metric": "wind_direction_10m",
+      "action": "retain_incumbent",
+      "candidate": "ridge"
+    },
+    {
+      "metric": "rain_probability",
+      "action": "accept",
+      "candidate": "ridge_rain_logistic"
+    }
+  ]
+}

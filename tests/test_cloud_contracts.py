@@ -29,6 +29,27 @@ class CloudContractTests(unittest.TestCase):
             self.assertEqual(len(set(table["record_id"])), 2)
             self.assertEqual(set(table["source_kind"]), {"ERA5_and_CAMS_archive"})
 
+    @patch.object(cloud, "project")
+    def test_archived_feature_store_labels_round_trip(self, project):
+        from agentweather.data import encoded_observations, features_for, horizon_targets
+        from agentweather.ledger import Ledger
+        from scripts.prepare_forecasting import FIELDS
+        index = pd.date_range("2024-01-01", periods=200, freq="h", tz="UTC")
+        raw = pd.DataFrame({field: np.arange(len(index), dtype=float) for field in FIELDS}, index=index)
+        features, _ = features_for(raw)
+        tables = {}
+        def capture(fs, name, table):
+            tables["agentweather_" + name] = table
+        with tempfile.TemporaryDirectory() as folder, patch.object(cloud, "upload_table", side_effect=capture):
+            cloud.sync(Ledger(Path(folder)/"ledger.db"), raw, features)
+        fs = project.return_value.get_feature_store.return_value
+        from unittest.mock import Mock
+        fs.get_feature_group.side_effect = lambda name, version: Mock(read=lambda: tables[name])
+        _, _, labels = cloud.read_training_tables()
+        np.testing.assert_array_equal(labels.to_numpy(), encoded_observations(raw).to_numpy())
+        np.testing.assert_array_equal(labels.shift(-24).to_numpy(), horizon_targets(raw)[:, -1])
+        self.assertTrue(labels.shift(-24).tail(24).isna().all(axis=None))
+
     def test_source_revisions_do_not_overwrite_the_archive(self):
         frame = pd.DataFrame({"x": [1]}, index=pd.date_range("2025", periods=1, tz="UTC"))
         archive = cloud.frame_table(frame)

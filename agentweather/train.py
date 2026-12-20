@@ -71,17 +71,22 @@ def main():
         parser.error("Epoch count must be positive")
     frame, fingerprint = load_history()
     features, _ = features_for(frame)
+    targets = horizon_targets(frame)
     if args.feature_store:
         from .common import load_environment
         from .cloud import read_training_tables
         load_environment()
-        stored_raw, stored_features = read_training_tables()
+        stored_raw, stored_features, stored_labels = read_training_tables()
         stored_raw = stored_raw.reindex(frame.index)
         pd.testing.assert_frame_equal(stored_raw, frame, check_dtype=False, check_names=False, check_freq=False)
         stored_features = stored_features.reindex(frame.index)[list(features.columns)]
         pd.testing.assert_frame_equal(stored_features, features, check_dtype=False, check_names=False, check_freq=False)
         frame, features = stored_raw, stored_features
-    sequences, targets = sequence_array(features), horizon_targets(frame)
+        expected = encoded_observations(frame)
+        labels = stored_labels.reindex(index=expected.index, columns=expected.columns)
+        pd.testing.assert_frame_equal(labels, expected, check_dtype=False, check_names=False, check_freq=False)
+        targets = np.stack([labels.shift(-h).to_numpy() for h in range(1, 25)], axis=1)
+    sequences = sequence_array(features)
     ready = np.isfinite(sequences).all(axis=(1, 2)) & np.isfinite(targets).all(axis=(1, 2)) & features.notna().all(axis=1).to_numpy()
     boundary = pd.Timestamp("2025-01-01", tz="UTC")
     train = np.flatnonzero(ready & ((frame.index+pd.Timedelta(hours=24)) < boundary))

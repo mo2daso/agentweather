@@ -6,14 +6,14 @@ No Hopsworks or Streamlit account has been connected. The local app and historic
 
 Hopsworks currently lists a [free plan](https://www.hopsworks.ai/pricing) with one project, Feature Store, and Model Registry, without a credit card. Create that free project and confirm its client/server version before choosing an SDK. The prepared dependency file targets Hopsworks 5.2; its dependency plan has been checked, but no authenticated upload/download has been performed.
 
-Use a separate environment because the Hopsworks client selects pandas 2.3 and PyArrow below 26, while the original local training environment uses pandas 3.1. The repository preserves the recorded training versions.
+Use a separate environment because the Hopsworks client selects pandas 2.3 and PyArrow below 26, while the original local training environment uses pandas 3.1. The cloud runtime pins scikit-learn 1.7.2 to load the fitted estimators. The experiment report records the other training versions.
 
 Cloud upload repacks reference tables as numeric arrays plus names, without changing fitted estimators or overwriting original artifacts. An isolated pandas 2.3.3 check matched all four candidate inference paths exactly against pandas 3.1.1; [transport evidence](cloud_transport_check.json) records this. The authenticated service itself remains untested.
 
 ```powershell
 py -3.11 -m venv .venv-cloud
 .\.venv-cloud\Scripts\python.exe -m pip install -r requirements-cloud.txt
-.\.venv-cloud\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv-cloud\Scripts\python.exe -m pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
@@ -27,7 +27,7 @@ After training and a local graph run:
 .\.venv-cloud\Scripts\python.exe -m agentweather.sync --verify-download
 ```
 
-Export once in the training environment. If tmp/deployment-bundle already exists from the local acceptance check, use that verified directory. The registration command backfills the documented raw data, historical feature rows (including unknown warmup values), typed event times and provenance, forecast/log feature groups, and saved shared state. Warmup rows retain current measurements for sequence context; incomplete examples still cannot enter training. It registers a bundle of the current per-output selections when validation accepted an improvement. The final command downloads the newest registered bundle and verifies the manifest and model checksums without replacing the original local models. Local comparisons preserve incumbents; remote registration does not re-evaluate on the final holdout.
+Export once in the training environment. If tmp/deployment-bundle already exists from the local acceptance check, use that verified directory. The registration command backfills the documented raw data, historical feature rows (including unknown warmup values), typed event times and provenance, forecast/log feature groups, and saved shared state. Warmup rows retain current measurements for sequence context; incomplete examples still cannot enter training. The agentweather_labels group stores the archived outcomes by valid time. Training reads those labels and aligns them with each of the 24 forecast horizons. It registers a bundle of the current per-output selections when validation accepted an improvement. The final command downloads the newest registered bundle and verifies the manifest and model checksums without replacing the original local models. Local comparisons preserve incumbents; remote registration does not re-evaluate on the final holdout.
 
 Read back groups and verify row counts, timestamps, schemas, source kinds, and model downloads in the actual account. For training from the Feature Store:
 

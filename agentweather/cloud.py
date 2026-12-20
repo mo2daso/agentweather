@@ -49,6 +49,10 @@ def sync(ledger, observations, features):
     # Preserve partial warmup rows: their current inputs are sequence context.
     # Dropping whole rows would change the first eligible LSTM training window.
     upload_table(fs, "features", frame_table(features, source_kind=source_kind))
+    if source_kind == "ERA5_and_CAMS_archive":
+        from .data import encoded_observations
+        labels = encoded_observations(observations)
+        upload_table(fs, "labels", frame_table(labels, source_kind=source_kind))
     mapping = {"forecast": "forecasts", "llm_call": "agent_calls", "failure": "failures", "drift": "drift", "decision": "decisions"}
     for kind, name in mapping.items():
         records = ledger.events(kind, limit=100000)
@@ -146,14 +150,17 @@ def read_training_tables():
     fs = project().get_feature_store()
     raw = fs.get_feature_group("agentweather_raw", version=1).read()
     features = fs.get_feature_group("agentweather_features", version=1).read()
+    labels = fs.get_feature_group("agentweather_labels", version=1).read()
     raw = raw.loc[raw["source_kind"] == "ERA5_and_CAMS_archive"].copy()
     features = features.loc[features["source_kind"] == "ERA5_and_CAMS_archive"].copy()
-    for frame in (raw, features):
+    labels = labels.loc[labels["source_kind"] == "ERA5_and_CAMS_archive"].copy()
+    for frame in (raw, features, labels):
         frame.index = pd.to_datetime(frame["event_time"], unit="ms", utc=True)
         if frame.index.has_duplicates:
             raise ValueError("Feature Store returned duplicate event timestamps")
         frame.sort_index(inplace=True)
-    return raw[prep.FIELDS].astype(float), features.drop(columns=["event_time", "available_at", "record_id", "city", "source_kind"]).astype(float)
+    metadata = ["event_time", "available_at", "record_id", "city", "source_kind"]
+    return raw[prep.FIELDS].astype(float), features.drop(columns=metadata).astype(float), labels.drop(columns=metadata).astype(float)
 
 
 def read_dashboard():

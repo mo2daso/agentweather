@@ -1,2 +1,5 @@
 -r requirements-runtime.txt
 hopsworks[python]>=5.2,<5.3
+
+# Match the fitted scikit-learn estimators in the registered bundle.
+scikit-learn==1.7.2

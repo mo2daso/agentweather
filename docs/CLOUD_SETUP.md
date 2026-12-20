@@ -4,7 +4,9 @@ No Hopsworks or Streamlit account has been connected. The local app and historic
 
 ## Hopsworks
 
-Hopsworks currently lists a [free plan](https://www.hopsworks.ai/pricing) with one project, Feature Store, and Model Registry, without a credit card. Create that free project and confirm its client/server version before choosing an SDK. The prepared dependency file targets Hopsworks 5.2; its dependency plan has been checked, but no authenticated upload/download has been performed.
+Hopsworks currently lists a [free plan](https://www.hopsworks.ai/pricing) with one project, Feature Store, and Model Registry, without a credit card. Create that free project and confirm its client/server version before choosing an SDK. The local deployment environment has Hopsworks 5.2.5 installed. Authenticated upload and download require your project credentials.
+
+On December 20, 2026 we packaged the three selected experiment directories into tmp/deployment-bundle. We loaded that bundle in the separate deployment environment with pandas 2.3.3, scikit-learn 1.7.2 and CPU PyTorch 2.13.0. On the same final 240 inputs of the July-November archive, all eight outputs across all 24 forecast hours matched the original environment within an absolute and relative tolerance of 0.00001. The installed environment also passed pip check. On this computer, skip environment creation, installation and export below and proceed to filling in the ignored .env file and registering the prepared bundle.
 
 Use a separate environment because the Hopsworks client selects pandas 2.3 and PyArrow below 26, while the original local training environment uses pandas 3.1. The cloud runtime pins scikit-learn 1.7.2 to load the fitted estimators. The experiment report records the other training versions.
 
@@ -29,23 +31,9 @@ After training and a local graph run:
 
 Export once in the training environment. If tmp/deployment-bundle already exists from the local acceptance check, use that verified directory. The registration command backfills the documented raw data, historical feature rows (including unknown warmup values), typed event times and provenance, forecast/log feature groups, and saved shared state. Warmup rows retain current measurements for sequence context; incomplete examples still cannot enter training. The agentweather_labels group stores the archived outcomes by valid time. Training reads those labels and aligns them with each of the 24 forecast horizons. It registers a bundle of the current per-output selections when validation accepted an improvement. The final command downloads the newest registered bundle and verifies the manifest and model checksums without replacing the original local models. Local comparisons preserve incumbents; remote registration does not re-evaluate on the final holdout.
 
-Read back groups and verify row counts, timestamps, schemas, source kinds, and model downloads in the actual account. For training from the Feature Store:
+In the Feature Store, verify that the archived raw, feature and label groups each contain 26,304 Faisalabad timestamps from 2023 through 2025. Training checks the remote raw values, features and labels against the documented archive. The final 24 issue times are excluded from training because their +24-hour outcomes are unknown.
 
-```powershell
-.\.venv-cloud\Scripts\python.exe -m agentweather.train --feature-store
-```
-
-This reads remote raw/features, verifies that their documented historical slice matches the audited experiment, and trains from those remote tables. It does not silently mix new forecast-API estimates into the ERA5 training source. A validated rolling/live training dataset is still needed before claiming adaptive production retraining.
-
-Live runs can restore state and matured forecasts from the Feature Store:
-
-```powershell
-# Only after accepting the labelled experimental source shift:
-$env:ALLOW_EXPERIMENTAL_LIVE = 'true'
-.\.venv-cloud\Scripts\python.exe -m agentweather.run --live --download-models --restore-cloud-state --sync-cloud
-```
-
-Bootstrap the historical run and cloud sync first, because a new account does not yet contain state or registered models. A cloud connection/schema error is surfaced; there is no silent claim of upload success.
+Next use the manual GitHub Actions runs below. Each runner gets its own checkout and downloads the portable weights into that checkout. Daily training uses the audited archive. Measuring improvements from newly matured live outcomes needs a separately validated training dataset.
 
 ## LLM
 

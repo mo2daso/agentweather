@@ -10,6 +10,10 @@ from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 
 
+# A cold Streamlit/Altair import can exceed one minute on the local training machine.
+APP_START_TIMEOUT = 180
+
+
 class DashboardTests(unittest.TestCase):
     def test_current_and_expired_forecasts_have_distinct_notices(self):
         path = Path(__file__).resolve().parents[1]/"streamlit_app.py"
@@ -25,7 +29,7 @@ class DashboardTests(unittest.TestCase):
                     row.update(issue_time=issue.isoformat(), target_time=(issue+pd.Timedelta(hours=h)).isoformat())
                 fixture.write_text(json.dumps(original), encoding="utf-8")
                 with patch.dict(os.environ, {"HOPSWORKS_PROJECT": "", "HOPSWORKS_API_KEY": "", "AGENTWEATHER_SNAPSHOT": str(fixture)}):
-                    app = AppTest.from_file(str(path)).run(timeout=60)
+                    app = AppTest.from_file(str(path)).run(timeout=APP_START_TIMEOUT)
                 self.assertEqual(len(app.exception), 0)
                 notices = app.info if hours_old == 0 else app.warning
                 expected = "Current-data model forecast" if hours_old == 0 else "Update overdue"
@@ -35,7 +39,7 @@ class DashboardTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[1]/"streamlit_app.py"
         # Preserve OS home/profile settings needed by Streamlit on Windows.
         with patch.dict(os.environ, {"HOPSWORKS_PROJECT": "", "HOPSWORKS_API_KEY": "", "AGENTWEATHER_SNAPSHOT": str(path.parent/"dashboard_data/retrospective.json")}):
-            app = AppTest.from_file(str(path)).run(timeout=60)
+            app = AppTest.from_file(str(path)).run(timeout=APP_START_TIMEOUT)
         self.assertEqual(len(app.exception), 0)
         self.assertEqual(len(app.tabs), 6)
         self.assertTrue(any("Historical demonstration" in warning.value for warning in app.warning))

@@ -1,0 +1,22 @@
+{
+  "capture_run": "f900c63a66cd2bdb097004a3d0566f7a4764955062c91b403cd000a9606c29f6",
+  "input_cutoff": "2026-12-19 17:00:00+00:00",
+  "changed_selections": [
+    "wind_direction_10m"
+  ],
+  "original_direction": 173.7439032686649,
+  "new_direction": 85.20640543345482,
+  "max_absolute_difference_per_output": {
+    "us_aqi": 0.0,
+    "temperature_2m": 0.0,
+    "precipitation": 0.0,
+    "relative_humidity_2m": 0.0,
+    "uv_index": 0.0,
+    "wind_speed_10m": 0.0,
+    "wind_direction_10m": 88.53749783521008,
+    "rain_probability": 0.0
+  },
+  "shorter_direction_horizons_matched": 23,
+  "forecast_records": 192,
+  "agent_decisions": 4
+}

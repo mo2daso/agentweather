@@ -33,12 +33,18 @@ def forecast(frame):
         family = selected["family"]
         key = (relative, family)
         if key not in outputs:
-            if family in ("ridge", "ridge_rain_logistic", "ridge_rain_trees"):
+            if family in ("ridge", "ridge_rain_logistic", "ridge_rain_trees", "ridge_wind_flow"):
                 values = ridge_predict(saved["ridge"], features.iloc[[-1]])
                 if family == "ridge_rain_logistic":
                     values[:, -1, -1] = saved["rain_24h"].predict_proba(features.iloc[[-1]])[:, 1]
                 elif family == "ridge_rain_trees":
                     values[:, -1, -1] = saved["rain_tree_24h"].predict(features.iloc[[-1]])
+                elif family == "ridge_wind_flow":
+                    from .wind import flow_features
+                    wind_inputs = flow_features(features.tail(72)).iloc[[-1]]
+                    if wind_inputs.isna().any(axis=None):
+                        raise ValueError("Incomplete recent wind history for the +24h direction forecast")
+                    values[:, -1, 6] = saved["wind_flow_24h"].predict(wind_inputs)
             elif family == "sarimax":
                 values = statistical_predict(saved["sarimax"], frame.index[[-1]], encoded_observations(effective).iloc[[-1]].to_numpy())
             elif family == "lstm":

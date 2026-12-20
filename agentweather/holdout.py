@@ -85,6 +85,13 @@ def main():
         if "rain_24h" in saved:
             family_predictions["ridge_rain_logistic"] = family_predictions["ridge"].copy()
             family_predictions["ridge_rain_logistic"][:, -1, -1] = saved["rain_24h"].predict_proba(x)[:, 1]
+        if "rain_tree_24h" in saved:
+            family_predictions["ridge_rain_trees"] = family_predictions["ridge"].copy()
+            family_predictions["ridge_rain_trees"][:, -1, -1] = saved["rain_tree_24h"].predict(x)
+        if "wind_flow_24h" in saved:
+            from .wind import flow_features
+            family_predictions["ridge_wind_flow"] = family_predictions["ridge"].copy()
+            family_predictions["ridge_wind_flow"][:, -1, 6] = saved["wind_flow_24h"].predict(flow_features(features).iloc[positions])
         for metric, selection in registry["selections"].items():
             if selection["artifact"] == relative:
                 col = METRICS.index(metric)

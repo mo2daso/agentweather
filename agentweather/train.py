@@ -129,6 +129,15 @@ def main():
     artifact["rain_tree_24h"] = tree.fit(x_train, rain_labels.iloc[train])
     blended[:, -1, -1] = tree.predict(x_validation)
     rows += [row for row in scores(actual, blended, "ridge_rain_trees") if row["metric"] == "rain_probability" and row["horizon"] == 24]
+    from .wind import FlowRidge, flow_features
+    wind_features = flow_features(features)
+    wind_positions = train[targets[train, -1, 5] >= .5]
+    target_direction = frame["wind_direction_10m"].shift(-24)
+    flow = FlowRidge().fit(wind_features.iloc[wind_positions], target_direction.iloc[wind_positions])
+    artifact["wind_flow_24h"] = flow
+    wind_predictions = predictions["ridge"].copy()
+    wind_predictions[:, -1, 6] = flow.predict(wind_features.iloc[validation])
+    rows += [row for row in scores(actual, wind_predictions, "ridge_wind_flow") if row["metric"] == "wind_direction_10m" and row["horizon"] == 24]
     artifact_path = directory / "models.joblib"
     joblib.dump(artifact, artifact_path)
     restored = joblib.load(artifact_path)

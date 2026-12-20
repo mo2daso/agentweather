@@ -10,7 +10,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Pakistani city and documented data sources | Partial | Faisalabad; [dataset investigation](DATASET.md); acceptance remains conditional |
 | Python implementation | Done | Collection and audit scripts use Python 3.11+ |
 | Historical backfill | Partial | Monthly download, audit, and local causal feature preparation implemented; Hopsworks upload pending |
-| Collect live weather and pollutant data hourly | Partial | [Current-data graph run](CURRENT_DATA.md) checked on 251 rows; immutable captures and freshness checks implemented; hourly cloud workflow disabled |
+| Collect live weather and pollutant data hourly | Partial | [Current-data graph run](CURRENT_DATA.md) checked on 251 rows; immutable captures and freshness checks implemented; local hourly worker and browser rollover verified; hourly cloud workflow disabled |
 | Fuse and time-align sources to one record per timestamp | Done | Historical and current sources joined on UTC timestamps; current integration check completed; provider estimates remain distinct from station readings |
 | Document and implement missing-data handling | Done | Bounded past-only filling for non-rain inputs, no target/rain filling, strict incomplete-window failure; [runtime policy](SYSTEM.md) and synthetic outage tests |
 | Time features: hour, day, month | Done | Shared local transformation used for historical and current normalized sources |
@@ -39,7 +39,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | LLM API integration with proper fallbacks | Partial | Groq transport, logs and fallbacks implemented; simulated failures tested; real API credentials absent |
 | Data drift: live versus training features | Partial | KS/reference-window checks and synthetic shift test implemented; operational threshold validation pending |
 | Model drift: recent forecast error versus validation error | Partial | Matured +24h joins and error-ratio checks implemented/tested; actual first run reports insufficient data |
-| Drift alerts team and requests extra training | Partial | Dashboard/ledger request, cooldown and workflow dispatch prepared; external team destination and live execution pending |
+| Drift alerts team and requests extra training | Partial | Dashboard/ledger request, cooldown, workflow dispatch and assigned GitHub issue implemented; configure the recipient and verify delivery |
 | Every agent decision is logged | Done | Non-LLM actions, skips and failures recorded in the local ledger |
 | Forecast Ledger: time, metric, prediction | Done | 192 records in first run, including issue/target time, horizon, metric and model version |
 | LLM logs: prompt, response, latency, status | Done | Unconfigured/failure/success paths implemented; simulated failures logged separately |
@@ -66,3 +66,12 @@ The brief mentions both the next 24 hours and a 24-hour-ahead target. All 24 fut
 The local rain experiment verifies source fingerprints, chronological fit/calibration/evaluation boundaries, probability bounds, saved-model inference, and preservation of all other forecast outputs. It compares candidates using pre-2025 folds and treats 2025 as explored development data. A GitHub Actions test workflow is configured for pushes and pull requests; it does not implement scheduled ingestion or daily training. Its remote outcome must be checked separately.
 
 The rain experiment's Brier comparison gate is diagnostic. It is not the required Hopsworks registry/promotion system, and its F2-selected probability cutoff is not a fixed hazard rule. No pending requirement is marked complete merely because an experiment produces local predictions.
+
+
+## Local acceptance and deployment gates
+
+The local hourly worker has completed a real hour change with two provider sources, 24 target hours, eight scalar outputs, 192 forecast records and decisions from all four agents. An already-open browser displayed the next window automatically. The current dataset uses US AQI. Raw station observations are not available in this archive.
+
+The wind diagnostic compares +24h models by target-hour speed and Pakistan-time season. See [wind direction results](WIND_DIRECTION.md). The [separate rain evaluation](model_comparison/challenger_later_period.json) covers the newer rain candidate. The original frozen evaluation still identifies the original registry.
+
+Before submission, verify authenticated Hopsworks writes and readback, model registration and download, hourly and daily GitHub Actions, drift-triggered training and team notification, actual LLM calls and fallback records, and a public dashboard URL. The fixed historical training run still needs a verified policy for incorporating newly available labelled data. Local rule tests check alert triggers. A [22-window replay](model_comparison/alert_replay.json) compares model alerts with later archived estimates. Prospective outcomes and audience review remain open.

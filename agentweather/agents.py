@@ -58,7 +58,7 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
             for metric in METRICS:
                 selected = registry["selections"][metric]
                 family = selected["family"]
-                if row["horizon"] < 24 and family in ("ridge_rain_trees", "ridge_rain_logistic"):
+                if row["horizon"] < 24 and family in ("ridge_rain_trees", "ridge_rain_logistic", "ridge_wind_flow"):
                     family = "ridge"
                 event_id = f"{run_id}:{row['horizon']}:{metric}"
                 records.append((event_id, {

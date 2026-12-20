@@ -1,4 +1,5 @@
 """Transport/schema checks without credentials or any remote API call."""
+import json
 import os
 import tempfile
 import unittest
@@ -27,6 +28,26 @@ class CloudContractTests(unittest.TestCase):
             self.assertEqual(table.iloc[1]["event_time"]-table.iloc[0]["event_time"], 3600000)
             self.assertEqual(len(set(table["record_id"])), 2)
             self.assertEqual(set(table["source_kind"]), {"ERA5_and_CAMS_archive"})
+
+    def test_source_revisions_do_not_overwrite_the_archive(self):
+        frame = pd.DataFrame({"x": [1]}, index=pd.date_range("2025", periods=1, tz="UTC"))
+        archive = cloud.frame_table(frame)
+        live = cloud.frame_table(frame, source_kind="live")
+        self.assertNotEqual(archive.record_id[0], live.record_id[0])
+
+    @patch.object(cloud, "project")
+    def test_dashboard_reads_complete_events_for_latest_live_issue(self, project):
+        def state(key, day, mode):
+            time = f"2026-11-{day:02d}T00:00:00Z"
+            return json.dumps(dict(run_id=key, forecasts=[dict(issue_time=time)], created_at=time, mode=mode))
+        live = "experimental_live_model_estimates"
+        states = pd.DataFrame({"payload": [state("a", 1, live), state("b", 2, live), state("c", 3, "historical")]})
+        events = pd.DataFrame({"event_time": range(212), "payload": [json.dumps({"run_id": "b"})]*211 + ["{}"]})
+        groups = project.return_value.get_feature_store.return_value.get_feature_group
+        groups.return_value.read.side_effect = [states, events]
+        result = cloud.read_dashboard()
+        self.assertEqual(result["state"]["run_id"], "b")
+        self.assertEqual(len(result["events"]), 211)
 
     def test_portable_reference_repack_preserves_original_and_inference(self):
         with tempfile.TemporaryDirectory() as folder:

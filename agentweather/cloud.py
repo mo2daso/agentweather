@@ -35,7 +35,8 @@ def frame_table(frame, available_at=None, source_kind="ERA5_and_CAMS_archive"):
     # Explicit Timestamp.value avoids pandas datetime storage-unit assumptions.
     table["event_time"] = [int(timestamp.value // 1_000_000) for timestamp in table.index]
     table["available_at"] = int(pd.Timestamp(available_at or now_utc()).value // 1_000_000)
-    table["record_id"] = [hashlib.sha256(f"Faisalabad:{timestamp.isoformat()}".encode()).hexdigest() for timestamp in table.index]
+    namespace = "Faisalabad" if source_kind == "ERA5_and_CAMS_archive" else f"Faisalabad:{source_kind}"
+    table["record_id"] = [hashlib.sha256(f"{namespace}:{timestamp.isoformat()}".encode()).hexdigest() for timestamp in table.index]
     table["city"] = "Faisalabad"
     table["source_kind"] = source_kind
     return table.reset_index(drop=True)
@@ -73,40 +74,69 @@ def restore_ledger(ledger):
     ledger.restore([json.loads(payload) for payload in events["payload"]], list(zip(states["record_id"], states["payload"])))
 
 
-def register_models():
-    registry = json.loads((ROOT / "models/registry/current.json").read_text())
-    remote = project().get_model_registry()
-    if not any(decision["action"] == "accept" for decision in registry["decisions"]):
+def export_bundle(bundle):
+    """Package original weights using the environment that trained them."""
+    from .serialization import portable_copy
+    from .common import write_json
+    manifest = ROOT / "models/registry/current.json"
+    registry = json.loads(manifest.read_text())
+    bundle = Path(bundle)
+    bundle.mkdir(parents=True, exist_ok=False)
+    (bundle/"registry").mkdir()
+    shutil.copy2(manifest, bundle/"registry/current.json")
+    for relative in {selection["artifact"] for selection in registry["selections"].values()}:
+        source = artifact_path(relative)
+        destination = bundle/source.relative_to(ROOT/"models")
+        shutil.copytree(source, destination)
+        transport = portable_copy(source/"models.joblib", destination/"models.joblib")
+        write_json(destination/"transport.json", transport)
+
+
+def register_models(prepared=None):
+    manifest = ROOT / "models/registry/current.json"
+    registry = json.loads(manifest.read_text())
+    if not any(decision["action"] == "accept" for decision in registry["decisions"]) and not prepared:
         return []
+    remote = project().get_model_registry()
     (ROOT/"tmp").mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT/"tmp") as temporary:
-        bundle = Path(temporary)/"bundle"
-        bundle.mkdir()
-        (bundle/"registry").mkdir()
-        shutil.copy2(ROOT/"models/registry/current.json", bundle/"registry/current.json")
-        for relative in {selection["artifact"] for selection in registry["selections"].values()}:
-            source = artifact_path(relative)
-            destination = bundle/source.relative_to(ROOT/"models")
-            shutil.copytree(source, destination)
-            from .serialization import portable_copy
-            from .common import write_json
-            transport = portable_copy(source/"models.joblib", destination/"models.joblib")
-            write_json(destination/"transport.json", transport)
-        model = remote.python.create_model(name="agentweather_experiment", description="Validation-selected offline bundle; not live-validated", metrics={"horizon_hours": 24})
+        if prepared:
+            bundle = Path(prepared)
+            if (bundle/"registry/current.json").read_bytes() != manifest.read_bytes():
+                raise ValueError("Prepared bundle differs from the current registry")
+            verify_bundle(bundle)
+        else:
+            bundle = Path(temporary)/"bundle"
+            export_bundle(bundle)
+        model = remote.python.create_model(name="agentweather_experiment", description="Validation-selected offline bundle", metrics={"horizon_hours": 24})
         model.save(str(bundle))
         return [model.version]
 
 
-def download_models():
+def verify_bundle(downloaded):
+    if not (downloaded/"registry/current.json").exists():
+        raise ValueError("Downloaded model bundle lacks its selection manifest")
+    registry = json.loads((downloaded/"registry/current.json").read_text())
+    from .data import METRICS
+    if set(registry["selections"]) != set(METRICS):
+        raise ValueError("Downloaded registry has incomplete metric selections")
+    for relative in {entry["artifact"] for entry in registry["selections"].values()}:
+        folder = downloaded / artifact_path(relative).relative_to(ROOT/"models")
+        expected = json.loads((folder/"transport.json").read_text())["portable_sha256"]
+        if hashlib.sha256((folder/"models.joblib").read_bytes()).hexdigest() != expected:
+            raise ValueError("Downloaded model checksum differs from registered transport")
+
+
+def download_models(verify_only=False):
     remote = project().get_model_registry()
     versions = remote.get_models("agentweather_experiment")
     if not versions:
         raise RuntimeError("No experimental model bundle is registered")
     latest = max(versions, key=lambda model: model.version)
     downloaded = Path(latest.download())
-    if not (downloaded/"registry/current.json").exists():
-        raise ValueError("Downloaded model bundle lacks its selection manifest")
-    shutil.copytree(downloaded, ROOT/"models", dirs_exist_ok=True)
+    verify_bundle(downloaded)
+    if not verify_only:
+        shutil.copytree(downloaded, ROOT/"models", dirs_exist_ok=True)
     return latest.version
 
 
@@ -116,6 +146,8 @@ def read_training_tables():
     fs = project().get_feature_store()
     raw = fs.get_feature_group("agentweather_raw", version=1).read()
     features = fs.get_feature_group("agentweather_features", version=1).read()
+    raw = raw.loc[raw["source_kind"] == "ERA5_and_CAMS_archive"].copy()
+    features = features.loc[features["source_kind"] == "ERA5_and_CAMS_archive"].copy()
     for frame in (raw, features):
         frame.index = pd.to_datetime(frame["event_time"], unit="ms", utc=True)
         if frame.index.has_duplicates:
@@ -127,9 +159,14 @@ def read_training_tables():
 def read_dashboard():
     fs = project().get_feature_store()
     states = fs.get_feature_group("agentweather_states", version=1).read()
-    latest = states.sort_values("event_time").iloc[-1]
-    state = json.loads(latest["payload"])
+    if states.empty:
+        raise ValueError("The Feature Store has no forecast runs yet")
+    def priority(state):
+        return (state["mode"] == "experimental_live_model_estimates",
+                pd.Timestamp(state["forecasts"][0]["issue_time"]), pd.Timestamp(state["created_at"]))
+    state = max((json.loads(value) for value in states["payload"]), key=priority)
     state["cloud_status"] = "read_from_feature_store"
     table = fs.get_feature_group("agentweather_agent_events", version=1).read()
-    events = [json.loads(value) for value in table.sort_values("event_time").tail(200)["payload"]]
+    records = (json.loads(value) for value in table.sort_values("event_time")["payload"])
+    events = [event for event in records if event.get("run_id") == state["run_id"]]
     return {"state": state, "events": events}

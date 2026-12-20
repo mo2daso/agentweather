@@ -1,0 +1,83 @@
+{
+  "method": "One complete 24-hour window every seven days. An event means at least one threshold crossing anywhere in the window.",
+  "reference": "Faisalabad ERA5 and CAMS archive estimates",
+  "issue_times": [
+    "2026-07-01 00:00:00+00:00",
+    "2026-07-08 00:00:00+00:00",
+    "2026-07-15 00:00:00+00:00",
+    "2026-07-22 00:00:00+00:00",
+    "2026-07-29 00:00:00+00:00",
+    "2026-08-05 00:00:00+00:00",
+    "2026-08-12 00:00:00+00:00",
+    "2026-08-19 00:00:00+00:00",
+    "2026-08-26 00:00:00+00:00",
+    "2026-09-02 00:00:00+00:00",
+    "2026-09-09 00:00:00+00:00",
+    "2026-09-16 00:00:00+00:00",
+    "2026-09-23 00:00:00+00:00",
+    "2026-09-30 00:00:00+00:00",
+    "2026-10-07 00:00:00+00:00",
+    "2026-10-14 00:00:00+00:00",
+    "2026-10-21 00:00:00+00:00",
+    "2026-10-28 00:00:00+00:00",
+    "2026-11-04 00:00:00+00:00",
+    "2026-11-11 00:00:00+00:00",
+    "2026-11-18 00:00:00+00:00",
+    "2026-11-25 00:00:00+00:00"
+  ],
+  "registry_sha256": "45014e8b553a4aa003bd87e639598294398c4d92b3f16840eeca1645f492621f",
+  "source_sha256": {
+    "air_quality": "32e711353dddc28bf2bfcf79cbd724040f7169ee29b5ad7cb580bdd911f4b8b5",
+    "weather": "b90bebcaaf296d9861085f5757a54d80c622910076e17f462bf36b9093a1c755"
+  },
+  "results": {
+    "us_aqi:high:101": {
+      "hits": 22,
+      "false_alarms": 0,
+      "misses": 0,
+      "correct_negatives": 0
+    },
+    "temperature_2m:high:40": {
+      "hits": 0,
+      "false_alarms": 1,
+      "misses": 0,
+      "correct_negatives": 21
+    },
+    "temperature_2m:low:5": {
+      "hits": 0,
+      "false_alarms": 0,
+      "misses": 0,
+      "correct_negatives": 22
+    },
+    "precipitation:high:10": {
+      "hits": 0,
+      "false_alarms": 0,
+      "misses": 0,
+      "correct_negatives": 22
+    },
+    "relative_humidity_2m:high:90": {
+      "hits": 5,
+      "false_alarms": 1,
+      "misses": 3,
+      "correct_negatives": 13
+    },
+    "relative_humidity_2m:low:20": {
+      "hits": 0,
+      "false_alarms": 0,
+      "misses": 0,
+      "correct_negatives": 22
+    },
+    "uv_index:high:8": {
+      "hits": 0,
+      "false_alarms": 0,
+      "misses": 1,
+      "correct_negatives": 21
+    },
+    "wind_speed_10m:high:10": {
+      "hits": 0,
+      "false_alarms": 0,
+      "misses": 0,
+      "correct_negatives": 22
+    }
+  }
+}

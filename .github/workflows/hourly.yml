@@ -6,12 +6,13 @@ on:
 permissions:
   contents: read
   actions: write
+  issues: write
 concurrency:
   group: agentweather-hourly
   cancel-in-progress: false
 jobs:
   forecast:
-    if: vars.ENABLE_AUTOMATION == 'true' && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
+    if: (github.event_name == 'workflow_dispatch' || vars.ENABLE_AUTOMATION == 'true') && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -39,5 +40,11 @@ jobs:
         id: agents
         run: python -m agentweather.run --live --download-models --restore-cloud-state --sync-cloud
       - name: Request extra training after drift
-        if: steps.agents.outputs.request_training == 'true'
+        if: steps.agents.outputs.request_training == 'true' && vars.ENABLE_AUTOMATION == 'true'
         run: gh workflow run train.yml -f request_source=drift
+      - name: Notify the project maintainer of a drift request
+        if: steps.agents.outputs.request_training == 'true' && vars.ENABLE_AUTOMATION == 'true' && vars.DRIFT_ASSIGNEE != ''
+        env:
+          ASSIGNEE: ${{ vars.DRIFT_ASSIGNEE }}
+        run: |
+          gh issue create --assignee "$ASSIGNEE" --title "AgentWeather drift review requested" --body "Inspect the drift metrics in the dashboard and the training request from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."

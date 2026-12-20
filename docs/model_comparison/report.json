@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-19T16:58:29.253885+00:00",
+  "created_at": "2026-12-19T17:35:09.510321+00:00",
   "input_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
-  "artifact_sha256": "11105387d6ee1296ca87a66b7cebad2e6d811795adaa806026543a03208498a1",
+  "artifact_sha256": "7ee15e89aea9e86642a8349f5b22885c96c7ca40e28ab62f36ee2d95d714aa8e",
   "train_rows": 17352,
   "validation_rows": 8736,
   "train_last_target": "2024-12-31T23:00:00+00:00",
@@ -7285,6 +7285,17 @@
       "rmse": 0.2055049158359834,
       "r2": 0.08341755976021037,
       "brier": 0.042232270432754626
+    },
+    {
+      "family": "ridge_wind_flow",
+      "horizon": 24,
+      "metric": "wind_direction_10m",
+      "n": 8736,
+      "mae": 66.90485990165706,
+      "rmse": 100.53811810329809,
+      "r2": -0.21868606403265511,
+      "angular_n": 8489,
+      "angular_rmse": 67.27709417949643
     }
   ],
   "versions": {
@@ -7324,7 +7335,7 @@
     "No live deployment promotion"
   ],
   "registry": {
-    "updated_at": "2026-12-19T16:58:31.014879+00:00",
+    "updated_at": "2026-12-19T17:35:10.107786+00:00",
     "status": "offline_experiment_not_live_validated",
     "input_sha256": "ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c",
     "validation": "2025 development, all horizons 1-24; choose on +24h",
@@ -7366,10 +7377,10 @@
         "validation_rmse": 0.8881554914209004
       },
       "wind_direction_10m": {
-        "family": "ridge",
-        "loss": 67.68390375043687,
-        "artifact": "models\\experiments\\20261125T153137Z",
-        "validation_rmse": 67.68390375043687
+        "family": "ridge_wind_flow",
+        "loss": 67.27709417949643,
+        "artifact": "models/experiments/20261219T173355Z",
+        "validation_rmse": 67.27709417949643
       },
       "rain_probability": {
         "family": "ridge_rain_trees",
@@ -7411,12 +7422,12 @@
       },
       {
         "metric": "wind_direction_10m",
-        "action": "retain_incumbent",
-        "candidate": "ridge"
+        "action": "accept",
+        "candidate": "ridge_wind_flow"
       },
       {
         "metric": "rain_probability",
-        "action": "accept",
+        "action": "retain_incumbent",
         "candidate": "ridge_rain_trees"
       }
     ]

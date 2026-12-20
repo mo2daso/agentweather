@@ -91,3 +91,19 @@ The fixed candidates then ran on 3,648 further issue hours from July through Nov
 The wind candidate trained on non-calm hours and predicted sine and cosine components. Its angular RMSE was higher on both comparisons: 69.43° versus 67.68° on development data and 62.16° versus 62.04° on the later period. The local selection keeps Ridge for wind direction.
 
 See the [development comparison](model_comparison/challengers_24h.json) and [later-period comparison with source fingerprints](model_comparison/challenger_later_period.json).
+
+The [Faisalabad wind direction study](WIND_DIRECTION.md) reports errors by wind speed and season, and compares two additional +24h candidates against Ridge on matching hours.
+
+
+### How often did the alerts match the archive?
+
+We issued a forecast at 00:00 UTC every seventh day from July through November 2026. Each of the 22 windows covered the following 24 hours. We used the saved models and the same threshold rules as the dashboard, then checked whether the archived estimate crossed the same threshold anywhere in that window.
+
+| Rule | Correct alerts | False alarms | Missed events |
+| --- | ---: | ---: | ---: |
+| US AQI at least 101 | 22 | 0 | 0 |
+| High humidity | 5 | 1 | 3 |
+| Very hot conditions | 0 | 1 | 0 |
+| Very high UV | 0 | 0 | 1 |
+
+The cold, low-humidity, heavy-rain and strong-wind thresholds had zero crossings on either side. We need examples of those events before estimating detection rates. Every sampled day crossed the AQI threshold, so cleaner days are also needed. These counts measure agreement with archived provider estimates at the daily-window level. Timing accuracy, station accuracy and message usefulness require separate checks. [Replay counts and input fingerprints](model_comparison/alert_replay.json)

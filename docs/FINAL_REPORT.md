@@ -61,7 +61,7 @@ The Streamlit dashboard contains all eight forecast outputs, the news-style repo
 
 SHAP LinearExplainer results are saved for the Ridge candidate's six continuous +24h outputs. Their base value plus all contributions was checked against the raw Ridge prediction. The dashboard identifies these as Ridge candidate explanations; they are not presented as explanations of selected LSTM or SARIMAX predictions, or as causal effects.
 
-The app has not been publicly deployed. There is no authenticated Feature Store or Model Registry evidence yet. [CLOUD_SETUP.md](CLOUD_SETUP.md) provides concrete bootstrap, secret, workflow, and deployment steps.
+The app has not been publicly deployed. All three historical Feature Store groups passed full value comparisons for 26,304 hours each. All ten files downloaded from Model Registry version 1 matched the local bundle. [CLOUD_SETUP.md](CLOUD_SETUP.md) provides concrete bootstrap, secret, workflow, and deployment steps.
 
 ## Issues and fixes
 
@@ -74,7 +74,7 @@ A [current-data integration check](CURRENT_DATA.md) on 4 December 2026 ran all f
 - A saved-LSTM check initially compared different batch sizes. Float32 kernels differed slightly; identical pre/post-save batches verified serialization correctly.
 - SQLite context managers committed but did not reliably close handles on Windows. Explicit connection closing fixed file locks and restart-test cleanup.
 - Windows registry paths were normalized for Linux workers without changing fitted weights.
-- An older Hopsworks dependency range caused resolver backtracking. The 5.2 dependency plan resolves. A reference-table pickle was incompatible between pandas 3.1 and 2.3; numeric-array transport repacking preserved the original artifacts and produced identical Ridge, SARIMAX, LSTM and logistic predictions in isolated compatibility checks. Cloud authentication/API behaviour still requires account testing.
+- An older Hopsworks dependency range caused resolver backtracking. The 5.2 dependency plan resolves. A reference-table pickle was incompatible between pandas 3.1 and 2.3; numeric-array transport repacking preserved the original artifacts and produced identical Ridge, SARIMAX, LSTM and logistic predictions in isolated compatibility checks. The archive and registry have since passed authenticated readback.
 
 The original 2023-2025 source fingerprint remains unchanged. The repository includes reproducible scripts, reports, test code, and the [requirements checklist](REQUIREMENTS.md), which distinguishes local completion from cloud and production work.
 

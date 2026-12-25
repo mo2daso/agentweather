@@ -1,39 +1,20 @@
 # Deploying AgentWeather
 
-No Hopsworks or Streamlit account has been connected. The local app and historical demonstration run work, but the project is not yet a deployed serverless submission. Do not report a dashboard URL until it has actually been deployed and opened publicly.
+## Verified Hopsworks archive and model upload
 
-## Hopsworks
+On 25 December 2026 the first authenticated backfill completed. The local archive contains 26,304 consecutive Faisalabad hours from 2023 through 2025. Its SHA-256 is ae01bb6466e12b1d7f760633b6b68cb6649884c67a365e3c34c04484550ae95c.
 
-Hopsworks currently lists a [free plan](https://www.hopsworks.ai/pricing) with one project, Feature Store, and Model Registry, without a credit card. Create that free project and confirm its client/server version before choosing an SDK. The local deployment environment has Hopsworks 5.2.5 installed. Authenticated upload and download require your project credentials.
+The Windows client connected to the regional project host, but a direct Delta write failed at the HDFS connection. We staged raw inputs, derived features and training labels as three Parquet files in Resources/agentweather_archive_2023_2025. Each staged file was downloaded and its SHA-256 compared with the local file.
 
-On December 20, 2026 we packaged the three selected experiment directories into tmp/deployment-bundle. We loaded that bundle in the separate deployment environment with pandas 2.3.3, scikit-learn 1.7.2 and CPU PyTorch 2.13.0. On the same final 240 inputs of the July-November archive, all eight outputs across all 24 forecast hours matched the original environment within an absolute and relative tolerance of 0.00001. The installed environment also passed pip check. On this computer, skip environment creation, installation and export below and proceed to filling in the ignored .env file and registering the prepared bundle.
+The project job agentweather_archive_ingestion (execution 350348) inserted those files into version 1 of agentweather_raw, agentweather_features and agentweather_labels. It read back each group, sorted by record ID and checked every column and value against its staged file, including missing values. All three checks passed with 26,304 rows per group. The three tables represent the same hours. A second read through the local training client matched the audited archive and locally computed features and labels exactly: nine raw fields, 96 features and nine encoded label fields, with the first timestamp at 2023-01-01 00:00 UTC and the last at 2025-12-31 23:00 UTC.
 
-Use a separate environment because the Hopsworks client selects pandas 2.3 and PyArrow below 26, while the original local training environment uses pandas 3.1. The cloud runtime pins scikit-learn 1.7.2 to load the fitted estimators. The experiment report records the other training versions.
+The Model Registry contains agentweather_experiment version 1. A fresh download matched all 10 local files byte for byte, including the selection manifest and the three fitted model files used for the eight forecast outputs. No retraining was needed.
 
-Cloud upload repacks reference tables as numeric arrays plus names, without changing fitted estimators or overwriting original artifacts. An isolated pandas 2.3.3 check matched all four candidate inference paths exactly against pandas 3.1.1; [transport evidence](cloud_transport_check.json) records this. The authenticated service itself remains untested.
+The local deployment environment is .venv-cloud with Hopsworks 5.2.5. Set HOPSWORKS_HOST to the regional hostname shown in the project dashboard, alongside HOPSWORKS_PROJECT and HOPSWORKS_API_KEY in the ignored .env file. Keep the original .venv for training. The [transport check](cloud_transport_check.json) documents why the deployment bundle uses portable reference arrays.
 
-```powershell
-py -3.11 -m venv .venv-cloud
-.\.venv-cloud\Scripts\python.exe -m pip install -r requirements-cloud.txt
-.\.venv-cloud\Scripts\python.exe -m pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
+## Before the first hosted forecast
 
-Edit `.env` locally with `HOPSWORKS_PROJECT`, `HOPSWORKS_API_KEY`, and, if needed, `HOPSWORKS_HOST`. The file is ignored. Keep keys out of chat and commits. Use a key with the permissions needed for the project Feature Store and Model Registry.
-
-After training and a local graph run:
-
-```powershell
-.\.venv\Scripts\python.exe -m agentweather.sync --export-bundle tmp/deployment-bundle
-.\.venv-cloud\Scripts\python.exe -m agentweather.sync --register-models --prepared-bundle tmp/deployment-bundle
-.\.venv-cloud\Scripts\python.exe -m agentweather.sync --verify-download
-```
-
-Export once in the training environment. If tmp/deployment-bundle already exists from the local acceptance check, use that verified directory. The registration command backfills the documented raw data, historical feature rows (including unknown warmup values), typed event times and provenance, forecast/log feature groups, and saved shared state. Warmup rows retain current measurements for sequence context; incomplete examples still cannot enter training. The agentweather_labels group stores the archived outcomes by valid time. Training reads those labels and aligns them with each of the 24 forecast horizons. It registers a bundle of the current per-output selections when validation accepted an improvement. The final command downloads the newest registered bundle and verifies the manifest and model checksums without replacing the original local models. Local comparisons preserve incumbents; remote registration does not re-evaluate on the final holdout.
-
-In the Feature Store, verify that the archived raw, feature and label groups each contain 26,304 Faisalabad timestamps from 2023 through 2025. Training checks the remote raw values, features and labels against the documented archive. The final 24 issue times are excluded from training because their +24-hour outcomes are unknown.
-
-Next use the manual GitHub Actions runs below. Each runner gets its own checkout and downloads the portable weights into that checkout. Daily training uses the audited archive. Measuring improvements from newly matured live outcomes needs a separately validated training dataset.
+The archive and model bundle are in place. The hourly workflow also expects saved agent state and ledger events before it can restore an earlier run. Seed and verify those groups before turning on the schedule. Configure the regional HOPSWORKS_HOST for the runner and the dashboard. The public dashboard and hosted hourly workflow still require end-to-end checks.
 
 ## LLM
 

@@ -9,13 +9,13 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Git repository with incremental work | Done | Source, documentation, and checks are versioned in GitHub |
 | Pakistani city and documented data sources | Partial | Faisalabad; [dataset investigation](DATASET.md); acceptance remains conditional |
 | Python implementation | Done | Collection and audit scripts use Python 3.11+ |
-| Historical backfill | Partial | Monthly download, audit, and local causal feature preparation implemented; Hopsworks upload pending |
+| Historical backfill | Done | All three archive groups passed exact readback in Hopsworks job 350348 |
 | Collect live weather and pollutant data hourly | Partial | [Current-data graph run](CURRENT_DATA.md) checked on 251 rows; immutable captures and freshness checks implemented; local hourly worker and browser rollover verified; hourly cloud workflow disabled |
 | Fuse and time-align sources to one record per timestamp | Done | Historical and current sources joined on UTC timestamps; current integration check completed; provider estimates remain distinct from station readings |
 | Document and implement missing-data handling | Done | Bounded past-only filling for non-rain inputs, no target/rain filling, strict incomplete-window failure; [runtime policy](SYSTEM.md) and synthetic outage tests |
 | Time features: hour, day, month | Done | Shared local transformation used for historical and current normalized sources |
 | Rate-of-change and rolling-average features | Done | Shared past-only changes and complete-window means |
-| Raw observations and features in Hopsworks Feature Store | Partial | Adapter and bootstrap commands prepared; no connected account/upload evidence |
+| Raw observations and features in Hopsworks Feature Store | Partial | 26,304 historical hours verified in each group; hosted hourly writes pending |
 | Historical and live data use the same feature pipeline | Partial | Shared transformation implemented; current collection checked; authenticated cloud parity and source compatibility pending |
 | Targets shifted 24 hours ahead | Done | Eight explicit +24h labels; unknown labels remain missing; [preparation](FORECASTING.md) |
 | Newest 24 hours used only for forecasting | Done | Unlabelled final 24 issue times excluded from training; runtime forecasts from the newest usable cutoff |
@@ -26,7 +26,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Chronological train/validation split | Done | 2023-2024 training, 2025 development validation, purged horizon boundary; frozen Jan-Jun 2026 evaluation completed |
 | Compare every model against daily seasonal naive baseline | Done | [All-family, all-horizon scores](model_comparison/scores.csv), with correct same-hour offsets |
 | RMSE, MAE, R-squared for each required output | Done | All eight outputs and 24 horizons scored; angular and probability measures retained |
-| Hopsworks Model Registry | Partial | Bundle upload/download code prepared; account-based registration not performed |
+| Hopsworks Model Registry | Done | Version 1 registered and all 10 downloaded files matched local SHA-256 checksums |
 | Promote new models only when validation improves | Partial | Local per-output retention rule tested; cloud path and live production promotion unverified |
 | Daily and drift-requested training | Partial | Gated workflows prepared; actual cloud execution and expanding live training dataset pending |
 | Forecast all six groups, including rain probability and wind direction | Partial | All 24 hourly outputs generated in historical and current-data runs; prospective accuracy and public hosting pending |
@@ -74,4 +74,4 @@ The local hourly worker has completed a real hour change with two provider sourc
 
 The wind diagnostic compares +24h models by target-hour speed and Pakistan-time season. See [wind direction results](WIND_DIRECTION.md). The [separate rain evaluation](model_comparison/challenger_later_period.json) covers the newer rain candidate. The original frozen evaluation still identifies the original registry.
 
-Before submission, verify authenticated Hopsworks writes and readback, model registration and download, hourly and daily GitHub Actions, drift-triggered training and team notification, actual LLM calls and fallback records, and a public dashboard URL. The fixed historical training run still needs a verified policy for incorporating newly available labelled data. Local rule tests check alert triggers. A [22-window replay](model_comparison/alert_replay.json) compares model alerts with later archived estimates. Prospective outcomes and audience review remain open.
+Before submission, verify live writes and ledger restoration, hourly and daily GitHub Actions, drift-triggered training and team notification, actual LLM calls and fallback records, and a public dashboard URL. The fixed historical training run still needs a verified policy for incorporating newly available labelled data. Local rule tests check alert triggers. A [22-window replay](model_comparison/alert_replay.json) compares model alerts with later archived estimates. Prospective outcomes and audience review remain open.

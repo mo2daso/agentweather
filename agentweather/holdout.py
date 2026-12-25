@@ -96,6 +96,9 @@ def main():
             if selection["artifact"] == relative:
                 col = METRICS.index(metric)
                 selected[..., col] = family_predictions[selection["family"]][..., col]
+                for horizon in selection.get("daily_repeat_horizons", {}):
+                    lead = int(horizon) - 1
+                    selected[:, lead, col] = family_predictions["seasonal_naive"][:, lead, col]
         for name, prediction in family_predictions.items():
             predictions[f"{relative}:{name}"] = prediction
     all_scores += scores(actual, selected, "frozen_selected")

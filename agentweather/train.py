@@ -40,6 +40,19 @@ def selection_loss(row):
     return row.get("brier", row.get("angular_rmse", row["rmse"]))
 
 
+def with_uv_fallback(selection, report):
+    """Keep the lower 2025 validation RMSE at each lead of this fitted UV model."""
+    scores_by_family = {(row["family"], row["horizon"]): row["rmse"]
+                        for row in report["scores"] if row["metric"] == "uv_index"}
+    fallback = {}
+    for h in range(1, 24):
+        baseline = scores_by_family.get(("seasonal_naive", h))
+        fitted = scores_by_family.get((selection["family"], h))
+        if baseline is not None and fitted is not None and baseline < fitted:
+            fallback[str(h)] = baseline
+    return {**selection, "daily_repeat_horizons": fallback}
+
+
 def register(report, directory):
     path = ROOT / "models/registry/current.json"
     previous = json.loads(path.read_text()) if path.exists() else {"selections": {}}
@@ -53,6 +66,8 @@ def register(report, directory):
         improved = old is None or selection_loss(candidate) < old["loss"]
         selected[metric] = {"family": candidate["family"], "loss": selection_loss(candidate),
                             "artifact": directory.relative_to(ROOT).as_posix(), "validation_rmse": candidate.get("angular_rmse", candidate["rmse"])} if improved else old
+        if metric == "uv_index" and improved:
+            selected[metric] = with_uv_fallback(selected[metric], report)
         decisions.append({"metric": metric, "action": "accept" if improved else "retain_incumbent", "candidate": candidate["family"]})
     current = {"updated_at": now_utc(), "status": "offline_experiment_not_live_validated",
                "input_sha256": report["input_sha256"], "validation": "2025 development, all horizons 1-24; choose on +24h",

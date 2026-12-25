@@ -60,12 +60,17 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
                 family = selected["family"]
                 if row["horizon"] < 24 and family in ("ridge_rain_trees", "ridge_rain_logistic", "ridge_wind_flow"):
                     family = "ridge"
+                validation_rmse = selected["validation_rmse"]
+                fallback = selected.get("daily_repeat_horizons", {})
+                if str(row["horizon"]) in fallback:
+                    family = "seasonal_naive"
+                    validation_rmse = fallback[str(row["horizon"])]
                 event_id = f"{run_id}:{row['horizon']}:{metric}"
                 records.append((event_id, {
                     "run_id": run_id, "mode": mode, "issue_time": row["issue_time"],
                     "target_time": row["target_time"], "horizon": row["horizon"],
                     "metric": metric, "prediction": row[metric], "model": family,
-                    "model_version": selected["artifact"], "validation_rmse": selected["validation_rmse"],
+                    "model_version": selected["artifact"], "validation_rmse": validation_rmse,
                 }))
         ledger.log_forecasts(records)
         decision("Forecast", "saved", {"rows": len(rows), "filled_source_values": filled})

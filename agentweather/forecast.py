@@ -61,6 +61,9 @@ def forecast(frame):
         row = {"issue_time": frame.index[-1].isoformat(), "target_time": (frame.index[-1]+pd.Timedelta(hours=horizon)).isoformat(), "horizon": horizon}
         for col, metric in enumerate(METRICS):
             selected = registry["selections"][metric]
-            row[metric] = float(outputs[(selected["artifact"], selected["family"])][horizon-1, col])
+            if str(horizon) in selected.get("daily_repeat_horizons", {}):
+                row[metric] = float(effective[metric].iloc[position + horizon - 24])
+            else:
+                row[metric] = float(outputs[(selected["artifact"], selected["family"])][horizon-1, col])
         rows.append(row)
     return rows, registry, features, int(fill_flags.to_numpy().sum())

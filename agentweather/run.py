@@ -53,6 +53,7 @@ def main():
         if os.getenv("GITHUB_RUN_ID"):
             state["github_run_id"] = os.environ["GITHUB_RUN_ID"]
             state["github_event"] = os.getenv("GITHUB_EVENT_NAME")
+            state["forecast_trigger"] = os.getenv("FORECAST_TRIGGER") or state["github_event"]
         ledger.save(state["run_id"], state)
         if args.sync_cloud:
             from .cloud import sync

@@ -4,6 +4,14 @@ on:
     - cron: '11 * * * *'
     - cron: '53 * * * *'
   workflow_dispatch:
+    inputs:
+      trigger_source:
+        description: 'Source requesting this forecast'
+        type: choice
+        options:
+          - manual
+          - hopsworks_timer
+        default: manual
 permissions:
   contents: read
   actions: write
@@ -13,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check-hour:
-    if: (github.event_name == 'workflow_dispatch' || vars.ENABLE_HOURLY_FORECAST == 'true' || vars.ENABLE_AUTOMATION == 'true') && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
+    if: ((github.event_name == 'workflow_dispatch' && inputs.trigger_source != 'hopsworks_timer') || vars.ENABLE_HOURLY_FORECAST == 'true' || vars.ENABLE_AUTOMATION == 'true') && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
@@ -23,10 +31,11 @@ jobs:
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
+          TRIGGER_SOURCE: ${{ inputs.trigger_source }}
         shell: bash
         run: |
           echo "needed=true" >> "$GITHUB_OUTPUT"
-          if [[ "$GITHUB_EVENT_NAME" != "schedule" ]]; then exit 0; fi
+          if [[ "$GITHUB_EVENT_NAME" != "schedule" && "$TRIGGER_SOURCE" != "hopsworks_timer" ]]; then exit 0; fi
           hour=$(date -u +'%Y-%m-%dT%H:00:00Z')
           api="repos/$GITHUB_REPOSITORY/actions"
           runs=$(gh api -X GET "$api/workflows/hourly.yml/runs" -f branch="$GITHUB_REF_NAME" \
@@ -49,6 +58,7 @@ jobs:
       HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
       HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
       HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
+      FORECAST_TRIGGER: ${{ inputs.trigger_source || github.event_name }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GROQ_MODEL: ${{ vars.GROQ_MODEL }}
       ALLOW_EXPERIMENTAL_LIVE: 'true'
@@ -85,11 +95,12 @@ jobs:
           validate_forecast(rows)
           assert state["github_run_id"] == os.environ["GITHUB_RUN_ID"]
           assert state["github_event"] == os.environ["GITHUB_EVENT_NAME"]
+          assert state["forecast_trigger"] == os.environ["FORECAST_TRIGGER"]
           events = snapshot["events"]
           agents = {event["agent"] for event in events if event["kind"] == "decision"}
           assert agents == {"Forecast", "Drift", "Alert", "Weather Report"}
           assert sum(event["kind"] == "forecast" for event in events) == 192
-          report = (f"Faisalabad dashboard verified for {state['github_event']} run {state['github_run_id']}. "
+          report = (f"Faisalabad dashboard verified for {state['forecast_trigger']} run {state['github_run_id']}. "
                     f"Issued {rows[0]['issue_time']}, covering {rows[0]['target_time']} to {rows[-1]['target_time']}. "
                     f"Verified {len(rows)} hours, 192 forecast records and all four agents.")
           print(report)

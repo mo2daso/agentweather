@@ -18,7 +18,7 @@ Execution 350364 seeded seven states, 1,344 forecast records and 1,527 total age
 
 The forecast covered 25 December at 17:00 through 26 December at 16:00 Pakistan time. Alert recorded two hazard types. The daily report was retained for the same local date and unchanged hazard signatures. Drift recorded 18 checks and respected the existing retraining cooldown. Groq was unconfigured.
 
-The hourly publisher writes a small JSON copy to Resources/agentweather_dashboard/latest.json after the Feature Store writes finish. The dashboard reads that copy for interactive use. We downloaded the published view and matched all forecast rows and events with the verified ledger. The web app needs project file read access as well as Feature Store read access.
+The hourly publisher writes a small JSON copy under Resources using the forecast issue time, creation time and run ID in its filename after the Feature Store writes finish. The dashboard reads that copy for interactive use. We downloaded the published view and matched all forecast rows and events with the verified ledger. The web app needs project file read access as well as Feature Store read access.
 
 The forecast cutoff comes from the clock at ingestion. Every successful hourly run publishes another 24-hour window. For unattended operation, configure the GitHub Actions runner below, verify a manual dispatch there, and confirm the first scheduled run advances the issue hour while the local computer is off. Public Streamlit hosting is a separate step.
 
@@ -38,7 +38,13 @@ To enable only the hourly forecast, use `ENABLE_HOURLY_FORECAST=true` with `ALLO
 - `train.yml`: runs daily at 00:17 UTC, or by manual/drift dispatch. It restores incumbents, reproduces the audited archive, reads matching Feature Store training tables, trains, and uploads accepted selections. This currently repeats the fixed historical experiment; it is not yet validated training on an expanding live dataset.
 - `tests.yml`: runs offline checks for pushes and pull requests without cloud secrets.
 
-Under Settings → Secrets and variables → Actions, enter the secrets and variables above. Start with ENABLE_AUTOMATION=false and ALLOW_EXPERIMENTAL_LIVE=true. In Actions, choose each workflow and click Run workflow on main. Check both job logs and the new issue time in Hopsworks. Then set ENABLE_AUTOMATION=true and check the following scheduled run. These workflows have not been executed against an account. For team notification, enable Issues on the repository and set the Actions variable DRIFT_ASSIGNEE to an assignable GitHub username such as mo2daso. A scheduled drift request dispatches training and opens an assigned issue containing the run link. Verify delivery when a genuine drift request occurs.
+Under Settings → Secrets and variables → Actions, enter the secrets and variables above. Start with ENABLE_AUTOMATION=false and ALLOW_EXPERIMENTAL_LIVE=true. In Actions, choose each workflow and click Run workflow on main. Check both job logs and the new issue time in Hopsworks. Then set ENABLE_AUTOMATION=true and check the following scheduled run. The hourly workflow has published from a GitHub-hosted runner. Daily and drift-triggered training still need hosted verification. For team notification, enable Issues on the repository and set the Actions variable DRIFT_ASSIGNEE to an assignable GitHub username such as mo2daso. A scheduled drift request dispatches training and opens an assigned issue containing the run link. Verify delivery when a genuine drift request occurs.
+
+### Independent hourly timer
+
+The Hopsworks Python job uses [hopsworks_hourly_backup.py](../scripts/hopsworks_hourly_backup.py) at minute 35 UTC each hour. Configure its schedule after a successful hosted trial. The job checks GitHub for a running forecast or a successful dashboard verification in the current hour. If both are missing, it dispatches the existing hourly workflow on main. GitHub records these events as `workflow_dispatch`; the forecast state also records `forecast_trigger=hopsworks_timer`. Native GitHub runs record `schedule`. Both timers respect the hourly forecast switch and share the concurrency group.
+
+Store a fine-grained GitHub token in the Hopsworks job owner's personal secret named `AGENTWEATHER_GITHUB_DISPATCH`. Restrict it to mo2daso/agentweather with Actions read/write and an expiry covering the evaluation period. The timer requires a successful trial and schedule confirmation in Hopsworks before it can be counted as active.
 
 ## Streamlit Community Cloud
 

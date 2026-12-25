@@ -77,7 +77,9 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
             if metric == "uv_index" and incumbent.get("daily_repeat_horizons"):
                 candidates.append({"family": "ridge", "artifact": relative,
                                    "daily_repeat_horizons": dict(incumbent["daily_repeat_horizons"])})
-            chosen = min(candidates, key=lambda s: score(s, candidate_families, masks["selection"])["rmse"])
+            option_scores = [score(option, candidate_families, masks["selection"]) for option in candidates]
+            best = min(range(len(candidates)), key=lambda i: option_scores[i]["rmse"])
+            chosen = candidates[best]
             evidence = {}
             for name, mask in masks.items():
                 evidence[name] = {"candidate": score(chosen, candidate_families, mask),
@@ -99,8 +101,27 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                         diff = (daily - actual[:, :, col])[masks["confirmation"], int(h)-1]
                         chosen["daily_repeat_horizons"][h] = float(np.sqrt(np.mean(diff**2)))
             selections[metric] = chosen if passed else incumbent
+            mask = masks["confirmation"]
+            prediction = selected_values(selections[metric], candidate_families if passed else deployed, col)[mask]
+            observed = actual[mask, :, col]
+            persistence = frame.iloc[positions[mask]]["precipitation" if metric == "rain_probability" else metric].to_numpy()
+            if metric == "rain_probability":
+                persistence = (persistence > .1).astype(float)
+            checks = {"persistence_rmse": evaluate(metric, persistence[:, None], observed, actual[mask, :, 5])["rmse"]}
+            if metric == "precipitation":
+                wet = observed > .1
+                checks["wet_hour_mae_mm"] = float(abs(prediction[wet] - observed[wet]).mean()) if wet.any() else None
+                checks["always_dry_mae_mm"] = float(observed.mean())
+                checks["wet_pairs"] = int(wet.sum())
+            if metric == "uv_index":
+                lit = observed > 0
+                checks["positive_uv_mae"] = float(abs(prediction[lit] - observed[lit]).mean()) if lit.any() else None
+            if metric == "rain_probability":
+                checks["served_brier"] = float(np.mean((prediction - observed)**2))
             decisions.append({"metric": metric, "candidate": chosen["family"], "action": "accept" if passed else "retain_incumbent",
-                              "comparison": evidence})
+                              "comparison": evidence, "confirmation_checks": checks, "selection_trials": [
+                                  {"configuration": option, "score": result} for option, result in zip(candidates, option_scores)
+                              ]})
     registry = {"updated_at": now_utc(), "status": previous["status"], "selections": selections,
                 "decisions": decisions, "input_sha256": report["input_sha256"],
                 "validation": "Two chronological blocks, paired with the live incumbent at all 24 leads",

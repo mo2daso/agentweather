@@ -62,11 +62,14 @@ jobs:
         run: python -m agentweather.training_archive
       - name: Train and compare with the live models on paired hours
         run: python -m agentweather.train --operational
+      - name: Compare archived outcomes with previously issued wind forecasts
+        run: python -m agentweather.wind_reference
       - name: Save the validation evidence
         uses: actions/upload-artifact@v4
         with:
           name: training-comparison
           path: |
+            logs/wind-reference.json
             logs/training-comparison.json
             docs/model_comparison/scores.csv
           if-no-files-found: error

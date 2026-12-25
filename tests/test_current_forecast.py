@@ -70,6 +70,8 @@ class SourceValidationTests(unittest.TestCase):
             self.assertEqual(len(observations), 221)
             self.assertLessEqual(observations.index[-1], pd.Timestamp.now(tz="UTC"))
             self.assertNotEqual(first[0]["response_file"], second[0]["response_file"])
+            self.assertEqual(len(first[0]["wind_reference"]), 24)
+            self.assertTrue(all(pd.Timestamp(t) > observations.index[-1] for t in first[0]["wind_reference"]))
             for item in first+second:
                 raw = Path(folder)/item["response_file"]
                 self.assertEqual(hashlib.sha256(raw.read_bytes()).hexdigest(), item["response_sha256"])

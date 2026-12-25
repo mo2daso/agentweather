@@ -30,3 +30,41 @@ class PromotionTests(unittest.TestCase):
         forecast = np.array([[359., 0., 92.]])
         metrics = evaluate("wind_direction_10m", forecast, actual, np.array([[1., .1, 1.]]))
         self.assertEqual(metrics, {"rmse": 2., "mae": 2., "rmse_24h": 2.})
+
+    def test_registry_changes_only_outputs_winning_both_periods(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        import pandas as pd
+        from agentweather.common import write_json
+        from agentweather.data import METRICS
+        from agentweather.promotion import select_live
+
+        index = pd.date_range("2025-01-01", periods=24 * 181, freq="h", tz="UTC")
+        actual = np.ones((len(index), 24, len(METRICS)), dtype=np.float32)
+        earlier = np.zeros_like(actual)
+        challenger = earlier.copy()
+        challenger[:, :, 0] = 1.  # Beats the incumbent in both periods.
+        challenger[:24 * 85, :, 1] = 1.  # Gains disappear in confirmation.
+        baseline = np.full_like(actual, 5.)
+        baseline[:, :, 3] = 10.
+        families = ["ridge", "lstm", "sarimax", "ridge_wind_flow", "ridge_wind_trajectory",
+                    "ridge_rain_trees", "ridge_rain_logistic"]
+        def outputs(values):
+            return {**dict.fromkeys(families, values), "seasonal_naive": baseline}
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry_file = root / "models/registry/current.json"
+            incumbent = {"family": "ridge", "artifact": "models/old", "validation_rmse": 1., "loss": 1.}
+            write_json(registry_file, {"status": "live", "selections": {k: incumbent for k in METRICS}})
+            write_json(root / "models/old/metadata.json", {"train_last_target": "2024-12-31T23:00:00Z"})
+            with patch("agentweather.promotion.ROOT", root), patch("agentweather.promotion.artifact_path", return_value=root / "models/old"), patch("agentweather.promotion.joblib.load"), patch("agentweather.holdout.family_predictions_for", side_effect=[outputs(challenger), outputs(earlier)]):
+                registry = select_live({"train_last_target": "2024-12-30T00:00Z", "input_sha256": "new"},
+                                       root / "models/new", pd.DataFrame(1., index=index, columns=METRICS), None, None,
+                                       np.arange(len(index)), actual, {"reference_targets": actual[:10]})
+            self.assertEqual(registry["selections"]["us_aqi"]["artifact"], "models/new")
+            for metric in METRICS[1:]:
+                self.assertEqual(registry["selections"][metric], incumbent)
+            self.assertEqual(json.loads(registry_file.read_text()), registry)

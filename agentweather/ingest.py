@@ -42,7 +42,7 @@ def collect_live():
     common = {"latitude": LATITUDE, "longitude": LONGITUDE, "timezone": "UTC", "past_days": 10, "forecast_days": 1}
     weather_fields = prep.FIELDS[:5]
     air_fields = ["us_aqi", "pm2_5", "pm10", "uv_index"]
-    sources = [("weather", "https://api.open-meteo.com/v1/forecast", weather_fields, {"wind_speed_unit": "ms"}),
+    sources = [("weather", "https://api.open-meteo.com/v1/forecast", weather_fields, {"wind_speed_unit": "ms", "forecast_days": 2}),
                ("air_quality", "https://air-quality-api.open-meteo.com/v1/air-quality", air_fields, {})]
     frames, manifest = [], []
     for name, endpoint, fields, options in sources:
@@ -66,6 +66,10 @@ def collect_live():
     if len(observations) < 192:
         raise ValueError("Provider history is too short for the required feature window")
     observations.attrs["source_kind"] = "current_forecast_API_estimates"
+    directions = frames[0]["wind_direction_10m"].dropna()
+    future = directions.loc[(directions.index > pd.Timestamp(manifest[0]["retrieved_at"])) &
+                            (directions.index <= cutoff + pd.Timedelta(hours=24)) & directions.between(0, 360)]
+    manifest[0]["wind_reference"] = {hour.isoformat(): float(value) for hour, value in future.items()}
     record = {"snapshot_id": snapshot_id, "sources": manifest, "cutoff": cutoff.isoformat(),
               "rows": len(observations), "missing_by_field": observations.isna().sum().to_dict(),
               "availability_caveat": "Retrieved snapshots are available now; their past values do not prove historical issue-time availability"}

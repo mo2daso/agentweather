@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from typing import TypedDict
+from pathlib import Path
 
 import joblib
 import pandas as pd
@@ -11,7 +12,7 @@ from langgraph.graph import StateGraph, START, END
 from .alerts import detect, audience_text, aqi_category
 from .common import ROOT, now_utc, write_json, artifact_path
 from .data import METRICS
-from .drift import data_drift, model_drift
+from .drift import data_drift, model_drift, seasonal_checks
 from .forecast import forecast
 from .llm import generate
 from .serialization import reference_frame
@@ -115,7 +116,16 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
         selection = registry["selections"]["temperature_2m"]
         saved = joblib.load(artifact_path(selection["artifact"]) / "models.joblib")
         columns = [column for column in features if column.endswith("_now")]
-        rows = data_drift(reference_frame(saved)[columns], features[columns].tail(168))
+        reference = reference_frame(saved)
+        thresholds = saved.get("drift_thresholds")
+        if thresholds is None and "issue_month" in reference:
+            calibration = json.loads((Path(__file__).resolve().parents[1] / "docs/model_comparison/seasonal_drift.json").read_text())
+            if calibration["artifact"].replace(chr(92), "/") == selection["artifact"].replace(chr(92), "/"):
+                thresholds = calibration["thresholds"]
+        if thresholds and "issue_month" in reference:
+            rows = seasonal_checks(reference, features.tail(168), thresholds)
+        else:
+            rows = data_drift(reference[columns], features[columns].tail(168))
         rows += model_drift(ledger, observations, {m: s["validation_rmse"] for m, s in registry["selections"].items()}, mode=mode)
         requests = any(row["action"] == "request_training" for row in rows)
         previous_requests = previous_events("training_request")
@@ -123,7 +133,7 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
         for row in rows:
             ledger.log("drift", {"run_id": run_id, **row})
         if requests and not cooldown:
-            ledger.log("training_request", {"run_id": run_id, "mode": mode, "action": "requested", "external_notification": "not_configured"})
+            ledger.log("training_request", {"run_id": run_id, "mode": mode, "action": "requested", "external_notification": "pending_workflow_delivery" if os.getenv("GITHUB_ACTIONS") == "true" else "ledger_only"})
         decision("Drift", "cooldown" if cooldown and requests else "training_requested" if requests else "checked",
                  {"events": len(rows), "notification": "logged_for_team_dashboard"})
         return {"drift": rows, "request_training": requests and not cooldown}

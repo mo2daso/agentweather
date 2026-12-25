@@ -1,0 +1,21 @@
+{
+  "artifact": "models\\experiments\\20261125T153137Z",
+  "calibration_weeks": 52,
+  "assessment_weeks": 50,
+  "season_radius_months": 1,
+  "thresholds": {
+    "temperature_2m_now": 0.39050549450549443,
+    "relative_humidity_2m_now": 0.500697802197802,
+    "precipitation_now": 0.3162014652014651,
+    "wind_speed_10m_now": 0.36612131868131853,
+    "us_aqi_now": 0.7825100945566058,
+    "pm2_5_now": 0.5075266632592212,
+    "pm10_now": 0.7207405230428484,
+    "uv_index_now": 0.25,
+    "wind_direction_sin_now": 0.5150843091334892,
+    "wind_direction_cos_now": 0.4825128205128205
+  },
+  "old_weeks_triggering": 50,
+  "seasonal_weeks_triggering": 11,
+  "temperature_shift_detected": 48
+}

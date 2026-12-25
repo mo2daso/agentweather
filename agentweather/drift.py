@@ -9,21 +9,39 @@ from .data import METRICS
 def data_drift(reference, recent, threshold=.25, minimum=48):
     rows = []
     for column in reference.columns:
+        limit = threshold[column] if isinstance(threshold, dict) else threshold
         a, b = reference[column].dropna().to_numpy(), recent[column].dropna().to_numpy()
         if len(a) < minimum or len(b) < minimum:
-            rows.append({"metric": column, "type": "data", "score": None, "threshold": threshold, "action": "insufficient_data"})
+            rows.append({"metric": column, "type": "data", "score": None, "threshold": limit, "action": "insufficient_data"})
             continue
         score = float(ks_2samp(a, b).statistic)
-        rows.append({"metric": column, "type": "data", "score": score, "threshold": threshold,
-                     "action": "request_training" if score > threshold else "none"})
+        rows.append({"metric": column, "type": "data", "score": score, "threshold": limit,
+                     "action": "request_training" if score > limit else "none"})
     return rows
+
+
+def seasonal_checks(reference, recent, thresholds):
+    columns = [column for column in recent if column.endswith("_now")]
+    distance = abs(reference["issue_month"] - recent["issue_month"].iloc[-1])
+    seasonal = reference.loc[np.minimum(distance, 12 - distance) <= 1, columns]
+    return data_drift(seasonal, recent[columns], thresholds)
+
+
+def calibrate_thresholds(reference, history):
+    weeks = []
+    for end in pd.date_range(end=history.index[-1], periods=52, freq="7D"):
+        week = history.loc[end-pd.Timedelta(hours=167):end]
+        if len(week) == 168:
+            weeks.extend(seasonal_checks(reference, week, .25))
+    scores = pd.DataFrame(weeks).groupby("metric")["score"].quantile(.98)
+    return scores.clip(lower=.25).to_dict()
 
 
 def model_drift(ledger, observations, validation_rmse, minimum=24, ratio=1.5, mode=None):
     joined = {metric: [] for metric in METRICS}
     seen = set()
     # Use only +24h forecasts so errors match the registry comparison horizon.
-    for event in ledger.events("forecast", limit=10000):
+    for event in ledger.daily_lead_forecasts(observations.index.min(), observations.index.max()):
         if mode is not None and event.get("mode", "retrospective") != mode:
             continue
         if event.get("horizon") != 24:

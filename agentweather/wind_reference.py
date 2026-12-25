@@ -47,7 +47,11 @@ def main():
     raw = fs.get_feature_group("agentweather_raw", version=1).read(start_time=start)
     archive = raw.loc[raw.source_kind == "ERA5_and_CAMS_archive"].copy()
     archive.index = pd.to_datetime(archive.event_time, unit="ms", utc=True)
-    result = summarize([json.loads(value) for value in table.payload], archive)
+    from .operational_quality import matched_performance
+    states = [json.loads(value) for value in table.payload]
+    result = summarize(states, archive)
+    quality = matched_performance(states, raw, pd.Timestamp.now(tz="UTC"))
+    write_json(ROOT / "logs/issued-forecast-scores.json", quality)
     write_json(ROOT / "logs/wind-reference.json", result)
     print(f"Matched {result['matched_pairs']} pairs against the later archive")
 

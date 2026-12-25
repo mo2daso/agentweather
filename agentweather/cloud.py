@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import tempfile
+import uuid
 from pathlib import Path
 from functools import lru_cache
 
@@ -38,6 +39,56 @@ def upload_table(fs, name, table):
     group.insert(table, write_options={"wait_for_job": True})
 
 
+def write_tables(fs, tables):
+    tables = [(name, table) for name, table in tables if not table.empty]
+    if not tables:
+        return
+    if os.getenv("HOPSWORKS_WRITE_ROUTE") != "project_job":
+        for i, (name, table) in enumerate(tables):
+            try:
+                upload_table(fs, name, table)
+            except OSError as error:
+                if "hdfs" not in str(error).lower():
+                    raise
+                tables = tables[i:]
+                break
+        else:
+            return
+    p = project()
+    files = p.get_dataset_api()
+    stage = "Resources/agentweather_write_" + uuid.uuid4().hex
+    files.mkdir(stage)
+    worker = ROOT / "scripts/hopsworks_table_writer.py"
+    worker_digest = hashlib.sha256(worker.read_bytes()).hexdigest()[:12]
+    with tempfile.TemporaryDirectory() as folder:
+        manifest = []
+        for name, table in tables:
+            file = Path(folder) / (name + ".parquet")
+            table.to_parquet(file, index=False)
+            files.upload(str(file), stage)
+            manifest.append({"name": name, "sha256": hashlib.sha256(file.read_bytes()).hexdigest()})
+        index = Path(folder) / "tables.json"
+        index.write_text(json.dumps(manifest), encoding="utf-8")
+        files.upload(str(index), stage)
+        script = Path(folder) / ("agentweather_writer_" + worker_digest + ".py")
+        shutil.copyfile(worker, script)
+        remote_script = "Resources/" + script.name
+        if not files.exists(remote_script):
+            files.upload(str(script), "Resources", overwrite=True)
+    jobs = p.get_job_api()
+    cfg = jobs.get_configuration("PYTHON")
+    cfg["appPath"] = "/Projects/" + p.name + "/" + remote_script
+    job = jobs.create_job("agentweather_writer_" + worker_digest, cfg)
+    execution = job.run(args=stage)
+    if not execution.success:
+        raise RuntimeError(f"Hopsworks table writer failed in execution {execution.id}; batch retained at {stage}")
+    print(f"Hopsworks execution {execution.id} verified {len(tables)} tables.", flush=True)
+    try:
+        files.remove(stage)
+    except Exception as error:
+        print(f"Could not clean verified staging folder {stage}: {type(error).__name__}", flush=True)
+
+
 def frame_table(frame, available_at=None, source_kind="ERA5_and_CAMS_archive"):
     table = frame.copy()
     # Explicit Timestamp.value avoids pandas datetime storage-unit assumptions.
@@ -53,18 +104,22 @@ def frame_table(frame, available_at=None, source_kind="ERA5_and_CAMS_archive"):
 def sync(ledger, observations, features, run_id=None):
     fs = project().get_feature_store()
     source_kind = observations.attrs.get("source_kind", "ERA5_and_CAMS_archive")
-    upload_table(fs, "raw", frame_table(observations, source_kind=source_kind))
+    tables = [("raw", frame_table(observations, source_kind=source_kind))]
     # Preserve partial warmup rows: their current inputs are sequence context.
     # Dropping whole rows would change the first eligible LSTM training window.
-    upload_table(fs, "features", frame_table(features, source_kind=source_kind))
+    tables.append(("features", frame_table(features, source_kind=source_kind)))
     if source_kind == "ERA5_and_CAMS_archive":
         from .data import encoded_observations
         labels = encoded_observations(observations)
-        upload_table(fs, "labels", frame_table(labels, source_kind=source_kind))
-    sync_ledger(fs, ledger, run_id)
+        tables.append(("labels", frame_table(labels, source_kind=source_kind)))
+    write_tables(fs, tables + list(ledger_tables(ledger, run_id)))
 
 
 def sync_ledger(fs, ledger, run_id=None):
+    write_tables(fs, ledger_tables(ledger, run_id))
+
+
+def ledger_tables(ledger, run_id):
     """Publish the complete event history at bootstrap, or one completed run."""
     with ledger.connect() as connection:
         if run_id is None:
@@ -86,20 +141,22 @@ def sync_ledger(fs, ledger, run_id=None):
         mapping = {"forecast": "forecasts", "llm_call": "agent_calls", "failure": "failures",
                    "drift": "drift", "decision": "decisions"}
         for kind, name in mapping.items():
-            upload_table(fs, name, table.loc[table.kind == kind].drop(columns="kind"))
-        upload_table(fs, "agent_events", table.drop(columns="kind"))
+            yield name, table.loc[table.kind == kind].drop(columns="kind")
+        yield "agent_events", table.drop(columns="kind")
     # A visible state points to a run whose event writes have already completed.
     if states:
-        upload_table(fs, "states", pd.DataFrame([
+        yield "states", pd.DataFrame([
             {"record_id": key, "event_time": pd.Timestamp(json.loads(value)["created_at"]).value // 1_000_000,
              "payload": value} for key, value in states
-        ]))
+        ])
 
 
 def restore_ledger(ledger):
     fs = project().get_feature_store()
-    events = fs.get_feature_group("agentweather_agent_events", version=1).read().sort_values("event_time").tail(20000)
-    states = fs.get_feature_group("agentweather_states", version=1).read().sort_values("event_time").tail(100)
+    # Ten days of live outcome history plus the 24-hour lead and a day of margin.
+    since = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=12)).value // 1_000_000
+    events = fs.get_feature_group("agentweather_agent_events", version=1).read(start_time=since)
+    states = fs.get_feature_group("agentweather_states", version=1).read(start_time=since)
     ledger.restore([json.loads(payload) for payload in events["payload"]], list(zip(states["record_id"], states["payload"])))
 
 

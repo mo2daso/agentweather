@@ -15,6 +15,7 @@ class Ledger:
         with self.connect() as connection:
             connection.execute("CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, time TEXT, kind TEXT, payload TEXT)")
             connection.execute("CREATE TABLE IF NOT EXISTS states(run_id TEXT PRIMARY KEY, payload TEXT)")
+            connection.execute("CREATE INDEX IF NOT EXISTS events_by_kind_time ON events(kind,time)")
 
     @contextmanager
     def connect(self):
@@ -48,6 +49,16 @@ class Ledger:
         with self.connect() as connection:
             row = connection.execute("SELECT payload FROM states WHERE run_id=?", (run_id,)).fetchone()
         return json.loads(row[0]) if row else None
+
+    def daily_lead_forecasts(self, first, last):
+        with self.connect() as connection:
+            rows = connection.execute("""
+                SELECT payload FROM events WHERE kind = 'forecast'
+                AND json_extract(payload,'$.horizon') = 24
+                AND julianday(json_extract(payload,'$.target_time')) BETWEEN julianday(?) AND julianday(?)
+                ORDER BY time DESC
+            """, (first.isoformat(), last.isoformat())).fetchall()
+        return [json.loads(payload) for (payload,) in rows]
 
     def save(self, run_id, state):
         with self.connect() as connection:

@@ -180,6 +180,9 @@ def main():
     wind_predictions[:, -1, 6] = flow.predict(wind_features.iloc[validation])
     rows += [row for row in scores(actual, wind_predictions, "ridge_wind_flow") if row["metric"] == "wind_direction_10m" and row["horizon"] == 24]
     if args.operational:
+        from .drift import calibrate_thresholds
+        from .serialization import reference_frame
+        artifact["drift_thresholds"] = calibrate_thresholds(reference_frame(artifact), features.iloc[train])
         from .wind import WindTrajectory
         wind_actual = decode(targets[train])
         artifact["wind_trajectory"] = WindTrajectory().fit(wind_features.iloc[train], wind_actual[:, :, 6], wind_actual[:, :, 5])

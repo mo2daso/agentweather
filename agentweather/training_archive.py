@@ -7,7 +7,7 @@ import pandas as pd
 
 from scripts import prepare_forecasting as prep
 from scripts.collect_sample import SOURCES, collect
-from .cloud import frame_table, project, read_training_tables, upload_table
+from .cloud import frame_table, project, read_training_tables, write_tables
 from .common import load_environment
 from .data import encoded_observations, features_for
 from .ingest import align_payload
@@ -33,8 +33,8 @@ def extend_archive(tables, extra):
     combined = pd.concat([raw.loc[:cutoff].tail(300), extra])
     prepared, _ = features_for(combined)
     fs = project().get_feature_store()
-    for name, table in (("raw", extra), ("labels", encoded_observations(extra)), ("features", prepared.loc[extra.index])):
-        upload_table(fs, name, frame_table(table))
+    tables = [("raw", extra), ("labels", encoded_observations(extra)), ("features", prepared.loc[extra.index])]
+    write_tables(fs, [(name, frame_table(table)) for name, table in tables])
     print(f"Stored {len(extra)} new archive hours through {extra.index[-1]}", flush=True)
 
 

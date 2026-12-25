@@ -9,7 +9,7 @@ import joblib
 import pandas as pd
 from langgraph.graph import StateGraph, START, END
 
-from .alerts import detect, audience_text, aqi_category
+from .alerts import detect, audience_text, aqi_category, report_summary
 from .common import ROOT, now_utc, write_json, artifact_path
 from .data import METRICS
 from .drift import data_drift, model_drift, seasonal_checks
@@ -100,12 +100,7 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
             decision("Weather Report", "skipped", {"reason": "already_reported_today_and_no_new_alert"})
             return {"report": reports[0]["report"], "report_issue_time": reports[0].get("issue_time"), "report_status": "reused_daily_report"}
         rows = state["forecasts"]
-        summary = f"Experimental Faisalabad outlook for the next 24 hours from {rows[0]['issue_time']}. "
-        summary += f"Temperature {min(r['temperature_2m'] for r in rows):.1f} to {max(r['temperature_2m'] for r in rows):.1f} C; "
-        summary += f"US AQI {min(r['us_aqi'] for r in rows):.0f} to {max(r['us_aqi'] for r in rows):.0f}; "
-        summary += f"maximum hourly rain probability {max(r['rain_probability'] for r in rows)*100:.0f}%. "
-        summary += " ".join(a["title"]+"." for a in state["alerts"])
-        summary += " These model-based experimental forecasts are not official warnings."
+        summary = report_summary(rows, state["alerts"])
         result = generate(ledger, "Weather Report", {"report": summary}, run_id=run_id)["report"]
         ledger.log("report", {"run_id": run_id, "mode": mode, "issue_time": rows[0]["issue_time"], "local_date": issue_date, "report": result})
         decision("Weather Report", "written")

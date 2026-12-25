@@ -16,7 +16,7 @@ def number_tokens(text):
 
 def generate(ledger, agent, fallback, requester=requests.post, run_id=None):
     serialized = json.dumps(fallback, ensure_ascii=True)
-    prompt = "Rewrite the supplied experimental weather text clearly. Preserve facts and audience keys. Add no new numbers, advice, claims, URLs, or official-warning language. Return JSON with exactly the same keys. Input: " + serialized
+    prompt = "Rewrite the supplied experimental weather text clearly. Keep dates, times, numbers and their units in the supplied format. Preserve facts and audience keys. Add no new numbers, advice, claims, URLs, or official-warning language. Return JSON with exactly the same keys. Input: " + serialized
     started = time.monotonic()
     key = os.getenv("GROQ_API_KEY", "").strip()
     model = os.getenv("GROQ_MODEL", "").strip()

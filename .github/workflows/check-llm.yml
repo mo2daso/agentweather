@@ -25,7 +25,7 @@ jobs:
           import os
           import requests
           from pathlib import Path
-          from agentweather.alerts import audience_text
+          from agentweather.alerts import audience_text, report_summary
           from agentweather.cloud import project, read_published_dashboard
           from agentweather.ledger import Ledger
           from agentweather.llm import generate
@@ -33,7 +33,7 @@ jobs:
           state = read_published_dashboard(project().get_dataset_api())["state"]
           ledger = Ledger(Path(os.environ["RUNNER_TEMP"]) / "text-check.sqlite")
           generate(ledger, "Alert", audience_text(state["alerts"]))
-          generate(ledger, "Weather Report", {"report": state["report"]})
+          generate(ledger, "Weather Report", {"report": report_summary(state["forecasts"], state["alerts"])})
           calls = ledger.events("llm_call")
           for call in calls:
               print(f"{call['agent']} | {call['status']} | {call['error']} | {call['latency_ms']} ms")

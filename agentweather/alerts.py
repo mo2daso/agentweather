@@ -1,4 +1,8 @@
 """Fixed project rules; non-AQI/UV limits are exploratory project conventions."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+
 def aqi_category(value):
     """AirNow category for the whole-number US index displayed to the reader."""
     index = int(value + 0.5)
@@ -41,3 +45,14 @@ def audience_text(alerts):
     return {"public": f"Experimental forecast: {summary} Check local official advisories before making plans.",
             "sensitive": f"Experimental forecast: {summary} People sensitive to heat, cold, sunlight, or poor air quality should check relevant local guidance.",
             "outdoor_workers": f"Experimental forecast: {summary} Review outdoor work timing, shelter, and weather updates with your supervisor."}
+
+
+def report_summary(rows, alerts):
+    issued = datetime.fromisoformat(rows[0]["issue_time"]).astimezone(ZoneInfo("Asia/Karachi")).strftime("%d %B %Y at %H:%M PKT")
+    summary = f"Experimental Faisalabad outlook for the next 24 hours from {issued}. "
+    summary += f"Temperature {min(r['temperature_2m'] for r in rows):.1f} to {max(r['temperature_2m'] for r in rows):.1f} C; "
+    summary += f"US AQI {min(r['us_aqi'] for r in rows):.0f} to {max(r['us_aqi'] for r in rows):.0f}; "
+    summary += f"maximum hourly rain probability {max(r['rain_probability'] for r in rows)*100:.0f}%. "
+    summary += " ".join(a["title"]+"." for a in alerts)
+    summary += " These model-based experimental forecasts are not official warnings."
+    return summary

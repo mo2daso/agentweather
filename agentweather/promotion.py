@@ -51,6 +51,10 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
     if pd.Timestamp(report["train_last_target"]) >= blocks[0]:
         raise ValueError("Training labels overlap evaluation")
     candidate_families = family_predictions_for(saved, frame, features, seq, positions)
+    climate = None
+    if "rain_climate" in saved:
+        from .rain_climate import climate_predictions
+        climate = climate_predictions(saved["rain_climate"], blocks)
     relative = directory.relative_to(ROOT).as_posix()
     selections, decisions = {}, []
     for artifact in {s["artifact"] for s in previous["selections"].values()}:
@@ -69,16 +73,23 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
             options = ["ridge", "lstm", "sarimax"]
             if metric == "rain_probability":
                 options += ["ridge_rain_trees", "ridge_rain_logistic"]
+            if metric in ("precipitation", "rain_probability") and "rain_climate" in saved:
+                options += ["ridge_rain_climate", "lstm_rain_climate"]
             if metric == "wind_direction_10m":
                 options += ["ridge_wind_flow", "ridge_wind_trajectory"]
             candidates = [{"family": family, "artifact": relative} for family in options]
+            if metric == "temperature_2m":
+                candidates.append({"family": "ridge", "artifact": relative, "daily_repeat_weight": .5})
             if metric == "relative_humidity_2m":
                 candidates.append({"family": "ridge", "artifact": relative, "daily_repeat_weight": .30})
             if metric == "uv_index" and incumbent.get("daily_repeat_horizons"):
                 candidates.append({"family": "ridge", "artifact": relative,
                                    "daily_repeat_horizons": dict(incumbent["daily_repeat_horizons"])})
             option_scores = [score(option, candidate_families, masks["selection"]) for option in candidates]
-            best = min(range(len(candidates)), key=lambda i: option_scores[i]["rmse"])
+            development_incumbent = score(incumbent, deployed, masks["selection"])
+            development_baseline = score({"family": "seasonal_naive"}, deployed, masks["selection"])
+            eligible = [i for i, result in enumerate(option_scores) if improves(result, development_incumbent, development_baseline)]
+            best = min(eligible or range(len(candidates)), key=lambda i: option_scores[i]["rmse"])
             chosen = candidates[best]
             evidence = {}
             for name, mask in masks.items():
@@ -86,6 +97,12 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                                   "incumbent": score(incumbent, deployed, mask),
                                   "baseline": score({"family": "seasonal_naive"}, deployed, mask)}
             passed = all(improves(**record) for record in evidence.values())
+            if climate is not None and metric in ("precipitation", "rain_probability"):
+                rain_column = int(metric == "rain_probability")
+                for name, mask in masks.items():
+                    seasonal = evaluate(metric, climate[mask, :, rain_column], actual[mask, :, col], actual[mask, :, 5])
+                    evidence[name]["seasonal_climate"] = seasonal
+                    passed = passed and evidence[name]["candidate"]["rmse"] < seasonal["rmse"]
             if metric == "rain_probability":
                 wet_frequency = float(saved["reference_targets"][:, -1, col].mean())
                 for name, mask in masks.items():

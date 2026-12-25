@@ -37,6 +37,11 @@ def family_predictions_for(saved, frame, features, seq, positions):
         from .wind import flow_features
         family_predictions["ridge_wind_trajectory"] = family_predictions["ridge"].copy()
         family_predictions["ridge_wind_trajectory"][:, :, 6] = saved["wind_trajectory"].predict(flow_features(features).iloc[positions])
+    if "rain_climate" in saved:
+        from .rain_climate import climate_predictions, add_rain_climate
+        climate = climate_predictions(saved["rain_climate"], index)
+        for base in ("ridge", "lstm"):
+            family_predictions[base + "_rain_climate"] = add_rain_climate(family_predictions[base], climate)
     return family_predictions
 
 
@@ -105,7 +110,7 @@ def main():
             if selection["artifact"] == relative:
                 col = METRICS.index(metric)
                 selected[..., col] = family_predictions[selection["family"]][..., col]
-                if metric == "relative_humidity_2m" and "daily_repeat_weight" in selection:
+                if "daily_repeat_weight" in selection:
                     weight = selection["daily_repeat_weight"]
                     selected[..., col] = (1 - weight) * selected[..., col] + weight * family_predictions["seasonal_naive"][..., col]
                 for horizon in selection.get("daily_repeat_horizons", {}):

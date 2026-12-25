@@ -68,3 +68,18 @@ class PromotionTests(unittest.TestCase):
             for metric in METRICS[1:]:
                 self.assertEqual(registry["selections"][metric], incumbent)
             self.assertEqual(json.loads(registry_file.read_text()), registry)
+
+    def test_seasonal_rain_reference_uses_local_target_hour_and_only_changes_rain(self):
+        import pandas as pd
+        from agentweather.rain_climate import add_rain_climate, climate_predictions, fit_rain_climate
+        grid = np.zeros((12, 24, 2))
+        grid[0, 0] = [2., .25]
+        reference = climate_predictions(grid, pd.DatetimeIndex(["2025-12-31T18:00:00Z"]))
+        np.testing.assert_array_equal(reference[0, 0], [2., .25])
+        blended = add_rain_climate(np.ones((1, 24, 8)), reference)
+        np.testing.assert_allclose(blended[0, 0, [2, 7]], [1.5, .625])
+        np.testing.assert_array_equal(blended[:, :, [0, 1, 3, 4, 5, 6]], 1.)
+        training = pd.DataFrame({"precipitation": [0., 2.]}, index=pd.date_range("2023-01-01", periods=2, freq="h", tz="UTC"))
+        fitted = fit_rain_climate(training)
+        self.assertTrue(np.isfinite(fitted).all())
+        np.testing.assert_allclose(fitted[5, 0], [1., .5])

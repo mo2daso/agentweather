@@ -48,6 +48,12 @@ def forecast(frame):
                         values[:, :, 6] = saved["wind_trajectory"].predict(wind_inputs)
                     else:
                         values[:, -1, 6] = saved["wind_flow_24h"].predict(wind_inputs)
+            elif family in ("ridge_rain_climate", "lstm_rain_climate"):
+                from .rain_climate import climate_predictions, add_rain_climate
+                climate = climate_predictions(saved["rain_climate"], frame.index[[-1]])
+                base = (ridge_predict(saved["ridge"], features.iloc[[-1]]) if family == "ridge_rain_climate"
+                        else lstm_predict(saved["lstm"], sequences[[-1]]))
+                values = add_rain_climate(base, climate)
             elif family == "sarimax":
                 values = statistical_predict(saved["sarimax"], frame.index[[-1]], encoded_observations(effective).iloc[[-1]].to_numpy())
             elif family == "lstm":
@@ -68,7 +74,7 @@ def forecast(frame):
                 row[metric] = float(effective[metric].iloc[position + horizon - 24])
             else:
                 value = outputs[(selected["artifact"], selected["family"])][horizon-1, col]
-                if metric == "relative_humidity_2m" and "daily_repeat_weight" in selected:
+                if "daily_repeat_weight" in selected:
                     weight = selected["daily_repeat_weight"]
                     previous_day = effective[metric].iloc[position + horizon - 24]
                     value = (1 - weight) * value + weight * previous_day

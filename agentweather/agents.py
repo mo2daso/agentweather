@@ -66,7 +66,7 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
                 if str(row["horizon"]) in fallback:
                     family = "seasonal_naive"
                     validation_rmse = fallback[str(row["horizon"])]
-                if metric == "relative_humidity_2m" and selected.get("daily_repeat_weight"):
+                if selected.get("daily_repeat_weight"):
                     family += "_daily_repeat_blend"
                 event_id = f"{run_id}:{row['horizon']}:{metric}"
                 records.append((event_id, {

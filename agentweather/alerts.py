@@ -1,4 +1,14 @@
 """Fixed project rules; non-AQI/UV limits are exploratory project conventions."""
+def aqi_category(value):
+    """AirNow category for the whole-number US index displayed to the reader."""
+    index = int(value + 0.5)
+    for maximum, label in ((50, "Good"), (100, "Moderate"), (150, "Unhealthy for sensitive groups"),
+                           (200, "Unhealthy"), (300, "Very unhealthy")):
+        if index <= maximum:
+            return label
+    return "Hazardous"
+
+
 RULES = [
     ("us_aqi", "high", 101, "AQI above the satisfactory range", "AirNow US AQI categories"),
     ("temperature_2m", "high", 40, "Very hot conditions", "Project threshold, not an official warning"),
@@ -17,6 +27,8 @@ def detect(rows):
         matches = [row for row in rows if (row[metric] >= threshold if operator == "high" else row[metric] <= threshold)]
         if matches:
             extreme = (max if operator == "high" else min)(matches, key=lambda row: row[metric])
+            if metric == "us_aqi":
+                title = "US AQI forecast · " + aqi_category(extreme[metric])
             alerts.append({"id": f"{metric}:{operator}:{threshold}", "metric": metric, "title": title,
                            "value": extreme[metric], "threshold": threshold, "operator": operator,
                            "target_time": extreme["target_time"], "source": source,

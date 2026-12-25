@@ -135,6 +135,11 @@ class HazardAndDriftTests(unittest.TestCase):
                 result = alerts.detect([row])
                 self.assertTrue(any(alert["metric"] == metric and alert["operator"] == operator for alert in result))
         self.assertEqual(set(alerts.audience_text([])), {"public", "sensitive", "outdoor_workers"})
+        for value, category in ((100, "Moderate"), (101, "Unhealthy for sensitive groups"),
+                                (151, "Unhealthy"), (201, "Very unhealthy"), (301, "Hazardous")):
+            self.assertEqual(alerts.aqi_category(value), category)
+        severe = alerts.detect([{**base, "us_aqi": 339.46}])[0]
+        self.assertIn("Hazardous", severe["title"])
 
     def test_data_drift_distinguishes_shift_and_insufficient_data(self):
         reference = pd.DataFrame({"x": np.arange(100)})

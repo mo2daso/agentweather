@@ -8,7 +8,7 @@ import joblib
 import pandas as pd
 from langgraph.graph import StateGraph, START, END
 
-from .alerts import detect, audience_text
+from .alerts import detect, audience_text, aqi_category
 from .common import ROOT, now_utc, write_json, artifact_path
 from .data import METRICS
 from .drift import data_drift, model_drift
@@ -76,6 +76,10 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
         signatures = sorted(alert["id"] for alert in alerts)
         old = previous_events("alerts")
         new = not old or signatures != old[0].get("signatures", [])
+        if old and not new:
+            def aqi_band(items):
+                return next((aqi_category(item["value"]) for item in items if item["metric"] == "us_aqi"), None)
+            new = aqi_band(alerts) != aqi_band(old[0].get("alerts", []))
         messages = generate(ledger, "Alert", audience_text(alerts), run_id=run_id)
         ledger.log("alerts", {"run_id": run_id, "mode": mode, "signatures": signatures, "alerts": alerts, "messages": messages, "new_alert": new})
         context["new_alert"] = new

@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from agentweather.presentation import LABELS, feature_label, public_drift, snapshot_status, validate_forecast
+from agentweather.alerts import aqi_category
 
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="AgentWeather · Faisalabad", page_icon="🌤️", layout="wide")
@@ -116,6 +117,8 @@ def render_dashboard():
         peak = data[key].idxmax()
         with panel.container(border=True):
             st.metric(title, value_text, help=help_text)
+            if key == "us_aqi":
+                st.caption(aqi_category(value))
             st.caption(f"First peak · {peak:%d %b, %H:%M} PKT")
 
     tabs = st.tabs(["Forecast", "Alerts and agents", "Monitoring", "Explore the data", "Model explanations", "Sources and status"])
@@ -158,6 +161,7 @@ def render_dashboard():
             st.altair_chart(chart.properties(height=200), width="stretch")
             if key == "wind_direction_10m":
                 st.caption("Wind direction is measured clockwise from north. 0° and 360° both mean north.")
+                st.caption("Direction has the largest uncertainty in winter and light winds. See Model explanations for historical errors.")
         with st.expander("Look up a forecast hour"):
             hour = st.selectbox("Forecast hour in Pakistan time", list(display.index),
                                 format_func=lambda t: t.strftime("%a %d %b, %H:%M PKT"), key="hour_lookup")
@@ -177,7 +181,8 @@ def render_dashboard():
             st.info("No configured hazard threshold was crossed in this forecast.")
         for alert in alerts:
             when = pd.Timestamp(alert["target_time"]).tz_convert("Asia/Karachi")
-            st.warning(f"{alert['title']} · {LABELS.get(alert['metric'], alert['metric'])}: {alert['value']:.1f} · {when:%d %b, %H:%M} PKT")
+            title = aqi_category(alert["value"]) if alert["metric"] == "us_aqi" else alert["title"]
+            st.warning(f"{title} · {LABELS.get(alert['metric'], alert['metric'])}: {alert['value']:.1f} · {when:%d %b, %H:%M} PKT")
         audience_labels = {"public": "General public", "sensitive": "Sensitive groups", "outdoor_workers": "Outdoor workers"}
         for audience, text in state.get("audience_messages", {}).items():
             st.markdown(f"**{audience_labels.get(audience, audience)}**")

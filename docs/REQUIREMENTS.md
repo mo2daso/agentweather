@@ -29,7 +29,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Hopsworks Model Registry | Done | Version 1 registered and all 10 downloaded files matched local SHA-256 checksums |
 | Promote new models only when validation improves | Partial | Local per-output retention rule tested; cloud path and live production promotion unverified |
 | Daily and drift-requested training | Partial | Gated workflows prepared; actual cloud execution and expanding live training dataset pending |
-| Forecast all six groups, including rain probability and wind direction | Partial | All 24 hourly outputs generated in historical and current-data runs; prospective accuracy pending |
+| Forecast all six groups, including rain probability and wind direction | Done | All eight outputs verified over 24 hours in the public deployment; prospective accuracy monitoring continues |
 | Four agents in one LangGraph graph | Done | Forecast, Alert, Weather Report, Drift executed in a single graph |
 | Shared state persists in Forecast Ledger | Done | Seven states seeded; restored history used by all four agents and new state verified in Hopsworks |
 | Forecast Agent hourly after ingestion | Done | Scheduled Hopsworks execution 350618 dispatched GitHub run 51811436790, which loaded the registered models and published all 24 hours |

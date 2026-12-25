@@ -22,6 +22,12 @@ def dashboard_files(project_name, host):
     return project().get_dataset_api()
 
 
+@st.cache_data(max_entries=4, ttl=3600, show_spinner=False)
+def immutable_snapshot(project_name, host, path, _files):
+    from agentweather.cloud import read_dashboard_file
+    return read_dashboard_file(_files, path)
+
+
 @st.cache_data(ttl=60, show_spinner=False)
 def snapshot(override="", modification_time=0):
     if override:
@@ -35,8 +41,9 @@ def snapshot(override="", modification_time=0):
             os.environ[name] = str(secrets[name])
     if os.getenv("HOPSWORKS_PROJECT") and os.getenv("HOPSWORKS_API_KEY"):
         from agentweather.cloud import read_published_dashboard
-        files = dashboard_files(os.environ["HOPSWORKS_PROJECT"], os.getenv("HOPSWORKS_HOST"))
-        return read_published_dashboard(files)
+        name, host = os.environ["HOPSWORKS_PROJECT"], os.getenv("HOPSWORKS_HOST")
+        files = dashboard_files(name, host)
+        return read_published_dashboard(files, lambda client, path: immutable_snapshot(name, host, path, client))
     path = ROOT / "data/dashboard/latest.json"
     if not path.exists():
         path = ROOT / "dashboard_data/retrospective.json"

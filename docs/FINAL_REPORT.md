@@ -107,3 +107,7 @@ We issued a forecast at 00:00 UTC every seventh day from July through November 2
 | Very high UV | 0 | 0 | 1 |
 
 The cold, low-humidity, heavy-rain and strong-wind thresholds had zero crossings on either side. We need examples of those events before estimating detection rates. Every sampled day crossed the AQI threshold, so cleaner days are also needed. These counts measure agreement with archived provider estimates at the daily-window level. Timing accuracy, station accuracy and message usefulness require separate checks. [Replay counts and input fingerprints](model_comparison/alert_replay.json)
+
+## Public forecast audit
+
+The [25 December audit](FORECAST_AUDIT.md) compares all eight public outputs with December history and the provider outlook, records early elapsed-hour errors, and reports UV validation and page timings.

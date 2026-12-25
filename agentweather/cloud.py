@@ -235,7 +235,7 @@ def publish_dashboard(snapshot):
         files.upload(str(path), "Resources", overwrite=False)
 
 
-def read_published_dashboard(files):
+def read_published_dashboard(files, immutable_reader=None):
     """Select the newest immutable issue, including when runs finish out of order."""
     latest_name = ""
     offset = 0
@@ -250,12 +250,18 @@ def read_published_dashboard(files):
         offset += len(paths)
     if latest_name:
         latest = "Resources/" + latest_name
+        if immutable_reader is not None:
+            return immutable_reader(files, latest)
     else:
         latest = DASHBOARD_FOLDER + "/latest.json"
         if not files.exists(latest):
             return read_dashboard()
+    return read_dashboard_file(files, latest)
+
+
+def read_dashboard_file(files, path):
     with tempfile.TemporaryDirectory() as folder:
-        local = files.download(latest, local_path=str(Path(folder)/"forecast.json"))
+        local = files.download(path, local_path=str(Path(folder)/"forecast.json"))
         payload = json.loads(Path(local).read_text(encoding="utf-8"))
     payload["state"]["cloud_status"] = "published_from_feature_store"
     return payload

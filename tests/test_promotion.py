@@ -21,6 +21,9 @@ class PromotionTests(unittest.TestCase):
                        "seasonal_naive": np.full((2, 24, 8), 60.)}
         values = selected_values({"family": "ridge", "daily_repeat_weight": .3}, predictions, 3)
         np.testing.assert_allclose(values, 74.)
+        protected = selected_values({"family": "ridge", "daily_repeat_weight": .5, "daily_repeat_until": 23}, predictions, 1)
+        np.testing.assert_allclose(protected[:, :-1], 70.)
+        np.testing.assert_allclose(protected[:, -1], 80.)
         values = selected_values({"family": "ridge", "daily_repeat_horizons": {"3": 1.}}, predictions, 4)
         self.assertEqual(values[0, 2], 60.)
         self.assertEqual(values[0, 3], 80.)

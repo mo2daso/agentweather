@@ -74,7 +74,7 @@ def forecast(frame):
                 row[metric] = float(effective[metric].iloc[position + horizon - 24])
             else:
                 value = outputs[(selected["artifact"], selected["family"])][horizon-1, col]
-                if "daily_repeat_weight" in selected:
+                if "daily_repeat_weight" in selected and horizon <= selected.get("daily_repeat_until", 24):
                     weight = selected["daily_repeat_weight"]
                     previous_day = effective[metric].iloc[position + horizon - 24]
                     value = (1 - weight) * value + weight * previous_day

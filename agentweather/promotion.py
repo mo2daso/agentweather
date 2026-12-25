@@ -7,6 +7,7 @@ import pandas as pd
 
 from .common import ROOT, artifact_path, now_utc, write_json
 from .data import METRICS
+from .drift import model_error_result
 
 
 def evaluate(metric, prediction, actual, speed):
@@ -32,7 +33,8 @@ def selected_values(selection, families, column):
     daily = families["seasonal_naive"][:, :, column]
     weight = selection.get("daily_repeat_weight", 0)
     if weight:
-        values = (1 - weight) * values + weight * daily
+        limit = selection.get("daily_repeat_until", 24)
+        values[:, :limit] = (1 - weight) * values[:, :limit] + weight * daily[:, :limit]
     for horizon in selection.get("daily_repeat_horizons", {}):
         i = int(horizon) - 1
         values[:, i] = daily[:, i]
@@ -80,12 +82,15 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
             candidates = [{"family": family, "artifact": relative} for family in options]
             if metric == "temperature_2m":
                 candidates.append({"family": "ridge", "artifact": relative, "daily_repeat_weight": .5})
+                candidates.append({**incumbent, "daily_repeat_weight": .5, "daily_repeat_until": 23})
             if metric == "relative_humidity_2m":
                 candidates.append({"family": "ridge", "artifact": relative, "daily_repeat_weight": .30})
             if metric == "uv_index" and incumbent.get("daily_repeat_horizons"):
                 candidates.append({"family": "ridge", "artifact": relative,
                                    "daily_repeat_horizons": dict(incumbent["daily_repeat_horizons"])})
-            option_scores = [score(option, candidate_families, masks["selection"]) for option in candidates]
+            def fitted(option):
+                return candidate_families if option["artifact"] == relative else deployed
+            option_scores = [score(option, fitted(option), masks["selection"]) for option in candidates]
             development_incumbent = score(incumbent, deployed, masks["selection"])
             development_baseline = score({"family": "seasonal_naive"}, deployed, masks["selection"])
             eligible = [i for i, result in enumerate(option_scores) if improves(result, development_incumbent, development_baseline)]
@@ -93,7 +98,7 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
             chosen = candidates[best]
             evidence = {}
             for name, mask in masks.items():
-                evidence[name] = {"candidate": score(chosen, candidate_families, mask),
+                evidence[name] = {"candidate": score(chosen, fitted(chosen), mask),
                                   "incumbent": score(incumbent, deployed, mask),
                                   "baseline": score({"family": "seasonal_naive"}, deployed, mask)}
             passed = all(improves(**record) for record in evidence.values())
@@ -119,12 +124,26 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                         chosen["daily_repeat_horizons"][h] = float(np.sqrt(np.mean(diff**2)))
             selections[metric] = chosen if passed else incumbent
             mask = masks["confirmation"]
-            prediction = selected_values(selections[metric], candidate_families if passed else deployed, col)[mask]
+            prediction = selected_values(selections[metric], fitted(chosen) if passed else deployed, col)[mask]
             observed = actual[mask, :, col]
             persistence = frame.iloc[positions[mask]]["precipitation" if metric == "rain_probability" else metric].to_numpy()
             if metric == "rain_probability":
                 persistence = (persistence > .1).astype(float)
             checks = {"persistence_rmse": evaluate(metric, persistence[:, None], observed, actual[mask, :, 5])["rmse"]}
+            # Replay the +24h monitor on later, consecutive weeks using the earlier
+            # period's RMSE as the expected error for this exact configuration.
+            reference = evidence["selection"]["candidate" if passed else "incumbent"]["rmse_24h"]
+            last_errors = prediction[:, -1] - observed[:, -1]
+            if metric == "wind_direction_10m":
+                last_errors = np.where(actual[mask, -1, 5] >= .5, (last_errors + 180) % 360 - 180, np.nan)
+            week_checks = []
+            for start in pd.date_range(split, blocks[-1] - pd.Timedelta(days=7), freq="7D"):
+                week = last_errors[(blocks[mask] >= start) & (blocks[mask] < start + pd.Timedelta(days=7))]
+                valid = week[np.isfinite(week)]
+                if reference > 0:
+                    ratio, action = model_error_result(valid / reference)
+                    week_checks.append({"week": start.date().isoformat(), "n": len(valid), "ratio": ratio, "action": action})
+            checks["weekly_model_drift_replay"] = week_checks
             if metric == "precipitation":
                 wet = observed > .1
                 checks["wet_hour_mae_mm"] = float(abs(prediction[wet] - observed[wet]).mean()) if wet.any() else None

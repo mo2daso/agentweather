@@ -1,5 +1,5 @@
 name: Train experimental models
-run-name: ${{ inputs.request_source == 'drift' && format('Retrain for drift {0}', inputs.drift_state) || 'Daily Faisalabad model evaluation' }}
+run-name: ${{ inputs.request_source == 'drift' && format('Retrain for drift {0}', inputs.drift_state) || inputs.request_source == 'daily_timer' && 'Recover daily Faisalabad training' || 'Daily Faisalabad model evaluation' }}
 on:
   schedule:
     - cron: '17 0 * * *'
@@ -15,12 +15,31 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read
 concurrency:
   group: agentweather-train
   cancel-in-progress: false
 jobs:
-  train:
+  check-day:
     if: github.event_name == 'workflow_dispatch' || vars.ENABLE_AUTOMATION == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULED: ${{ github.event_name == 'schedule' || inputs.request_source == 'daily_timer' }}
+        run: |
+          if [[ "$SCHEDULED" == "true" ]]; then
+            python scripts/daily_training.py preflight
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+  train:
+    needs: check-day
+    if: needs.check-day.outputs.needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:

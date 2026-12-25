@@ -112,3 +112,6 @@ jobs:
         env:
           DRIFT_STATE: ${{ steps.agents.outputs.drift_state }}
         run: python -m agentweather.drift_delivery dispatch
+      - name: Recover a missed daily training run
+        if: vars.ENABLE_AUTOMATION == 'true'
+        run: python scripts/daily_training.py backup

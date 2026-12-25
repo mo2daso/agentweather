@@ -112,7 +112,9 @@ def main():
                 selected[..., col] = family_predictions[selection["family"]][..., col]
                 if "daily_repeat_weight" in selection:
                     weight = selection["daily_repeat_weight"]
-                    selected[..., col] = (1 - weight) * selected[..., col] + weight * family_predictions["seasonal_naive"][..., col]
+                    until = selection.get("daily_repeat_until", 24)
+                    selected[:, :until, col] = ((1 - weight) * selected[:, :until, col]
+                                                + weight * family_predictions["seasonal_naive"][:, :until, col])
                 for horizon in selection.get("daily_repeat_horizons", {}):
                     lead = int(horizon) - 1
                     selected[:, lead, col] = family_predictions["seasonal_naive"][:, lead, col]

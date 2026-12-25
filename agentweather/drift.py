@@ -37,6 +37,13 @@ def calibrate_thresholds(reference, history):
     return scores.clip(lower=.25).to_dict()
 
 
+def model_error_result(normalized_errors, minimum=24, ratio=1.5):
+    if len(normalized_errors) < minimum:
+        return None, "insufficient_data"
+    score = float(np.sqrt(np.mean(np.square(normalized_errors))))
+    return score, "request_training" if score > ratio else "none"
+
+
 def model_drift(ledger, observations, validation_rmse, minimum=24, ratio=1.5, mode=None):
     joined = {metric: [] for metric in METRICS}
     seen = set()
@@ -68,13 +75,7 @@ def model_drift(ledger, observations, validation_rmse, minimum=24, ratio=1.5, mo
             joined[metric].append(float(error)/reference)
     rows = []
     for metric, errors in joined.items():
-        reference = validation_rmse.get(metric)
-        if len(errors) < minimum:
-            action, score = "insufficient_data", None
-        else:
-            # Normalize by each forecast's own model-version validation reference.
-            score = float(np.sqrt(np.mean(np.square(errors))))
-            action = "request_training" if score > ratio else "none"
+        score, action = model_error_result(errors, minimum, ratio)
         rows.append({"metric": metric, "type": "model", "score": score, "threshold": ratio,
                      "action": action, "matched_forecasts": len(errors)})
     return rows

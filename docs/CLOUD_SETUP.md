@@ -24,7 +24,7 @@ The forecast cutoff comes from the clock at ingestion. Every successful hourly r
 
 ## LLM
 
-Create an API key with the chosen provider if the live LLM requirement is to be exercised. The implemented transport is Groq. Put `GROQ_API_KEY` and a model identifier currently available to that account in the local environment or GitHub secrets/variables. The application makes no LLM requests without both. No model identifier is invented or assumed permanently available. Network failure and invalid-output paths have been tested with simulated responses, not a real provider key.
+Create an API key with the chosen provider if the live LLM requirement is to be exercised. The implemented transport is Groq. Put `GROQ_API_KEY` and a model identifier currently available to that account in the local environment or GitHub secrets/variables. The application makes no LLM requests without both. No model identifier is invented or assumed permanently available. Run the manual **Check hosted weather text generation** workflow after changing the model. It checks both text agents against the latest published forecast using a separate test ledger. The 25 December verification passed with `openai/gpt-oss-120b`.
 
 ## GitHub Actions
 

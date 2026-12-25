@@ -51,3 +51,9 @@ The previous Ridge UV model beat daily repetition at only five horizons in the J
 ## Response times
 
 Two navigations to the already-running public deployment rendered the forecast in 8.88 and 6.45 seconds from the test browser. A local load and inference check took 0.77 seconds before and 0.60 seconds after the UV change. These are individual samples on different infrastructure. The 21:03 hosted run published at 21:12:30 PKT, including runner setup, model restoration, data collection, four agents and cloud writes. The public page checks for new data every minute, and immutable forecast files can be reused between checks.
+
+## Release check at 23:00 PKT
+
+The public CSV matched all 192 Feature Store-backed values from [registry version 3 serving run](https://github.com/mo2daso/agentweather/actions/runs/51825326852). The 24 hourly humidity estimates ranged from 70.05% to 99.70%. The matching provider forecast ranged from 57% to 100%, with a mean absolute difference of 6.82 percentage points. Fourteen nighttime UV estimates were zero. The wind-direction forecasts differed from the provider by an average of 106.63° at matching hours. These are comparisons between forecasts made before the target hours elapsed.
+
+We also tested adding the wind direction available at issue time to the first three hourly predictions, selecting the weight on 8,736 development issues. The lowest angular RMSE occurred at zero added weight. The retained model's first-three-hour mean angular error was 22.74° in January–June, 19.27° in July–November and 19.74° across the December issues, excluding target winds below 0.5 m/s.

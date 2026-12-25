@@ -1,6 +1,6 @@
 # AgentWeather implementation report
 
-This report describes implemented work and measured evidence. A GitHub-hosted runner restored the registered Hopsworks models, generated a current Faisalabad forecast and published it to the dashboard feed. Authenticated LLM calls and prospective accuracy evaluation remain open. The [public dashboard](https://agentweather-faisalabad.streamlit.app/) reads the Hopsworks feed. See the [dated workflow check](REQUIREMENTS.md#hosted-forecast-check-on-25-december-2026).
+This report describes implemented work and measured evidence. A GitHub-hosted runner restored the registered Hopsworks models, generated a current Faisalabad forecast and published it to the dashboard feed. Both text agents passed authenticated Groq checks on 25 December. Prospective forecast accuracy evaluation is ongoing. The [public dashboard](https://agentweather-faisalabad.streamlit.app/) reads the Hopsworks feed. See the [dated workflow check](REQUIREMENTS.md#hosted-forecast-check-on-25-december-2026).
 
 ## Data
 
@@ -49,7 +49,7 @@ Four nodes execute in one LangGraph graph: Forecast, Alert, Weather Report, and 
 
 The real local historical run produced 24 forecasts and two rule-based hazards. Alerts are provided for public, sensitive-group, and outdoor-worker audiences. AQI and UV categories have external references; other weather thresholds are explicit project conventions. Boundary checks passed in automated tests. This checks implementation, not expert-labelled alert usefulness. Public-alert precision, recall, and audience comprehension have not been evaluated against independent labels.
 
-Weather reports run daily or after a hazard-signature change. Both text-producing nodes have deterministic fallbacks. The local run used two `fallback_unconfigured` LLM calls because no API key/model is configured. Simulated timeout and invalid-output tests verified failure logging and fallbacks; they are not real provider-failure statistics.
+Weather reports run daily or after a hazard-signature change. Both text-producing nodes have deterministic fallbacks. The initial local run used two `fallback_unconfigured` calls. The hosted Alert Agent later fell back on a real Groq rejection. The old model returned HTTP 404 for both agents. Selecting `openai/gpt-oss-120b` from the account catalog restored both calls on the published Faisalabad inputs. On the next production run the Alert Agent logged a successful Groq call at 23:12:59 PKT. The Weather Report Agent reused the daily report. [Both-agent check](https://github.com/mo2daso/agentweather/actions/runs/51826243039) · [Production forecast](https://github.com/mo2daso/agentweather/actions/runs/51826488606). Simulated timeout and invalid-output tests verified failure logging and fallbacks; they are not real provider-failure statistics.
 
 Data drift uses KS-statistic comparisons against training features. The first historical run flagged seven feature comparisons and left three below threshold. Seasonal context can explain some changes, so this is not evidence of seven operational incidents. Model drift explicitly returned insufficient data for all eight outputs because no matured forecast pairs existed in that first run. Tests verified that only matured +24h forecasts enter the error comparison and that a synthetic error increase requests training.
 

@@ -39,6 +39,30 @@ jobs:
       - name: Restore models and shared ledger, ingest, and run agents
         id: agents
         run: python -m agentweather.run --live --download-models --restore-cloud-state --sync-cloud
+      - name: Verify the forecast through the dashboard reader
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          from agentweather.cloud import project, read_published_dashboard
+          from agentweather.presentation import validate_forecast
+
+          snapshot = read_published_dashboard(project().get_dataset_api())
+          state = snapshot["state"]
+          rows = state["forecasts"]
+          validate_forecast(rows)
+          assert state["github_run_id"] == os.environ["GITHUB_RUN_ID"]
+          assert state["github_event"] == os.environ["GITHUB_EVENT_NAME"]
+          events = snapshot["events"]
+          agents = {event["agent"] for event in events if event["kind"] == "decision"}
+          assert agents == {"Forecast", "Drift", "Alert", "Weather Report"}
+          assert sum(event["kind"] == "forecast" for event in events) == 192
+          report = (f"Faisalabad dashboard verified for {state['github_event']} run {state['github_run_id']}. "
+                    f"Issued {rows[0]['issue_time']}, covering {rows[0]['target_time']} to {rows[-1]['target_time']}. "
+                    f"Verified {len(rows)} hours, 192 forecast records and all four agents.")
+          print(report)
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              print(report, file=summary)
       - name: Request extra training after drift
         if: steps.agents.outputs.request_training == 'true' && vars.ENABLE_AUTOMATION == 'true'
         run: gh workflow run train.yml -f request_source=drift

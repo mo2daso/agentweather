@@ -2,6 +2,7 @@ name: Hourly experimental forecast
 on:
   schedule:
     - cron: '11 * * * *'
+    - cron: '53 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,8 +12,37 @@ concurrency:
   group: agentweather-hourly
   cancel-in-progress: false
 jobs:
-  forecast:
+  check-hour:
     if: (github.event_name == 'workflow_dispatch' || vars.ENABLE_HOURLY_FORECAST == 'true' || vars.ENABLE_AUTOMATION == 'true') && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - name: Check for a verified forecast this UTC hour
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" != "schedule" ]]; then exit 0; fi
+          hour=$(date -u +'%Y-%m-%dT%H:00:00Z')
+          api="repos/$GITHUB_REPOSITORY/actions"
+          runs=$(gh api -X GET "$api/workflows/hourly.yml/runs" -f branch="$GITHUB_REF_NAME" \
+            -f status=success -f created=">=$hour" --jq '.workflow_runs[].id') || exit 0
+          for run in $runs; do
+            verified=$(gh api "$api/runs/$run/jobs" --jq '[.jobs[].steps[]? | select(.name == "Verify the forecast through the dashboard reader" and .conclusion == "success")] | length') || continue
+            if [[ "$verified" != "0" ]]; then
+              echo "Forecast already verified in run $run." >> "$GITHUB_STEP_SUMMARY"
+              echo "needed=false" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+
+  forecast:
+    needs: check-hour
+    if: needs.check-hour.outputs.needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

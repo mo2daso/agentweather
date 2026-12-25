@@ -34,7 +34,7 @@ Repository variables include `GROQ_MODEL`, `ENABLE_AUTOMATION`, `ENABLE_HOURLY_F
 
 To enable only the hourly forecast, use `ENABLE_HOURLY_FORECAST=true` with `ALLOW_EXPERIMENTAL_LIVE=true`. Keep `ENABLE_AUTOMATION=false` until daily and drift-triggered training are ready. The hourly workflow also requires `ALLOW_EXPERIMENTAL_LIVE=true`. This is intentional because source compatibility is not production-validated and the hosted schedule has yet to be verified.
 
-- `hourly.yml`: runs at minute 11 hourly, restores models/shared state, collects source snapshots, generates forecasts, runs the graph, syncs logs, and dispatches extra training after a non-cooled-down drift request.
+- `hourly.yml`: requests runs at minutes 11 and 53 each hour. A scheduled run skips forecasting if an earlier run started in the same UTC hour and passed dashboard verification. Otherwise it restores models/shared state, collects source snapshots, generates forecasts, runs the graph, syncs logs, and dispatches extra training after a non-cooled-down drift request.
 - `train.yml`: runs daily at 00:17 UTC, or by manual/drift dispatch. It restores incumbents, reproduces the audited archive, reads matching Feature Store training tables, trains, and uploads accepted selections. This currently repeats the fixed historical experiment; it is not yet validated training on an expanding live dataset.
 - `tests.yml`: runs offline checks for pushes and pull requests without cloud secrets.
 

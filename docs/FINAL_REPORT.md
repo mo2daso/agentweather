@@ -1,6 +1,6 @@
 # AgentWeather implementation report
 
-This report describes implemented work and measured evidence. The system runs locally with an explicit historical demonstration. Hopsworks connection, public deployment, authenticated LLM calls, and live-source validation remain unfinished; this is not yet a completed cloud submission.
+This report describes implemented work and measured evidence. A GitHub-hosted runner restored the registered Hopsworks models, generated a current Faisalabad forecast and published it to the dashboard feed. Public deployment, authenticated LLM calls and prospective accuracy evaluation remain open. See the [dated workflow check](REQUIREMENTS.md#hosted-forecast-check-on-25-december-2026).
 
 ## Data
 
@@ -20,7 +20,7 @@ The shared transformation produces calendar/cyclic, current, lag, rolling-mean, 
 
 Three families were actually fitted: Ridge, SARIMAX with AR(1) residuals and deterministic Fourier seasonality, and a PyTorch LSTM. The LSTM uses 24 input hours, 32 hidden units, eight fixed epochs, a fixed seed, and regression/BCE outputs. The initial improved logistic rain model remains eligible at +24h. Model artifacts, scalers, losses, settings, and fingerprints are stored locally; versions are recorded in [model_comparison/report.json](model_comparison/report.json).
 
-Every family is compared with the same-clock-hour previous-day baseline for every output and horizon. For horizon h, that baseline is the observation at t+h-24, not always the observation at t. MAE, RMSE, and R-squared are exported; direction adds angular error and rain adds Brier score. Per-output experimental selection uses 2025 development scores and retains an incumbent unless validation improves. Registered cloud model versions are not claimed because no account is connected.
+Every family is compared with the same-clock-hour previous-day baseline for every output and horizon. For horizon h, that baseline is the observation at t+h-24, not always the observation at t. MAE, RMSE, and R-squared are exported; direction adds angular error and rain adds Brier score. Per-output experimental selection uses 2025 development scores and retains an incumbent unless validation improves. The Hopsworks registry version 1 bundle passed checksum verification on download. Automatic promotion still needs a hosted training trial.
 
 The selected +24h families are Ridge for US AQI, temperature, humidity, UV and direction; LSTM for precipitation amount; SARIMAX for wind speed; and the improved logistic candidate for rain probability. Shorter rain horizons use the direct Ridge reference in that composite. Selecting on +24h does not prove the same family is optimal at every shorter horizon.
 

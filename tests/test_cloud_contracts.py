@@ -50,6 +50,22 @@ class CloudContractTests(unittest.TestCase):
         np.testing.assert_array_equal(labels.shift(-24).to_numpy(), horizon_targets(raw)[:, -1])
         self.assertTrue(labels.shift(-24).tail(24).isna().all(axis=None))
 
+    def test_hourly_upload_only_publishes_the_requested_run_then_its_state(self):
+        from agentweather.ledger import Ledger
+        published = []
+        with tempfile.TemporaryDirectory() as folder:
+            ledger = Ledger(Path(folder)/"ledger.sqlite")
+            for run in ("older", "latest"):
+                ledger.log("decision", {"run_id": run, "agent": "Forecast"}, event_id=run+"-event")
+                ledger.save(run, {"run_id": run, "created_at": "2026-12-01T00:00:00Z"})
+            def capture(fs, name, table):
+                if not table.empty:
+                    published.append((name, table.record_id.tolist()))
+            with patch.object(cloud, "upload_table", side_effect=capture):
+                cloud.sync_ledger(None, ledger, run_id="latest")
+        self.assertEqual(published, [("decisions", ["latest-event"]), ("agent_events", ["latest-event"]),
+                                     ("states", ["latest"])])
+
     def test_source_revisions_do_not_overwrite_the_archive(self):
         frame = pd.DataFrame({"x": [1]}, index=pd.date_range("2025", periods=1, tz="UTC"))
         archive = cloud.frame_table(frame)
@@ -69,6 +85,34 @@ class CloudContractTests(unittest.TestCase):
         result = cloud.read_dashboard()
         self.assertEqual(result["state"]["run_id"], "b")
         self.assertEqual(len(result["events"]), 211)
+        since = groups.return_value.read.call_args.kwargs["start_time"]
+        self.assertEqual(since, pd.Timestamp("2026-11-02T00:00:00Z").value // 1_000_000)
+
+    @patch.object(cloud, "project")
+    def test_dashboard_copy_survives_late_retries(self, project):
+        from copy import deepcopy
+        payload = json.loads((cloud.ROOT/"dashboard_data/retrospective.json").read_text())
+        state = payload["state"]
+        state["mode"] = "experimental_live_model_estimates"
+        files = project.return_value.get_dataset_api.return_value
+        stored = {}
+        files.exists.side_effect = lambda name: name == cloud.DASHBOARD_FOLDER or name in stored
+        def upload(local, directory, overwrite):
+            stored[directory+"/"+Path(local).name] = Path(local).read_bytes()
+        def download(remote, local_path):
+            Path(local_path).write_bytes(stored[remote])
+            return local_path
+        files.upload.side_effect = upload
+        files.download.side_effect = download
+        cloud.publish_dashboard(payload)
+        older = deepcopy(payload)
+        older["state"]["created_at"] = (pd.Timestamp(state["created_at"])-pd.Timedelta(hours=1)).isoformat()
+        cloud.publish_dashboard(older)
+        files.upload.assert_called_once()
+        result = cloud.read_published_dashboard(files)
+        self.assertEqual(result["state"]["created_at"], state["created_at"])
+        self.assertEqual(result["state"]["forecasts"], state["forecasts"])
+        self.assertEqual(result["events"], payload["events"])
 
     def test_portable_reference_repack_preserves_original_and_inference(self):
         with tempfile.TemporaryDirectory() as folder:

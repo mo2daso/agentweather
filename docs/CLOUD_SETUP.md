@@ -12,9 +12,15 @@ The Model Registry contains agentweather_experiment version 1. A fresh download 
 
 The local deployment environment is .venv-cloud with Hopsworks 5.2.5. Set HOPSWORKS_HOST to the regional hostname shown in the project dashboard, alongside HOPSWORKS_PROJECT and HOPSWORKS_API_KEY in the ignored .env file. Keep the original .venv for training. The [transport check](cloud_transport_check.json) documents why the deployment bundle uses portable reference arrays.
 
-## Before the first hosted forecast
+## First manual hourly forecast
 
-The archive and model bundle are in place. The hourly workflow also expects saved agent state and ledger events before it can restore an earlier run. Seed and verify those groups before turning on the schedule. Configure the regional HOPSWORKS_HOST for the runner and the dashboard. The public dashboard and hosted hourly workflow still require end-to-end checks.
+Execution 350364 seeded seven states, 1,344 forecast records and 1,527 total agent events. An empty local ledger restored all 1,527 events from Hopsworks. We downloaded and verified registry version 1, collected the latest Faisalabad inputs, then executed the four-agent graph on this computer. Hopsworks job 350375 published the new inputs, state and logs and compared the uploaded rows with the submitted rows. Independent dashboard readback matched the run, all 24 hourly forecasts and all 216 event IDs. See the [run record](hopsworks_hourly_check.json).
+
+The forecast covered 25 December at 17:00 through 26 December at 16:00 Pakistan time. Alert recorded two hazard types. The daily report was retained for the same local date and unchanged hazard signatures. Drift recorded 18 checks and respected the existing retraining cooldown. Groq was unconfigured.
+
+The hourly publisher writes a small JSON copy to Resources/agentweather_dashboard/latest.json after the Feature Store writes finish. The dashboard reads that copy for interactive use. We downloaded the published view and matched all forecast rows and events with the verified ledger. The web app needs project file read access as well as Feature Store read access.
+
+The forecast cutoff comes from the clock at ingestion. Every successful hourly run publishes another 24-hour window. For unattended operation, configure the GitHub Actions runner below, verify a manual dispatch there, and confirm the first scheduled run advances the issue hour while the local computer is off. Public Streamlit hosting is a separate step.
 
 ## LLM
 
@@ -22,11 +28,11 @@ Create an API key with the chosen provider if the live LLM requirement is to be 
 
 ## GitHub Actions
 
-Repository secrets: `HOPSWORKS_PROJECT`, `HOPSWORKS_API_KEY`, optional `HOPSWORKS_HOST`, and optional `GROQ_API_KEY`.
+Repository secrets: `HOPSWORKS_PROJECT`, `HOPSWORKS_API_KEY`, `HOPSWORKS_HOST` (use eu-west.cloud.hopsworks.ai for this project), and optional `GROQ_API_KEY`.
 
-Repository variables: `GROQ_MODEL`, `ENABLE_AUTOMATION`, and `ALLOW_EXPERIMENTAL_LIVE`.
+Repository variables include `GROQ_MODEL`, `ENABLE_AUTOMATION`, `ENABLE_HOURLY_FORECAST`, and `ALLOW_EXPERIMENTAL_LIVE`.
 
-Both schedules remain disabled unless `ENABLE_AUTOMATION=true`. The hourly workflow also requires `ALLOW_EXPERIMENTAL_LIVE=true`. This is intentional because source compatibility is not production-validated and accounts are not configured.
+To enable only the hourly forecast, use `ENABLE_HOURLY_FORECAST=true` with `ALLOW_EXPERIMENTAL_LIVE=true`. Keep `ENABLE_AUTOMATION=false` until daily and drift-triggered training are ready. The hourly workflow also requires `ALLOW_EXPERIMENTAL_LIVE=true`. This is intentional because source compatibility is not production-validated and the hosted schedule has yet to be verified.
 
 - `hourly.yml`: runs at minute 11 hourly, restores models/shared state, collects source snapshots, generates forecasts, runs the graph, syncs logs, and dispatches extra training after a non-cooled-down drift request.
 - `train.yml`: runs daily at 00:17 UTC, or by manual/drift dispatch. It restores incumbents, reproduces the audited archive, reads matching Feature Store training tables, trains, and uploads accepted selections. This currently repeats the fixed historical experiment; it is not yet validated training on an expanding live dataset.
@@ -41,7 +47,7 @@ The [official deployment guide](https://docs.streamlit.io/deploy/streamlit-commu
 1. Create a Streamlit Community Cloud account and connect GitHub `mo2daso`.
 2. Create an app for `mo2daso/agentweather`, branch `main`, entrypoint `streamlit_app.py`, Python 3.11.
 3. The root requirements.txt includes the hosted dashboard dependencies.
-4. In Advanced settings, add HOPSWORKS_PROJECT and HOPSWORKS_API_KEY as quoted TOML strings, one per line. Add HOPSWORKS_HOST only for a custom host. Use read access for the dashboard.
+4. In Advanced settings, add HOPSWORKS_PROJECT and HOPSWORKS_API_KEY as quoted TOML strings, one per line. Set HOPSWORKS_HOST to eu-west.cloud.hopsworks.ai for this project. Use read access for the dashboard.
 5. Bootstrap the cloud feature groups before entering secrets. The dashboard surfaces cloud errors and does not disguise an unavailable cloud feed as current data.
 6. Open the final URL without signing in, verify every tab, and add the actual URL to README. No public URL exists yet.
 

@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   forecast:
-    if: (github.event_name == 'workflow_dispatch' || vars.ENABLE_AUTOMATION == 'true') && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
+    if: (github.event_name == 'workflow_dispatch' || vars.ENABLE_HOURLY_FORECAST == 'true' || vars.ENABLE_AUTOMATION == 'true') && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

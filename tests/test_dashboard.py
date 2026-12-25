@@ -43,6 +43,10 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual(len(app.exception), 0)
             self.assertEqual(len(app.tabs), 6)
             self.assertEqual(len(app.metric), 4)
+            lookup = app.selectbox(key="hour_lookup")
+            self.assertEqual(len(lookup.options), 24)
+            lookup.select_index(23).run(timeout=APP_START_TIMEOUT)
+            self.assertEqual(len(app.table[0].value), 8)
             for group in ("Rain", "Wind"):
                 app.radio[0].set_value(group).run(timeout=APP_START_TIMEOUT)
                 self.assertEqual(len(app.exception), 0)

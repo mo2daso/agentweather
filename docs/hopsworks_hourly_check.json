@@ -1,0 +1,39 @@
+{
+  "seed": {
+    "execution": 350364,
+    "counts": {
+      "forecasts": 1344,
+      "agent_calls": 12,
+      "failures": 1,
+      "drift": 126,
+      "decisions": 28,
+      "states": 7,
+      "agent_events": 1527
+    }
+  },
+  "manual": {
+    "execution": 350375,
+    "counts": {
+      "raw": 252,
+      "features": 252,
+      "forecasts": 192,
+      "agent_calls": 1,
+      "drift": 18,
+      "decisions": 4,
+      "agent_events": 216,
+      "states": 1
+    }
+  },
+  "run_id": "091329669ca2ea5c1b1d15d53ed94581580cd05fe14cf08208bc68e3189f5ce3",
+  "version": 1,
+  "decisions": {
+    "Forecast": "saved",
+    "Alert": "evaluated",
+    "Weather Report": "skipped",
+    "Drift": "cooldown"
+  },
+  "first": "2026-12-25T12:00:00+00:00",
+  "last": "2026-12-26T11:00:00+00:00",
+  "alerts": 2,
+  "restored_events": 1527
+}

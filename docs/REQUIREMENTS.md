@@ -31,8 +31,8 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Daily and drift-requested training | Partial | Gated workflows prepared; actual cloud execution and expanding live training dataset pending |
 | Forecast all six groups, including rain probability and wind direction | Partial | All 24 hourly outputs generated in historical and current-data runs; prospective accuracy and public hosting pending |
 | Four agents in one LangGraph graph | Done | Forecast, Alert, Weather Report, Drift executed in a single graph |
-| Shared state persists in Forecast Ledger | Partial | SQLite persistence/replay verified; cloud state transport prepared but unconnected |
-| Forecast Agent hourly after ingestion | Partial | Runtime and gated hourly workflow implemented; real cloud schedule not enabled |
+| Shared state persists in Forecast Ledger | Done | Seven states seeded; restored history used by all four agents and new state verified in Hopsworks |
+| Forecast Agent hourly after ingestion | Partial | Manual current-data run verified with registered models and cloud readback; unattended schedule pending |
 | Fixed hazard rules across all metric groups | Done | All six groups checked; AQI/UV sources and other project conventions documented; boundaries tested |
 | Alerts for public, sensitive groups, outdoor workers | Done | Three audience messages generated; no claim of expert-validated alert usefulness |
 | Weather report daily and after a new alert | Done | Persisted daily/signature-change logic and grounded deterministic report implemented |
@@ -44,7 +44,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Forecast Ledger: time, metric, prediction | Done | 192 records in first run, including issue/target time, horizon, metric and model version |
 | LLM logs: prompt, response, latency, status | Done | Unconfigured/failure/success paths implemented; simulated failures logged separately |
 | Drift logs: time, metric, type, score, threshold, action | Done | Required fields retained; insufficient-data state explicit |
-| All required logs stored in Feature Store | Partial | Local logs complete; upload/read/restore adapters prepared, not authenticated |
+| All required logs stored in Feature Store | Partial | Historical forecast, LLM, failure, drift and decision records verified during bootstrap; all 216 manual-run events read back. Scheduled operation and hosted failure handling remain to be checked |
 | GitHub Actions hourly ingestion | Partial | Gated schedule/manual workflow prepared; disabled until account and source setup |
 | Free-hosted public Streamlit or Gradio dashboard | Pending | Public URL in README when deployed |
 | Dashboard shows 24-hour forecasts and weather report | Partial | All outputs and timestamps implemented; local AppTest passes; public deployment pending |

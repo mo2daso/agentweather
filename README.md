@@ -17,7 +17,9 @@ The project uses historical weather and air-quality data to train models and pro
 
 The local system trains Ridge, SARIMAX and PyTorch LSTM models, compares them with a daily-repeat baseline, and produces all 24 future hourly targets. A four-node LangGraph pipeline saves forecasts, alerts, reports and drift checks in a persistent ledger. The Streamlit dashboard includes EDA, agent activity, monitoring and SHAP candidate explanations.
 
-The development archive contains 26,304 hourly records from 2023-2025. A frozen evaluation uses a separately collected January-June 2026 period. The local pipeline also produces forecasts from newly retrieved Faisalabad inputs; [the current-data check](docs/CURRENT_DATA.md) records what was verified. Results are experimental and use modelled weather/air-quality series. Hopsworks connection, authenticated LLM checks, public hosting and live accuracy evaluation remain unfinished. A dashboard-only checkout uses the included historical snapshot.
+The development archive contains 26,304 hourly records from 2023–2025. A separate January–June 2026 archive was used for evaluation. The historical tables and trained model bundle are stored in Hopsworks. On 25 December, a manual run restored the agent history, generated the next 24 hours and published the results. The dashboard can show this cloud feed or the included historical example. Public hosting and unattended hourly updates are pending.
+
+![Faisalabad forecast dashboard during the verified 25 December run](docs/dashboard_preview.png)
 
 - [EDA notebook with plots and explanations](notebooks/01_faisalabad_eda.ipynb)
 - [Findings and data decisions](docs/EDA.md)

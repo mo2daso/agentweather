@@ -54,10 +54,13 @@ def main():
         if args.sync_cloud:
             from .cloud import sync
             features, _ = features_for(observations, fill_hours=2)
-            sync(ledger, observations, features)
+            sync(ledger, observations, features, run_id=state["run_id"])
             state["cloud_status"] = "sync_succeeded"
         # Do not mix older historical/demo calls into the current run's panels.
         snapshot = {"state": state, "events": [event for event in ledger.events(limit=5000) if event.get("run_id") == state["run_id"]]}
+        if args.sync_cloud and args.live:
+            from .cloud import publish_dashboard
+            publish_dashboard(snapshot)
         write_json(ROOT / "data/dashboard/latest.json", snapshot)
         if not args.live:
             write_json(ROOT / "dashboard_data/retrospective.json", snapshot)

@@ -11,11 +11,17 @@ from agentweather.presentation import LABELS, feature_label, public_drift, snaps
 
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="AgentWeather · Faisalabad", page_icon="🌤️", layout="wide")
-st.title("AgentWeather")
-st.caption("Faisalabad, Pakistan · Weather and US air quality")
+st.html((ROOT / ".streamlit/forecast-style.html").read_text(encoding="utf-8-sig"))
+st.html('<header class="aw-mast"><span class="aw-brand">AgentWeather</span><span class="aw-location">Faisalabad · Pakistan</span></header>')
 
 
-@st.cache_data(ttl=60)
+@st.cache_resource(ttl=1800)
+def dashboard_files(project_name, host):
+    from agentweather.cloud import project
+    return project().get_dataset_api()
+
+
+@st.cache_data(ttl=60, show_spinner=False)
 def snapshot(override="", modification_time=0):
     if override:
         return json.loads(Path(override).read_text(encoding="utf-8"))
@@ -27,8 +33,9 @@ def snapshot(override="", modification_time=0):
         if name in secrets:
             os.environ[name] = str(secrets[name])
     if os.getenv("HOPSWORKS_PROJECT") and os.getenv("HOPSWORKS_API_KEY"):
-        from agentweather.cloud import read_dashboard
-        return read_dashboard()
+        from agentweather.cloud import read_published_dashboard
+        files = dashboard_files(os.environ["HOPSWORKS_PROJECT"], os.getenv("HOPSWORKS_HOST"))
+        return read_published_dashboard(files)
     path = ROOT / "data/dashboard/latest.json"
     if not path.exists():
         path = ROOT / "dashboard_data/retrospective.json"
@@ -59,7 +66,7 @@ def render_dashboard():
     else:
         st.warning(message)
     update_path = ROOT/"data/dashboard/update_status.json"
-    if not override and update_path.exists():
+    if not override and state.get("cloud_status") not in ("read_from_feature_store", "published_from_feature_store") and update_path.exists():
         update = json.loads(update_path.read_text(encoding="utf-8"))
         if update["status"] == "failed" and pd.Timestamp(update["time"]) >= pd.Timestamp(state["created_at"]):
             st.warning("The latest update failed. Showing the last saved forecast with its original dates.")
@@ -70,8 +77,24 @@ def render_dashboard():
     data = data.set_index("Pakistan time")
     cutoff = pd.Timestamp(rows[0]["issue_time"]).tz_convert("Asia/Karachi")
     created = pd.Timestamp(state["created_at"]).tz_convert("Asia/Karachi")
-    st.caption(f"Inputs through {cutoff:%d %b %Y, %H:%M} PKT · Calculated {created:%d %b %Y, %H:%M} PKT")
-    st.caption(f"Forecast period: {data.index[0]:%d %b %Y, %H:%M} to {data.index[-1]:%d %b %Y, %H:%M} PKT")
+    first_time, last_time = data.index[0], data.index[-1]
+    temperatures = data["temperature_2m"]
+    low, high = temperatures.min(), temperatures.max()
+    span = high - low
+    bars = "".join(
+        f'<span title="{hour:%d %b %H:%M} PKT · {temp:.1f} °C" style="height:{15 + 85 * (temp-low)/span if span else 50:.1f}%"></span>'
+        for hour, temp in temperatures.items()
+    )
+    st.html(f"""
+      <section class="aw-outlook" aria-label="Faisalabad forecast">
+        <div><p class="aw-time">{first_time:%a, %d %b %Y} · 24-hour outlook</p>
+          <h1>Faisalabad</h1><p>First forecast hour · {first_time:%H:%M} PKT<br>
+          <strong>{temperatures.iloc[0]:.1f} °C</strong> · {data['relative_humidity_2m'].iloc[0]:.0f}% humidity</p></div>
+        <div class="aw-profile"><p>Hourly temperature · <strong>{low:.1f}–{high:.1f} °C</strong></p>
+          <div class="aw-bars" aria-hidden="true">{bars}</div>
+          <div class="aw-axis"><span>{first_time:%d %b, %H:%M}</span><span>{last_time:%d %b, %H:%M} PKT</span></div></div>
+      </section>""")
+    st.caption(f"Inputs through {cutoff:%d %b, %H:%M} PKT · Calculated {created:%d %b, %H:%M} PKT")
 
     cards = [("us_aqi", "Highest US AQI", "Higher index values mean poorer air quality. This is a model estimate, not a station reading."),
              ("temperature_2m", "Highest temperature", "The highest predicted temperature among these 24 hours."),
@@ -90,7 +113,9 @@ def render_dashboard():
     display["rain_probability"] *= 100
     with tabs[0]:
         st.subheader("Hourly forecast")
-        st.write(state["report"].replace(rows[0]["issue_time"], f"{cutoff:%d %b %Y, %H:%M} PKT"))
+        report_issue = state.get("report_issue_time") or rows[0]["issue_time"]
+        report_local = pd.Timestamp(report_issue).tz_convert("Asia/Karachi")
+        st.write(state["report"].replace(report_issue, f"{report_local:%d %b %Y, %H:%M} PKT"))
         if state.get("report_status") == "reused_daily_report":
             report_time = state.get("report_issue_time")
             st.caption("This is the saved daily report. Hourly charts below use the latest forecast." + (f" Report inputs: {pd.Timestamp(report_time).tz_convert('Asia/Karachi'):%d %b %Y, %H:%M} PKT." if report_time else ""))
@@ -122,7 +147,16 @@ def render_dashboard():
             st.altair_chart(chart.properties(height=200), width="stretch")
             if key == "wind_direction_10m":
                 st.caption("Wind direction is measured clockwise from north. 0° and 360° both mean north.")
-        with st.expander("View the 24 hourly values"):
+        with st.expander("Look up a forecast hour"):
+            hour = st.selectbox("Forecast hour in Pakistan time", list(display.index),
+                                format_func=lambda t: t.strftime("%a %d %b, %H:%M PKT"), key="hour_lookup")
+            values = display.loc[hour]
+            st.table(pd.DataFrame({"Measure": list(LABELS.values()),
+                                   "Forecast": [f"{values[key]:.1f}" for key in LABELS]}).set_index("Measure"))
+        with st.expander("View or download all 24 hours"):
+            csv = display.rename(columns=LABELS).round(2).to_csv(index_label="Target time (PKT)")
+            st.download_button("Download hourly CSV", csv, file_name=f"faisalabad-{cutoff:%Y%m%d-%H%M}-PKT.csv",
+                               mime="text/csv", key="forecast_csv")
             st.dataframe(display.rename(columns=LABELS).round(2), width="stretch")
 
     with tabs[1]:
@@ -192,7 +226,9 @@ def render_dashboard():
     with tabs[5]:
         st.write("Training weather comes from ERA5 reanalysis via Open-Meteo. Historical US AQI, particles and UV come from archived CAMS model output. Current runs use recently retrieved provider model estimates. These sources are not independent Faisalabad station observations.")
         st.write("US AQI uses the US index, not a 1-5 category. AQI/UV rule categories reference AirNow and US EPA; other thresholds are documented project conventions.")
-        if state.get("cloud_status") == "read_from_feature_store":
+        if state.get("cloud_status") == "published_from_feature_store":
+            st.write("This forecast was published from the Hopsworks Feature Store.")
+        elif state.get("cloud_status") == "read_from_feature_store":
             st.write("This forecast was loaded from the Hopsworks Feature Store.")
         else:
             st.write("This dashboard is displaying a saved forecast snapshot.")

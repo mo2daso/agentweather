@@ -5,10 +5,17 @@ import os
 import shutil
 import tempfile
 from pathlib import Path
+from functools import lru_cache
 
 import pandas as pd
 
 from .common import ROOT, configured, now_utc, artifact_path
+
+
+@lru_cache(maxsize=1)
+def _process_certificates():
+    # Concurrent dashboard and ingestion processes have independent client lifetimes.
+    return tempfile.TemporaryDirectory(prefix="agentweather-hops-")
 
 
 def project():
@@ -18,6 +25,7 @@ def project():
     options = {"project": os.environ["HOPSWORKS_PROJECT"], "api_key_value": os.environ["HOPSWORKS_API_KEY"]}
     if configured("HOPSWORKS_HOST"):
         options["host"] = os.environ["HOPSWORKS_HOST"]
+    options["cert_folder"] = os.getenv("HOPSWORKS_CERT_FOLDER") or _process_certificates().name
     return hopsworks.login(**options)
 
 
@@ -42,7 +50,7 @@ def frame_table(frame, available_at=None, source_kind="ERA5_and_CAMS_archive"):
     return table.reset_index(drop=True)
 
 
-def sync(ledger, observations, features):
+def sync(ledger, observations, features, run_id=None):
     fs = project().get_feature_store()
     source_kind = observations.attrs.get("source_kind", "ERA5_and_CAMS_archive")
     upload_table(fs, "raw", frame_table(observations, source_kind=source_kind))
@@ -53,22 +61,39 @@ def sync(ledger, observations, features):
         from .data import encoded_observations
         labels = encoded_observations(observations)
         upload_table(fs, "labels", frame_table(labels, source_kind=source_kind))
-    mapping = {"forecast": "forecasts", "llm_call": "agent_calls", "failure": "failures", "drift": "drift", "decision": "decisions"}
-    for kind, name in mapping.items():
-        records = ledger.events(kind, limit=100000)
-        if records:
-            table = pd.DataFrame([{"record_id": event["id"], "event_time": int(pd.Timestamp(event["time"]).value//1_000_000),
-                                   "payload": json.dumps(event, allow_nan=False)} for event in records])
-            upload_table(fs, name, table)
-    # Persist shared graph state as part of the Forecast Ledger feature group.
+    sync_ledger(fs, ledger, run_id)
+
+
+def sync_ledger(fs, ledger, run_id=None):
+    """Publish the complete event history at bootstrap, or one completed run."""
     with ledger.connect() as connection:
-        states = connection.execute("SELECT run_id,payload FROM states").fetchall()
+        if run_id is None:
+            events = connection.execute("SELECT id,time,kind,payload FROM events").fetchall()
+            states = connection.execute("SELECT run_id,payload FROM states").fetchall()
+        else:
+            events = connection.execute(
+                "SELECT id,time,kind,payload FROM events WHERE json_extract(payload,'$.run_id')=?", (run_id,)
+            ).fetchall()
+            states = connection.execute("SELECT run_id,payload FROM states WHERE run_id=?", (run_id,)).fetchall()
+
+    rows = []
+    for key, time, kind, payload in events:
+        event = {"id": key, "time": time, "kind": kind, **json.loads(payload)}
+        rows.append({"kind": kind, "record_id": key, "event_time": pd.Timestamp(time).value // 1_000_000,
+                     "payload": json.dumps(event, allow_nan=False)})
+    if rows:
+        table = pd.DataFrame(rows)
+        mapping = {"forecast": "forecasts", "llm_call": "agent_calls", "failure": "failures",
+                   "drift": "drift", "decision": "decisions"}
+        for kind, name in mapping.items():
+            upload_table(fs, name, table.loc[table.kind == kind].drop(columns="kind"))
+        upload_table(fs, "agent_events", table.drop(columns="kind"))
+    # A visible state points to a run whose event writes have already completed.
     if states:
-        upload_table(fs, "states", pd.DataFrame([{"record_id": key, "event_time": int(pd.Timestamp(json.loads(value)["created_at"]).value//1_000_000), "payload": value} for key, value in states]))
-    events = ledger.events(limit=20000)
-    if events:
-        upload_table(fs, "agent_events", pd.DataFrame([{"record_id": event["id"], "event_time": int(pd.Timestamp(event["time"]).value//1_000_000),
-                                                       "payload": json.dumps(event, allow_nan=False)} for event in events]))
+        upload_table(fs, "states", pd.DataFrame([
+            {"record_id": key, "event_time": pd.Timestamp(json.loads(value)["created_at"]).value // 1_000_000,
+             "payload": value} for key, value in states
+        ]))
 
 
 def restore_ledger(ledger):
@@ -165,15 +190,59 @@ def read_training_tables():
 
 def read_dashboard():
     fs = project().get_feature_store()
-    states = fs.get_feature_group("agentweather_states", version=1).read()
-    if states.empty:
+    group = fs.get_feature_group("agentweather_states", version=1)
+    since = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=2)).value // 1_000_000
+    recent = group.read(start_time=since)
+    candidates = [json.loads(value) for value in recent["payload"]]
+    if not any(state["mode"] == "experimental_live_model_estimates" for state in candidates):
+        candidates = [json.loads(value) for value in group.read()["payload"]]
+    if not candidates:
         raise ValueError("The Feature Store has no forecast runs yet")
     def priority(state):
         return (state["mode"] == "experimental_live_model_estimates",
                 pd.Timestamp(state["forecasts"][0]["issue_time"]), pd.Timestamp(state["created_at"]))
-    state = max((json.loads(value) for value in states["payload"]), key=priority)
+    state = max(candidates, key=priority)
     state["cloud_status"] = "read_from_feature_store"
-    table = fs.get_feature_group("agentweather_agent_events", version=1).read()
+    start = pd.Timestamp(state["created_at"]).value // 1_000_000
+    table = fs.get_feature_group("agentweather_agent_events", version=1).read(start_time=start)
     records = (json.loads(value) for value in table.sort_values("event_time")["payload"])
     events = [event for event in records if event.get("run_id") == state["run_id"]]
     return {"state": state, "events": events}
+
+
+DASHBOARD_FOLDER = "Resources/agentweather_dashboard"
+
+
+def publish_dashboard(snapshot):
+    """Publish a small dashboard copy after its Feature Store writes succeed."""
+    state = snapshot["state"]
+    if state["mode"] != "experimental_live_model_estimates":
+        return
+    from .presentation import validate_forecast
+    validate_forecast(state["forecasts"])
+    files = project().get_dataset_api()
+    if not files.exists(DASHBOARD_FOLDER):
+        files.mkdir(DASHBOARD_FOLDER)
+    latest = DASHBOARD_FOLDER + "/latest.json"
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder)/"latest.json"
+        if files.exists(latest):
+            previous = json.loads(Path(files.download(latest, local_path=str(path))).read_text(encoding="utf-8"))
+            def issued(value):
+                return (pd.Timestamp(value["forecasts"][0]["issue_time"]), pd.Timestamp(value["created_at"]))
+            if issued(previous["state"]) > issued(state):
+                return
+        path.write_text(json.dumps(snapshot, allow_nan=False), encoding="utf-8")
+        files.upload(str(path), DASHBOARD_FOLDER, overwrite=True)
+
+
+def read_published_dashboard(files):
+    """Read the small published view; older installations can read the ledger directly."""
+    latest = DASHBOARD_FOLDER + "/latest.json"
+    if not files.exists(latest):
+        return read_dashboard()
+    with tempfile.TemporaryDirectory() as folder:
+        local = files.download(latest, local_path=str(Path(folder)/"forecast.json"))
+        payload = json.loads(Path(local).read_text(encoding="utf-8"))
+    payload["state"]["cloud_status"] = "published_from_feature_store"
+    return payload

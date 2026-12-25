@@ -1,4 +1,5 @@
 name: Train experimental models
+run-name: ${{ inputs.request_source == 'drift' && format('Retrain for drift {0}', inputs.drift_state) || 'Daily Faisalabad model evaluation' }}
 on:
   schedule:
     - cron: '17 0 * * *'
@@ -8,8 +9,12 @@ on:
         description: 'manual or drift'
         default: manual
         required: true
+      drift_state:
+        description: 'Forecast Ledger request ID for drift runs'
+        required: false
 permissions:
   contents: read
+  issues: write
 concurrency:
   group: agentweather-train
   cancel-in-progress: false
@@ -35,11 +40,55 @@ jobs:
             requirements-eda.txt
       - run: python -m pip install -r requirements-cloud.txt
       - run: python -m pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
-      - name: Download incumbent selections
-        run: python -m agentweather.sync --download-models
-      - name: Reproduce documented archive
-        run: python scripts/audit_history.py --download
-      - name: Read verified feature-store training tables and train
-        run: python -m agentweather.train --feature-store
-      - name: Register only validation improvements
-        run: python -m agentweather.sync --register-models
+      - name: Notify the assigned maintainer about the recorded drift
+        if: inputs.request_source == 'drift'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRIFT_STATE: ${{ inputs.drift_state }}
+          DRIFT_ASSIGNEE: ${{ vars.DRIFT_ASSIGNEE || github.repository_owner }}
+        run: python -m agentweather.drift_delivery notify
+      - name: Restore verified incumbent models
+        id: incumbent
+        shell: python
+        env:
+          PYTHONPATH: .
+        run: |
+          import os
+          from agentweather.cloud import download_models
+          version = download_models()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"version={version}", file=output)
+      - name: Append completed weather and air quality archive days
+        run: python -m agentweather.training_archive
+      - name: Train and compare with the live models on paired hours
+        run: python -m agentweather.train --operational
+      - name: Save the validation evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-comparison
+          path: |
+            logs/training-comparison.json
+            docs/model_comparison/scores.csv
+          if-no-files-found: error
+      - name: Publish only qualifying model changes
+        env:
+          INCUMBENT_VERSION: ${{ steps.incumbent.outputs.version }}
+          PYTHONPATH: .
+        shell: python
+        run: |
+          import json, os
+          from pathlib import Path
+          from agentweather.cloud import register_models, download_models
+          before = int(os.environ["INCUMBENT_VERSION"])
+          report = json.loads(Path("logs/training-comparison.json").read_text())
+          versions = register_models(expected_version=before)
+          if versions and download_models(verify_only=True) != versions[0]:
+              raise RuntimeError("Registry readback did not match the published version")
+          text = f"Registry {before} → {versions[0] if versions else before}\n\n"
+          for decision in report["decisions"]:
+              score = decision["comparison"]["confirmation"]
+              text += (f"- {decision['metric']}: {decision['action']}, confirmation RMSE "
+                       f"{score['incumbent']['rmse']:.4f} incumbent, {score['candidate']['rmse']:.4f} challenger\n")
+          print(text)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print(text, file=summary)

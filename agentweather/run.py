@@ -80,6 +80,9 @@ def main():
         github_output = os.getenv("GITHUB_OUTPUT")
         if github_output:
             with open(github_output, "a", encoding="utf-8") as handle:
+                requests = [r for r in ledger.events("training_request") if r.get("mode") == mode]
+                if requests and pd.Timestamp.now(tz="UTC") - pd.Timestamp(requests[0]["time"]) < pd.Timedelta(hours=24):
+                    print("drift_state=" + requests[0]["run_id"], file=handle)
                 handle.write(f"request_training={str(state['request_training']).lower()}\n")
         print(json.dumps({"mode": mode, "forecast_hours": len(state["forecasts"]), "alerts": len(state["alerts"]),
                           "request_training": state["request_training"], "cloud_status": state["cloud_status"]}))

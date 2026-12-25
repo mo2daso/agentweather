@@ -58,3 +58,19 @@ class FlowRidge:
         with threadpool_limits(limits=1):
             xy = self.regression.predict(features)
         return np.rad2deg(np.arctan2(xy[:,0],xy[:,1])) % 360
+
+class WindTrajectory:
+    """Forecast 24 horizontal wind vectors, then recover their compass bearings."""
+
+    def fit(self, features, directions, speeds):
+        angles = np.deg2rad(directions)
+        components = np.concatenate([speeds * np.sin(angles), speeds * np.cos(angles)], axis=1)
+        self.regression = make_pipeline(StandardScaler(), Ridge(alpha=100))
+        with threadpool_limits(limits=1):
+            self.regression.fit(features, components)
+        return self
+
+    def predict(self, features):
+        with threadpool_limits(limits=1):
+            east, north = np.split(self.regression.predict(features), 2, axis=1)
+        return np.rad2deg(np.arctan2(east, north)) % 360

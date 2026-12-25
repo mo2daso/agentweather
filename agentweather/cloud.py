@@ -117,11 +117,15 @@ def export_bundle(bundle):
         source = artifact_path(relative)
         destination = bundle/source.relative_to(ROOT/"models")
         shutil.copytree(source, destination)
+        if (source / "transport.json").exists():
+            transport = json.loads((source / "transport.json").read_text())
+            if hashlib.sha256((source / "models.joblib").read_bytes()).hexdigest() == transport["portable_sha256"]:
+                continue
         transport = portable_copy(source/"models.joblib", destination/"models.joblib")
         write_json(destination/"transport.json", transport)
 
 
-def register_models(prepared=None):
+def register_models(prepared=None, expected_version=None):
     manifest = ROOT / "models/registry/current.json"
     registry = json.loads(manifest.read_text())
     if not any(decision["action"] == "accept" for decision in registry["decisions"]) and not prepared:
@@ -137,6 +141,11 @@ def register_models(prepared=None):
         else:
             bundle = Path(temporary)/"bundle"
             export_bundle(bundle)
+        verify_bundle(bundle)
+        if expected_version is not None:
+            versions = remote.get_models("agentweather_experiment")
+            if max(v.version for v in versions) != expected_version:
+                raise RuntimeError("Incumbent changed during training; repeat the paired evaluation")
         model = remote.python.create_model(name="agentweather_experiment", description="Validation-selected offline bundle", metrics={"horizon_hours": 24})
         model.save(str(bundle))
         return [model.version]

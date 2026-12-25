@@ -81,29 +81,49 @@ def main():
     parser.add_argument("--epochs", type=int, default=8)
     parser.add_argument("--resume-artifact", type=Path, help="Resume evaluation after interrupted reporting; source/schema must match")
     parser.add_argument("--feature-store", action="store_true", help="Train using verified Hopsworks raw and feature tables")
+    parser.add_argument("--operational", action="store_true", help="Train from the growing archive and compare directly with deployed weights")
     args = parser.parse_args()
     if args.epochs < 1:
         parser.error("Epoch count must be positive")
-    frame, fingerprint = load_history()
-    features, _ = features_for(frame)
-    targets = horizon_targets(frame)
-    if args.feature_store:
+    if args.operational:
         from .common import load_environment
         from .cloud import read_training_tables
         load_environment()
-        stored_raw, stored_features, stored_labels = read_training_tables()
-        stored_raw = stored_raw.reindex(frame.index)
-        pd.testing.assert_frame_equal(stored_raw, frame, check_dtype=False, check_names=False, check_freq=False)
-        stored_features = stored_features.reindex(frame.index)[list(features.columns)]
-        pd.testing.assert_frame_equal(stored_features, features, check_dtype=False, check_names=False, check_freq=False)
-        frame, features = stored_raw, stored_features
+        frame, features, labels = read_training_tables()
+        expected_index = pd.date_range(frame.index[0], frame.index[-1], freq="h")
+        if not frame.index.as_unit("ns").equals(expected_index.as_unit("ns")):
+            raise ValueError("Training requires consecutive archive timestamps")
+        expected_features, _ = features_for(frame)
+        features = features[list(expected_features.columns)]
+        pd.testing.assert_frame_equal(features, expected_features, check_dtype=False, check_names=False, check_freq=False)
         expected = encoded_observations(frame)
-        labels = stored_labels.reindex(index=expected.index, columns=expected.columns)
+        labels = labels[list(expected.columns)]
         pd.testing.assert_frame_equal(labels, expected, check_dtype=False, check_names=False, check_freq=False)
+        fingerprint = hashlib.sha256(pd.util.hash_pandas_object(frame, index=True).values.tobytes()).hexdigest()
         targets = np.stack([labels.shift(-h).to_numpy() for h in range(1, 25)], axis=1)
+    else:
+        frame, fingerprint = load_history()
+        features, _ = features_for(frame)
+        targets = horizon_targets(frame)
+        if args.feature_store:
+            from .common import load_environment
+            from .cloud import read_training_tables
+            load_environment()
+            stored_raw, stored_features, stored_labels = read_training_tables()
+            stored_raw = stored_raw.reindex(frame.index)
+            pd.testing.assert_frame_equal(stored_raw, frame, check_dtype=False, check_names=False, check_freq=False)
+            stored_features = stored_features.reindex(frame.index)[list(features.columns)]
+            pd.testing.assert_frame_equal(stored_features, features, check_dtype=False, check_names=False, check_freq=False)
+            frame, features = stored_raw, stored_features
+            expected = encoded_observations(frame)
+            labels = stored_labels.reindex(index=expected.index, columns=expected.columns)
+            pd.testing.assert_frame_equal(labels, expected, check_dtype=False, check_names=False, check_freq=False)
+            targets = np.stack([labels.shift(-h).to_numpy() for h in range(1, 25)], axis=1)
     sequences = sequence_array(features)
     ready = np.isfinite(sequences).all(axis=(1, 2)) & np.isfinite(targets).all(axis=(1, 2)) & features.notna().all(axis=1).to_numpy()
     boundary = pd.Timestamp("2025-01-01", tz="UTC")
+    if args.operational:
+        boundary = frame.index[-1].normalize() - pd.Timedelta(days=180)
     train = np.flatnonzero(ready & ((frame.index+pd.Timedelta(hours=24)) < boundary))
     validation = np.flatnonzero(ready & (frame.index >= boundary))
     if not len(train) or not len(validation):
@@ -135,7 +155,8 @@ def main():
     # Preserve the earlier rain improvement at +24h rather than silently replacing it.
     from scripts.rain_probability import CONFIGS, RainProbabilityModel, chronological_blocks
     rain_labels = pd.Series(targets[:, -1, 8], index=frame.index)
-    rain_blocks = chronological_blocks(frame.index, rain_labels, "2024-07-01", "2025-01-01", "2026-01-01")
+    rain_blocks = chronological_blocks(frame.index, rain_labels, str((boundary - pd.DateOffset(months=6)).date()),
+                                      str(boundary.date()), str((frame.index[-1] + pd.Timedelta(days=1)).date()))
     feature_ready = features.notna().all(axis=1).to_numpy()
     rain_fit, rain_calibration = rain_blocks["fit"] & feature_ready, rain_blocks["calibration"] & feature_ready
     rain = RainProbabilityModel(CONFIGS["weather_logistic"]).fit(features.loc[rain_fit], rain_labels.loc[rain_fit],
@@ -158,6 +179,10 @@ def main():
     wind_predictions = predictions["ridge"].copy()
     wind_predictions[:, -1, 6] = flow.predict(wind_features.iloc[validation])
     rows += [row for row in scores(actual, wind_predictions, "ridge_wind_flow") if row["metric"] == "wind_direction_10m" and row["horizon"] == 24]
+    if args.operational:
+        from .wind import WindTrajectory
+        wind_actual = decode(targets[train])
+        artifact["wind_trajectory"] = WindTrajectory().fit(wind_features.iloc[train], wind_actual[:, :, 6], wind_actual[:, :, 5])
     artifact_path = directory / "models.joblib"
     joblib.dump(artifact, artifact_path)
     restored = joblib.load(artifact_path)
@@ -173,7 +198,11 @@ def main():
                            "lstm_hidden": 32, "lstm_sequence_hours": 24, "lstm_outputs": [24, 9], "lstm_batch": 256, "lstm_lr": .003,
                            "lstm_seed": 42, "lstm_epochs": args.epochs, "lstm_loss": "standardized MSE plus unweighted binary cross entropy", "gradient_clip": 1},
               "limitations": ["2025 was explored; no independent final-test claim", "Archive availability assumed at issue time", "Rain probability from Gaussian SARIMAX and bounded Ridge is not calibrated", "No live deployment promotion"]}
-    registry = register(report, directory)
+    if args.operational:
+        from .promotion import select_live
+        registry = select_live(report, directory, frame, features, sequences, validation, actual, restored)
+    else:
+        registry = register(report, directory)
     report["registry"] = registry
     write_json(directory / "metadata.json", report)
     write_json(ROOT / "docs/model_comparison/report.json", report)

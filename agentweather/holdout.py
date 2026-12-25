@@ -18,6 +18,28 @@ from .models import ridge_predict, statistical_predict, lstm_predict
 from .train import scores
 
 
+def family_predictions_for(saved, frame, features, seq, positions):
+    x, index = features.iloc[positions], frame.index[positions]
+    family_predictions = {"seasonal_naive": seasonal_naive(frame, positions), "ridge": ridge_predict(saved["ridge"], x),
+                          "sarimax": statistical_predict(saved["sarimax"], index, encoded_observations(frame).to_numpy()[positions]),
+                          "lstm": lstm_predict(saved["lstm"], seq[positions])}
+    if "rain_24h" in saved:
+        family_predictions["ridge_rain_logistic"] = family_predictions["ridge"].copy()
+        family_predictions["ridge_rain_logistic"][:, -1, -1] = saved["rain_24h"].predict_proba(x)[:, 1]
+    if "rain_tree_24h" in saved:
+        family_predictions["ridge_rain_trees"] = family_predictions["ridge"].copy()
+        family_predictions["ridge_rain_trees"][:, -1, -1] = saved["rain_tree_24h"].predict(x)
+    if "wind_flow_24h" in saved:
+        from .wind import flow_features
+        family_predictions["ridge_wind_flow"] = family_predictions["ridge"].copy()
+        family_predictions["ridge_wind_flow"][:, -1, 6] = saved["wind_flow_24h"].predict(flow_features(features).iloc[positions])
+    if "wind_trajectory" in saved:
+        from .wind import flow_features
+        family_predictions["ridge_wind_trajectory"] = family_predictions["ridge"].copy()
+        family_predictions["ridge_wind_trajectory"][:, :, 6] = saved["wind_trajectory"].predict(flow_features(features).iloc[positions])
+    return family_predictions
+
+
 def freeze(reproduce=False):
     path = ROOT / "models/registry/current.json"
     if reproduce and (ROOT / "docs/final_holdout/registry.json").exists():
@@ -73,25 +95,12 @@ def main():
     ready = (frame.index >= pd.Timestamp("2026-01-01", tz="UTC")) & np.isfinite(targets).all(axis=(1, 2))
     positions = np.flatnonzero(ready)
     actual = decode(targets[positions])
-    x, index = features.iloc[positions], frame.index[positions]
     # Frozen per-output selections may refer to different immutable experiments.
     selected = np.empty_like(actual)
     predictions, all_scores = {}, []
     for relative in frozen["artifacts"]:
         saved = joblib.load(artifact_path(relative)/"models.joblib")
-        family_predictions = {"seasonal_naive": seasonal_naive(frame, positions), "ridge": ridge_predict(saved["ridge"], x),
-                              "sarimax": statistical_predict(saved["sarimax"], index, encoded_observations(frame).to_numpy()[positions]),
-                              "lstm": lstm_predict(saved["lstm"], seq[positions])}
-        if "rain_24h" in saved:
-            family_predictions["ridge_rain_logistic"] = family_predictions["ridge"].copy()
-            family_predictions["ridge_rain_logistic"][:, -1, -1] = saved["rain_24h"].predict_proba(x)[:, 1]
-        if "rain_tree_24h" in saved:
-            family_predictions["ridge_rain_trees"] = family_predictions["ridge"].copy()
-            family_predictions["ridge_rain_trees"][:, -1, -1] = saved["rain_tree_24h"].predict(x)
-        if "wind_flow_24h" in saved:
-            from .wind import flow_features
-            family_predictions["ridge_wind_flow"] = family_predictions["ridge"].copy()
-            family_predictions["ridge_wind_flow"][:, -1, 6] = saved["wind_flow_24h"].predict(flow_features(features).iloc[positions])
+        family_predictions = family_predictions_for(saved, frame, features, seq, positions)
         for metric, selection in registry["selections"].items():
             if selection["artifact"] == relative:
                 col = METRICS.index(metric)

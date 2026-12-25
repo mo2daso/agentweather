@@ -106,12 +106,8 @@ jobs:
           print(report)
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
               print(report, file=summary)
-      - name: Request extra training after drift
-        if: steps.agents.outputs.request_training == 'true' && vars.ENABLE_AUTOMATION == 'true'
-        run: gh workflow run train.yml -f request_source=drift
-      - name: Notify the project maintainer of a drift request
-        if: steps.agents.outputs.request_training == 'true' && vars.ENABLE_AUTOMATION == 'true' && vars.DRIFT_ASSIGNEE != ''
+      - name: Dispatch pending drift retraining
+        if: steps.agents.outputs.drift_state != '' && vars.ENABLE_AUTOMATION == 'true'
         env:
-          ASSIGNEE: ${{ vars.DRIFT_ASSIGNEE }}
-        run: |
-          gh issue create --assignee "$ASSIGNEE" --title "AgentWeather drift review requested" --body "Inspect the drift metrics in the dashboard and the training request from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          DRIFT_STATE: ${{ steps.agents.outputs.drift_state }}
+        run: python -m agentweather.drift_delivery dispatch

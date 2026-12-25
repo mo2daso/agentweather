@@ -1,0 +1,111 @@
+"""Evaluate a retrained model against the exact live configuration on paired hours."""
+import json
+
+import joblib
+import numpy as np
+import pandas as pd
+
+from .common import ROOT, artifact_path, now_utc, write_json
+from .data import METRICS
+
+
+def evaluate(metric, prediction, actual, speed):
+    if not np.isfinite(prediction).all():
+        raise ValueError(f"Invalid {metric} candidate")
+    error = prediction - actual
+    if metric == "wind_direction_10m":
+        error = np.where(speed >= .5, (error + 180) % 360 - 180, np.nan)
+    return {"rmse": float(np.sqrt(np.nanmean(error**2))),
+            "mae": float(np.nanmean(abs(error))),
+            "rmse_24h": float(np.sqrt(np.nanmean(error[:, -1]**2)))}
+
+
+def improves(candidate, incumbent, baseline):
+    return (candidate["rmse"] < .99 * incumbent["rmse"]
+            and candidate["rmse"] < baseline["rmse"]
+            and candidate["mae"] <= incumbent["mae"]
+            and candidate["rmse_24h"] <= incumbent["rmse_24h"])
+
+
+def selected_values(selection, families, column):
+    values = families[selection["family"]][:, :, column].copy()
+    daily = families["seasonal_naive"][:, :, column]
+    weight = selection.get("daily_repeat_weight", 0)
+    if weight:
+        values = (1 - weight) * values + weight * daily
+    for horizon in selection.get("daily_repeat_horizons", {}):
+        i = int(horizon) - 1
+        values[:, i] = daily[:, i]
+    return values
+
+
+def select_live(report, directory, frame, features, seq, positions, actual, saved):
+    from .holdout import family_predictions_for
+    path = ROOT / "models/registry/current.json"
+    previous = json.loads(path.read_text())
+    blocks = frame.index[positions]
+    split = blocks[-1].normalize() - pd.Timedelta(days=89)
+    masks = {"selection": blocks + pd.Timedelta(hours=24) < split, "confirmation": blocks >= split}
+    if min(mask.sum() for mask in masks.values()) < 24 * 60:
+        raise ValueError("Insufficient complete hours in the two evaluation periods")
+    if pd.Timestamp(report["train_last_target"]) >= blocks[0]:
+        raise ValueError("Training labels overlap evaluation")
+    candidate_families = family_predictions_for(saved, frame, features, seq, positions)
+    relative = directory.relative_to(ROOT).as_posix()
+    selections, decisions = {}, []
+    for artifact in {s["artifact"] for s in previous["selections"].values()}:
+        old = joblib.load(artifact_path(artifact) / "models.joblib")
+        metadata = json.loads((artifact_path(artifact) / "metadata.json").read_text())
+        if pd.Timestamp(metadata["train_last_target"]) >= blocks[0]:
+            raise ValueError("Incumbent trained inside the comparison period")
+        deployed = family_predictions_for(old, frame, features, seq, positions)
+        for col, metric in enumerate(METRICS):
+            incumbent = previous["selections"][metric]
+            if incumbent["artifact"] != artifact:
+                continue
+            def score(selection, families, mask):
+                values = selected_values(selection, families, col)
+                return evaluate(metric, values[mask], actual[mask, :, col], actual[mask, :, 5])
+            options = ["ridge", "lstm", "sarimax"]
+            if metric == "rain_probability":
+                options += ["ridge_rain_trees", "ridge_rain_logistic"]
+            if metric == "wind_direction_10m":
+                options += ["ridge_wind_flow", "ridge_wind_trajectory"]
+            candidates = [{"family": family, "artifact": relative} for family in options]
+            if metric == "relative_humidity_2m":
+                candidates.append({"family": "ridge", "artifact": relative, "daily_repeat_weight": .30})
+            if metric == "uv_index" and incumbent.get("daily_repeat_horizons"):
+                candidates.append({"family": "ridge", "artifact": relative,
+                                   "daily_repeat_horizons": dict(incumbent["daily_repeat_horizons"])})
+            chosen = min(candidates, key=lambda s: score(s, candidate_families, masks["selection"])["rmse"])
+            evidence = {}
+            for name, mask in masks.items():
+                evidence[name] = {"candidate": score(chosen, candidate_families, mask),
+                                  "incumbent": score(incumbent, deployed, mask),
+                                  "baseline": score({"family": "seasonal_naive"}, deployed, mask)}
+            passed = all(improves(**record) for record in evidence.values())
+            if metric == "rain_probability":
+                wet_frequency = float(saved["reference_targets"][:, -1, col].mean())
+                for name, mask in masks.items():
+                    climate_brier = float(np.mean((actual[mask, :, col] - wet_frequency)**2))
+                    evidence[name]["training_frequency_brier"] = climate_brier
+                    passed = passed and evidence[name]["candidate"]["rmse"]**2 < climate_brier
+            if passed:
+                rmse = evidence["confirmation"]["candidate"]["rmse_24h"]
+                chosen.update(validation_rmse=rmse, loss=rmse**2 if metric == "rain_probability" else rmse)
+                if "daily_repeat_horizons" in chosen:
+                    daily = candidate_families["seasonal_naive"][:, :, col]
+                    for h in chosen["daily_repeat_horizons"]:
+                        diff = (daily - actual[:, :, col])[masks["confirmation"], int(h)-1]
+                        chosen["daily_repeat_horizons"][h] = float(np.sqrt(np.mean(diff**2)))
+            selections[metric] = chosen if passed else incumbent
+            decisions.append({"metric": metric, "candidate": chosen["family"], "action": "accept" if passed else "retain_incumbent",
+                              "comparison": evidence})
+    registry = {"updated_at": now_utc(), "status": previous["status"], "selections": selections,
+                "decisions": decisions, "input_sha256": report["input_sha256"],
+                "validation": "Two chronological blocks, paired with the live incumbent at all 24 leads",
+                "validation_first_issue": blocks[0].isoformat(), "confirmation_first_issue": split.isoformat(),
+                "validation_last_issue": blocks[-1].isoformat()}
+    write_json(path, registry)
+    write_json(ROOT / "logs/training-comparison.json", registry)
+    return registry

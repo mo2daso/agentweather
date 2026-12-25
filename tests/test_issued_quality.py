@@ -11,7 +11,7 @@ class IssuedForecastTests(unittest.TestCase):
         self.issue = pd.Timestamp("2026-12-01", tz="UTC")
         self.hours = pd.date_range(self.issue + pd.Timedelta(hours=1), periods=24, freq="h")
         observed = {"us_aqi": 120, "temperature_2m": 20, "precipitation": 0,
-                    "relative_humidity_2m": 60, "uv_index": 1, "wind_speed_10m": 3,
+                    "relative_humidity_2m": 60, "uv_index": 1, "wind_speed_10m": 3.0,
                     "wind_direction_10m": 1}
         self.raw = pd.DataFrame([dict(observed, source_kind="archive", event_time=h.value // 10**6,
                                       available_at=(h + pd.Timedelta(days=10)).value // 10**6)
@@ -35,9 +35,9 @@ class IssuedForecastTests(unittest.TestCase):
         self.assertAlmostEqual(rain["brier"], 0.04)
 
     def test_wind_wraparound_calm_hours_and_issue_time(self):
-        self.raw.loc[self.hours[0], "wind_speed_10m"] = 0.1
+        self.raw.loc[self.hours[2], "wind_speed_10m"] = 0.1
         self.state["source_manifest"][0]["retrieved_at"] = self.hours[1].isoformat()
         result = summarize([self.state, self.state], self.raw)
-        self.assertEqual(result["matched_pairs"], 22)
+        self.assertEqual(result["matched_pairs"], 21)
         first = result["by_horizon"][0]
-        self.assertEqual((first["horizon"], first["model_angular_mae"], first["provider_angular_mae"]), (3, 2, 1))
+        self.assertEqual((first["horizon"], first["model_angular_mae"], first["provider_angular_mae"]), (4, 2, 1))

@@ -10,7 +10,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Pakistani city and documented data sources | Done | Faisalabad; [dataset investigation](DATASET.md); Open-Meteo is among the mentor's expressly permitted dataset sources |
 | Python implementation | Done | Collection and audit scripts use Python 3.11+ |
 | Historical backfill | Done | All three archive groups passed exact readback in Hopsworks job 350348 |
-| Collect live weather and pollutant data hourly | Partial | [Current-data graph run](CURRENT_DATA.md) checked on 251 rows; immutable captures and freshness checks implemented; local hourly worker and browser rollover verified; hourly GitHub workflow enabled; first unattended update pending |
+| Collect live weather and pollutant data hourly | Done | [Current-data graph run](CURRENT_DATA.md) checked on 251 rows; immutable captures and freshness checks implemented; local hourly worker and browser rollover verified; hourly GitHub workflow enabled; Hopsworks scheduled execution 350618 started a GitHub run that published a new issue |
 | Fuse and time-align sources to one record per timestamp | Done | Historical and current sources joined on UTC timestamps; current integration check completed; provider estimates remain distinct from station readings |
 | Document and implement missing-data handling | Done | Bounded past-only filling for non-rain inputs, no target/rain filling, strict incomplete-window failure; [runtime policy](SYSTEM.md) and synthetic outage tests |
 | Time features: hour, day, month | Done | Shared local transformation used for historical and current normalized sources |
@@ -32,7 +32,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Forecast all six groups, including rain probability and wind direction | Partial | All 24 hourly outputs generated in historical and current-data runs; prospective accuracy and public hosting pending |
 | Four agents in one LangGraph graph | Done | Forecast, Alert, Weather Report, Drift executed in a single graph |
 | Shared state persists in Forecast Ledger | Done | Seven states seeded; restored history used by all four agents and new state verified in Hopsworks |
-| Forecast Agent hourly after ingestion | Partial | Manual current-data run verified with registered models and cloud readback; unattended schedule pending |
+| Forecast Agent hourly after ingestion | Done | Scheduled Hopsworks execution 350618 dispatched GitHub run 51811436790, which loaded the registered models and published all 24 hours |
 | Fixed hazard rules across all metric groups | Done | All six groups checked; AQI/UV sources and other project conventions documented; boundaries tested |
 | Alerts for public, sensitive groups, outdoor workers | Done | Three audience messages generated; no claim of expert-validated alert usefulness |
 | Weather report daily and after a new alert | Done | Persisted daily/signature-change logic and grounded deterministic report implemented |
@@ -44,14 +44,14 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Forecast Ledger: time, metric, prediction | Done | 192 records in first run, including issue/target time, horizon, metric and model version |
 | LLM logs: prompt, response, latency, status | Done | Unconfigured/failure/success paths implemented; simulated failures logged separately |
 | Drift logs: time, metric, type, score, threshold, action | Done | Required fields retained; insufficient-data state explicit |
-| All required logs stored in Feature Store | Partial | Historical forecast, LLM, failure, drift and decision records verified during bootstrap; all 216 manual-run events read back. Scheduled operation and hosted failure handling remain to be checked |
-| GitHub Actions hourly ingestion | Partial | Workflow active on main; hourly forecast gate enabled. Zero scheduled events since activation as of 25 Dec 2026 at 19:44 PKT |
+| All required logs stored in Feature Store | Partial | Historical forecast, LLM, failure, drift and decision records verified during bootstrap; all 216 manual-run events read back. Scheduled agent decisions passed dashboard readback. Hosted failure handling remains to be checked |
+| GitHub Actions hourly ingestion | Done | GitHub Actions runs ingestion and inference. The independent Hopsworks timer is enabled at minute 35 each hour. See the timed publications below |
 | Free-hosted public Streamlit or Gradio dashboard | Pending | Public URL in README when deployed |
 | Dashboard shows 24-hour forecasts and weather report | Partial | All outputs and timestamps implemented; local AppTest passes; public deployment pending |
 | Dashboard Agent Activity and alerts | Partial | Local panel exercised; four decisions verified through the cloud reader; public deployment pending |
 | Dashboard EDA and SHAP/LIME explanations | Partial | EDA figures and six Ridge SHAP explanations with verified additivity; public hosting pending |
 | Dashboard drift metrics/events and failed calls | Partial | Monitoring panels implemented locally; cloud feed verified for a manual run; public deployment pending |
-| Final report: sources, imputation, models, issues/fixes | Partial | [Implementation report](FINAL_REPORT.md) written with measured scores; manual cloud execution verified; unattended execution and public deployment pending |
+| Final report: sources, imputation, models, issues/fixes | Partial | [Implementation report](FINAL_REPORT.md) written with measured scores; manual and unattended cloud executions verified; public deployment pending |
 | Final report: alert quality, drift detection, LLM failures | Partial | Real/simulated/insufficient evidence distinguished; operational alert and authenticated LLM evaluation pending |
 | Final submission is repository URL with dashboard URL and report inside | Pending | Verify end-to-end before submission |
 
@@ -74,8 +74,13 @@ The local hourly worker has completed a real hour change with two provider sourc
 
 The wind diagnostic compares +24h models by target-hour speed and Pakistan-time season. See [wind direction results](WIND_DIRECTION.md). The [separate rain evaluation](model_comparison/challenger_later_period.json) covers the newer rain candidate. The original frozen evaluation still identifies the original registry.
 
-The hosted manual run restored the ledger and published a live forecast. Before submission, verify unattended hourly and daily GitHub Actions, drift-triggered training and team notification, actual LLM calls and fallback records, and a public dashboard URL. The fixed historical training run still needs a verified policy for incorporating newly available labelled data. Local rule tests check alert triggers. A [22-window replay](model_comparison/alert_replay.json) compares model alerts with later archived estimates. Prospective outcomes and audience review remain open.
+The hosted manual run restored the ledger and published a live forecast. Before submission, verify daily training in GitHub Actions, drift-triggered training and team notification, actual LLM calls and fallback records, and a public dashboard URL. The fixed historical training run still needs a verified policy for incorporating newly available labelled data. Local rule tests check alert triggers. A [22-window replay](model_comparison/alert_replay.json) compares model alerts with later archived estimates. Prospective outcomes and audience review remain open.
 
 ## Hosted forecast check on 25 December 2026
 
-At 19:44 PKT, the active hourly workflow had zero scheduled events since activation. Hourly forecasting was enabled and automatic training was disabled. The dashboard reader returned the [manual run](https://github.com/mo2daso/agentweather/actions/runs/51782087154). Its issue hour was 17:00 PKT, its state was created at 17:05:36 and its publication step finished at 17:09:14. Its 24 hourly targets spanned 18:00 on 25 December through 17:00 on 26 December. The feed contained 192 forecast records and decisions from Forecast, Alert, Weather Report and Drift. A public dashboard URL and a newer forecast carrying a scheduled run ID are still required.
+At 19:44 PKT, the active hourly workflow had zero scheduled events since activation. Hourly forecasting was enabled and automatic training was disabled. The dashboard reader returned the [manual run](https://github.com/mo2daso/agentweather/actions/runs/51782087154). Its issue hour was 17:00 PKT, its state was created at 17:05:36 and its publication step finished at 17:09:14. Its 24 hourly targets spanned 18:00 on 25 December through 17:00 on 26 December. The feed contained 192 forecast records and decisions from Forecast, Alert, Weather Report and Drift. This was the last check before the Hopsworks backup timer was tested.
+
+
+Hopsworks execution 350159 detected an existing verified issue and skipped dispatch. A one-time scheduled trial, execution 350618, fired at 21:03 PKT and started [GitHub run 51811436790](https://github.com/mo2daso/agentweather/actions/runs/51811436790). The dashboard reader returned the same run ID, the trigger `hopsworks_timer`, all four agent decisions and 192 forecast records. The immutable file's Hopsworks modification time was 21:12:30 PKT. The issue advanced from 20:00 to 21:00. Schedule 27651 is enabled at minute 35 of every hour.
+
+The first regular check fired at 21:35:00 PKT. Execution 350184 finished successfully and identified run 51811436790 as already verified for the hour. It skipped a duplicate forecast. All 86 local regression tests passed.

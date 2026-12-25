@@ -32,7 +32,7 @@ Repository secrets: `HOPSWORKS_PROJECT`, `HOPSWORKS_API_KEY`, `HOPSWORKS_HOST` (
 
 Repository variables include `GROQ_MODEL`, `ENABLE_AUTOMATION`, `ENABLE_HOURLY_FORECAST`, and `ALLOW_EXPERIMENTAL_LIVE`.
 
-To enable only the hourly forecast, use `ENABLE_HOURLY_FORECAST=true` with `ALLOW_EXPERIMENTAL_LIVE=true`. Keep `ENABLE_AUTOMATION=false` until daily and drift-triggered training are ready. The hourly workflow also requires `ALLOW_EXPERIMENTAL_LIVE=true`. This is intentional because source compatibility is not production-validated and the hosted schedule has yet to be verified.
+To enable only the hourly forecast, use `ENABLE_HOURLY_FORECAST=true` with `ALLOW_EXPERIMENTAL_LIVE=true`. Keep `ENABLE_AUTOMATION=false` until daily and drift-triggered training are ready. The hourly workflow also requires `ALLOW_EXPERIMENTAL_LIVE=true`. Live inputs come from a different provider product than the historical training inputs.
 
 - `hourly.yml`: requests runs at minutes 11 and 53 each hour. A scheduled run skips forecasting if an earlier run started in the same UTC hour and passed dashboard verification. Otherwise it restores models/shared state, collects source snapshots, generates forecasts, runs the graph, syncs logs, and dispatches extra training after a non-cooled-down drift request.
 - `train.yml`: runs daily at 00:17 UTC, or by manual/drift dispatch. It restores incumbents, reproduces the audited archive, reads matching Feature Store training tables, trains, and uploads accepted selections. This currently repeats the fixed historical experiment; it is not yet validated training on an expanding live dataset.
@@ -42,9 +42,9 @@ Under Settings → Secrets and variables → Actions, enter the secrets and vari
 
 ### Independent hourly timer
 
-The Hopsworks Python job uses [hopsworks_hourly_backup.py](../scripts/hopsworks_hourly_backup.py) at minute 35 UTC each hour. Configure its schedule after a successful hosted trial. The job checks GitHub for a running forecast or a successful dashboard verification in the current hour. If both are missing, it dispatches the existing hourly workflow on main. GitHub records these events as `workflow_dispatch`; the forecast state also records `forecast_trigger=hopsworks_timer`. Native GitHub runs record `schedule`. Both timers respect the hourly forecast switch and share the concurrency group.
+The Hopsworks Python job uses [hopsworks_hourly_backup.py](../scripts/hopsworks_hourly_backup.py) at minute 35 UTC each hour. In the Faisalabad project, schedule 27651 is enabled. The job checks GitHub for a running forecast or a successful dashboard verification in the current hour. If both are missing, it dispatches the existing hourly workflow on main. GitHub records these events as `workflow_dispatch`; the forecast state also records `forecast_trigger=hopsworks_timer`. Native GitHub runs record `schedule`. Both timers respect the hourly forecast switch and share the concurrency group.
 
-Store a fine-grained GitHub token in the Hopsworks job owner's personal secret named `AGENTWEATHER_GITHUB_DISPATCH`. Restrict it to mo2daso/agentweather with Actions read/write and an expiry covering the evaluation period. The timer requires a successful trial and schedule confirmation in Hopsworks before it can be counted as active.
+Store a fine-grained GitHub token in the Hopsworks job owner's personal secret named `AGENTWEATHER_GITHUB_DISPATCH`. Restrict it to mo2daso/agentweather with Actions read/write and an expiry covering the evaluation period. The [hosted check](REQUIREMENTS.md#hosted-forecast-check-on-25-december-2026) records the execution and independently verified dashboard publication.
 
 ## Streamlit Community Cloud
 

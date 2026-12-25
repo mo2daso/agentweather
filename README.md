@@ -17,7 +17,7 @@ The project uses historical weather and air-quality data to train models and pro
 
 The local system trains Ridge, SARIMAX and PyTorch LSTM models, compares them with a daily-repeat baseline, and produces all 24 future hourly targets. A four-node LangGraph pipeline saves forecasts, alerts, reports and drift checks in a persistent ledger. The Streamlit dashboard includes EDA, agent activity, monitoring and SHAP candidate explanations.
 
-The development archive contains 26,304 hourly records from 2023–2025. A separate January–June 2026 archive was used for evaluation. The historical tables and trained model bundle are stored in Hopsworks. GitHub Actions restores the agent history, forecasts the next 24 hours and publishes the results. A Hopsworks timer checks each hour for a missed update. The dashboard can show this cloud feed or the included historical example.
+The development archive contains 26,304 hourly records from 2023–2025. A separate January–June 2026 archive was used for evaluation. The operational archive extends through 15 December 2026 with 34,680 hourly records. Daily and drift-triggered training compare each output against the registered model on two later periods. Hopsworks stores the historical tables and selected models. GitHub Actions restores the agent history, forecasts the next 24 hours and publishes the results. A Hopsworks timer checks each hour for a missed update. The dashboard can show this cloud feed or the included historical example.
 
 ![Faisalabad forecast dashboard during the verified 25 December run](docs/dashboard_preview.png)
 
@@ -30,7 +30,7 @@ The development archive contains 26,304 hourly records from 2023–2025. A separ
 - [Rain-probability diagnosis, improvement, and plots](docs/RAIN_PROBABILITY.md)
 - [Run the local system](docs/SYSTEM.md)
 - [Implementation report and frozen evaluation](docs/FINAL_REPORT.md)
-- [Cloud setup still required](docs/CLOUD_SETUP.md)
+- [Cloud setup and schedules](docs/CLOUD_SETUP.md)
 
 ## Run the dashboard and agent pipeline
 

@@ -20,7 +20,7 @@ The shared transformation produces calendar/cyclic, current, lag, rolling-mean, 
 
 Three families were actually fitted: Ridge, SARIMAX with AR(1) residuals and deterministic Fourier seasonality, and a PyTorch LSTM. The LSTM uses 24 input hours, 32 hidden units, eight fixed epochs, a fixed seed, and regression/BCE outputs. The initial improved logistic rain model remains eligible at +24h. Model artifacts, scalers, losses, settings, and fingerprints are stored locally; versions are recorded in [model_comparison/report.json](model_comparison/report.json).
 
-Every family is compared with the same-clock-hour previous-day baseline for every output and horizon. For horizon h, that baseline is the observation at t+h-24, not always the observation at t. MAE, RMSE, and R-squared are exported; direction adds angular error and rain adds Brier score. Per-output experimental selection uses 2025 development scores and retains an incumbent unless validation improves. The Hopsworks registry version 1 bundle passed checksum verification on download. Automatic promotion still needs a hosted training trial.
+Every family is compared with the same-clock-hour previous-day baseline for every output and horizon. For horizon h, that baseline is the observation at t+h-24, not always the observation at t. MAE, RMSE, and R-squared are exported; direction adds angular error and rain adds Brier score. Per-output experimental selection uses 2025 development scores and retains an incumbent unless validation improves. The Hopsworks registry version 1 bundle passed checksum verification on download. The subsequent hosted promotion and retention trials appear under Operational evaluation.
 
 The selected +24h families are Ridge for US AQI, temperature, humidity, UV and direction; LSTM for precipitation amount; SARIMAX for wind speed; and the improved logistic candidate for rain probability. Shorter rain horizons use the direct Ridge reference in that composite. Selecting on +24h does not prove the same family is optimal at every shorter horizon.
 
@@ -53,7 +53,7 @@ Weather reports run daily or after a hazard-signature change. Both text-producin
 
 Data drift uses KS-statistic comparisons against training features. The first historical run flagged seven feature comparisons and left three below threshold. Seasonal context can explain some changes, so this is not evidence of seven operational incidents. Model drift explicitly returned insufficient data for all eight outputs because no matured forecast pairs existed in that first run. Tests verified that only matured +24h forecasts enter the error comparison and that a synthetic error increase requests training.
 
-A 24-hour training-request cooldown prevents repeated requests in the local/shared ledger. Requests are logged for the team dashboard. No external team-notification destination is configured. Enabled GitHub workflows can dispatch training; their account-based execution and adaptive live training remain unverified.
+A 24-hour training-request cooldown prevents repeated requests in the local/shared ledger. Requests are logged for the team dashboard. GitHub delivers an assigned drift issue to mo2daso. The first assignment appeared in the recipient’s GitHub inbox. The recovery dispatch used the saved drift request and completed training.
 
 ## Dashboard and explainability
 
@@ -65,7 +65,7 @@ The app is deployed on Streamlit Community Cloud and opens without signing in. A
 
 ## Issues and fixes
 
-A [current-data integration check](CURRENT_DATA.md) on 4 December 2026 ran all four agents against 251 newly retrieved hourly input rows and published 24 future targets. It retained immutable response files and fingerprints, validated provider units and forecast freshness, and separated historical replay records from current forecast-error monitoring. The dashboard now displays PKT dates, plain-language units and expandable technical records. This is execution evidence; prospective live accuracy and cloud deployment remain unverified.
+A [current-data integration check](CURRENT_DATA.md) on 4 December 2026 ran all four agents against 251 newly retrieved hourly input rows and published 24 future targets. It retained immutable response files and fingerprints, validated provider units and forecast freshness, and separated historical replay records from current forecast-error monitoring. The dashboard now displays PKT dates, plain-language units and expandable technical records. The public deployment and subsequent checks are documented below.
 
 - Interrupted historical downloads received retries and resumable validated monthly caching.
 - UV's dimensionless empty unit was preserved instead of rejected.
@@ -111,3 +111,26 @@ The cold, low-humidity, heavy-rain and strong-wind thresholds had zero crossings
 ## Public forecast audit
 
 The [25 December audit](FORECAST_AUDIT.md) compares all eight public outputs with December history and the provider outlook, records early elapsed-hour errors, and reports UV validation and page timings.
+
+## Operational evaluation
+
+The training archive in Hopsworks contains 34,680 consecutive hours from January 2023 through 15 December 2026. Hopsworks job 351378 verified the raw, feature and label tables after adding 8,376 hours. Daily training extends the archive as new days mature. A 24-hour gap separates training labels from evaluation. Selection starts on 18 June 2026 and confirmation covers 16 September through 14 December. The team inspected these periods while developing candidates, so fresh issued forecasts provide the next independent check.
+
+Each challenger must improve all-lead RMSE by more than 1% in both periods, beat yesterday’s same-hour forecast in both, and avoid a regression in MAE or +24h RMSE. Rain candidates also compete against seasonal frequencies. Only qualifying outputs change. The drift-triggered evaluation promoted wind speed to Ridge. A repeat retained every selection. The later temperature update blended Ridge and yesterday’s same-hour temperature for hours 1–23 and preserved the incumbent at hour 24. Its confirmation MAE fell from 1.27 to 1.07 °C. Registry readback verified the resulting files. [Wind-speed promotion](https://github.com/mo2daso/agentweather/actions/runs/51830230602) · [Retention trial](https://github.com/mo2daso/agentweather/actions/runs/51831122133) · [Temperature promotion](https://github.com/mo2daso/agentweather/actions/runs/51833149528)
+
+| Output | Confirmation result over all 24 leads | Interpretation for Faisalabad |
+| --- | --- | --- |
+| US AQI | MAE 13.23 points, RMSE 22.28 vs 43.63 for yesterday | Largest relative improvement. Category uncertainty matters near a boundary. |
+| Temperature | MAE 1.07 °C, RMSE 1.42 vs 1.62 | Improvement survives both periods. At +24h RMSE is 1.53 °C. |
+| Humidity | MAE 4.68 percentage points, RMSE 6.13 vs 7.07 | Useful improvement over yesterday. |
+| UV index | MAE 0.12 overall, 0.27 when observed UV is positive | Small RMSE advantage over yesterday. Nighttime zeros lower the all-hour error. |
+| Wind speed | MAE 0.53 m/s, RMSE 0.71 vs 0.97 | Useful improvement over yesterday. |
+| Wind direction | Mean angular error 43.75° at speeds ≥0.5 m/s | Broad orientation only. The new candidate gained 0.83% confirmation RMSE, below the promotion threshold. |
+| Rain amount | MAE 0.069 mm/h overall, 0.86 mm/h on wet cases | RMSE beats yesterday but seasonal climatology narrowly wins. Dry hours dominate the aggregate. |
+| Rain probability | Brier 0.02574 vs 0.02544 for training rain frequency | Weak. A new candidate improved the overall score but worsened the +24h result. |
+
+The figures compare forecasts with later gridded provider estimates. [Scores, evaluation dates and data fingerprint](model_comparison/operational_selection.json)
+
+Seasonal data-drift thresholds flagged 11 of 50 archive weeks, down from 50 of 50 with a single threshold. Adding 8 °C to the temperature signal produced 48 detections in those 50 weeks. The +24h forecast-error rule requested training in 10 of 96 metric-week checks. These are replay outcomes. The operational monitor waits for 24 mature forecast-error pairs per metric. A genuine ledger request was recovered through the hosted drift workflow and its assigned issue appeared in mo2daso’s GitHub inbox. [Drift notification](https://github.com/mo2daso/agentweather/issues/1)
+
+The first issued-forecast audit covered 11 distinct issue hours. One complete 24-hour window had later ERA5/CAMS values: the AQI and high-humidity alerts both matched, with no other threshold crossed. Three complete windows could also be checked against later current-provider estimates. Overlapping windows and the small number of events limit conclusions about alert reliability. Future runs retain scores for each lead, the reference source and the number of matches. Wind evaluation separately saves each provider outlook as it was issued and pairs it with the project forecast after the archive becomes available.

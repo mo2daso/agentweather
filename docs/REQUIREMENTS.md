@@ -15,7 +15,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Document and implement missing-data handling | Done | Bounded past-only filling for non-rain inputs, no target/rain filling, strict incomplete-window failure; [runtime policy](SYSTEM.md) and synthetic outage tests |
 | Time features: hour, day, month | Done | Shared local transformation used for historical and current normalized sources |
 | Rate-of-change and rolling-average features | Done | Shared past-only changes and complete-window means |
-| Raw observations and features in Hopsworks Feature Store | Done | 26,304 historical hours verified in each group; hosted ingestion and writes succeeded in manual run 51782087154 |
+| Raw observations and features in Hopsworks Feature Store | Done | 34,680 historical hours verified in each group through 15 December 2026; hosted ingestion and writes succeeded in manual run 51782087154 |
 | Historical and live data use the same feature pipeline | Done | Historical backfill readback passed. For the live 23:00 PKT issue on 25 December, recomputing 96 features for each of 24 hours from stored raw records matched the Feature Store within 5.7 × 10⁻¹⁴. Archive and live inputs use different provider products. |
 | Targets shifted 24 hours ahead | Done | Eight explicit +24h labels; unknown labels remain missing; [preparation](FORECASTING.md) |
 | Newest 24 hours used only for forecasting | Done | Unlabelled final 24 issue times excluded from training; runtime forecasts from the newest usable cutoff |
@@ -26,9 +26,9 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Chronological train/validation split | Done | 2023-2024 training, 2025 development validation, purged horizon boundary; frozen Jan-Jun 2026 evaluation completed |
 | Compare every model against daily seasonal naive baseline | Done | [All-family, all-horizon scores](model_comparison/scores.csv), with correct same-hour offsets |
 | RMSE, MAE, R-squared for each required output | Done | All eight outputs and 24 horizons scored; angular and probability measures retained |
-| Hopsworks Model Registry | Done | Model bundles 1, 2 (UV) and 3 (humidity) registered and verified by full file readback |
-| Promote new models only when validation improves | Partial | Per-output retention tested. UV and humidity promotions passed validation and registry readback. Automatic training promotion still needs a hosted trial. |
-| Daily and drift-requested training | Partial | Gated workflows prepared; actual cloud execution and expanding live training dataset pending |
+| Hopsworks Model Registry | Done | Model bundles include UV, humidity and wind-speed updates. Promotion verifies the registered files by checksum |
+| Promote new models only when validation improves | Done | Two chronological periods, daily baseline and +24h protection. [Wind-speed promotion](https://github.com/mo2daso/agentweather/actions/runs/51830230602) and [unchanged repeat](https://github.com/mo2daso/agentweather/actions/runs/51831122133). |
+| Daily and drift-requested training | Done | Daily schedule at 05:17 PKT with hourly recovery after 06:17. Hosted training used 34,680 hours. A recorded drift request also ran through the hosted workflow. |
 | Forecast all six groups, including rain probability and wind direction | Done | All eight outputs verified over 24 hours in the public deployment; prospective accuracy monitoring continues |
 | Four agents in one LangGraph graph | Done | Forecast, Alert, Weather Report, Drift executed in a single graph |
 | Shared state persists in Forecast Ledger | Done | Seven states seeded; restored history used by all four agents and new state verified in Hopsworks |
@@ -37,9 +37,9 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Alerts for public, sensitive groups, outdoor workers | Done | Three audience messages generated; no claim of expert-validated alert usefulness |
 | Weather report daily and after a new alert | Done | Persisted daily/signature-change logic and grounded deterministic report implemented |
 | LLM API integration with proper fallbacks | Done | Confirmed a real model-unavailable fallback. After switching models, the [hosted test](https://github.com/mo2daso/agentweather/actions/runs/51826243039) generated accepted Alert and Weather Report text using the published forecast. |
-| Data drift: live versus training features | Partial | KS/reference-window checks and synthetic shift test implemented; operational threshold validation pending |
-| Model drift: recent forecast error versus validation error | Partial | Matured +24h joins and error-ratio checks implemented/tested; actual first run reports insufficient data |
-| Drift alerts team and requests extra training | Partial | Dashboard/ledger request, cooldown, workflow dispatch and assigned GitHub issue implemented; configure the recipient and verify delivery |
+| Data drift: live versus training features | Done | Seasonal KS thresholds replayed over 50 weeks, including 48 detections in 50 injected temperature shifts. |
+| Model drift: recent forecast error versus validation error | Done | Archived error replay and hourly monitoring compare mature +24h errors with reference errors. The live monitor records insufficient evidence until 24 matched forecasts accumulate. |
+| Drift alerts team and requests extra training | Done | [Issue #1](https://github.com/mo2daso/agentweather/issues/1) was assigned to mo2daso and verified in the recipient’s GitHub inbox. |
 | Every agent decision is logged | Done | Non-LLM actions, skips and failures recorded in the local ledger |
 | Forecast Ledger: time, metric, prediction | Done | 192 records in first run, including issue/target time, horizon, metric and model version |
 | LLM logs: prompt, response, latency, status | Done | Unconfigured/failure/success paths implemented; simulated failures logged separately |
@@ -51,9 +51,9 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Dashboard Agent Activity and alerts | Done | Signed-out checks opened the alert and agent panel with current hazards and audience guidance. |
 | Dashboard EDA and SHAP/LIME explanations | Done | Historical EDA selector, figures and historical Ridge explanations are accessible from the public tabs. |
 | Dashboard drift metrics/events and failed calls | Done | Public Monitoring tab provides review counts, drift thresholds, and failure and call records. |
-| Final report: sources, imputation, models, issues/fixes | Partial | [Implementation report](FINAL_REPORT.md) written with measured scores; hosted executions and deployment verified; final operational evaluation pending |
-| Final report: alert quality, drift detection, LLM failures | Partial | Real/simulated/insufficient evidence distinguished; hosted LLM success and failure verified; prospective alert evaluation pending |
-| Final submission is repository URL with dashboard URL and report inside | Pending | Public dashboard and report are linked; complete training, drift and prospective evaluation before final submission |
+| Final report: sources, imputation, models, issues/fixes | Done | [Final report](FINAL_REPORT.md) covers sources, cleaning, model comparisons, operational fixes and verification. |
+| Final report: alert quality, drift detection, LLM failures | Done | Historical alert replay, issued-forecast outcome checks, drift replay and actual Groq success and failure are recorded in the final report. |
+| Final submission is repository URL with dashboard URL and report inside | Ready to submit | Repository contains the [dashboard](https://agentweather-faisalabad.streamlit.app/) and [report](FINAL_REPORT.md). Share the repository URL with the evaluator. |
 
 ## Source clarification
 
@@ -74,7 +74,7 @@ The local hourly worker has completed a real hour change with two provider sourc
 
 The wind diagnostic compares +24h models by target-hour speed and Pakistan-time season. See [wind direction results](WIND_DIRECTION.md). The [separate rain evaluation](model_comparison/challenger_later_period.json) covers the newer rain candidate. The original frozen evaluation still identifies the original registry.
 
-The hosted manual run restored the ledger and published a live forecast. Before submission, verify daily training in GitHub Actions, drift-triggered training and team notification. The fixed historical training run still needs a verified policy for incorporating newly available labelled data. Local rule tests check alert triggers. A [22-window replay](model_comparison/alert_replay.json) compares model alerts with later archived estimates. Prospective outcomes and audience review remain open.
+The published forecast uses the Hopsworks registry and shared ledger. The [operational results](FINAL_REPORT.md#operational-evaluation) include hosted training and alert outcomes.
 
 ## Hosted forecast check on 25 December 2026
 

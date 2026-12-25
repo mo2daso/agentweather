@@ -1,0 +1,758 @@
+{
+  "run": "51833149528",
+  "input_sha256": "1d06c6760c95ce157b01c3f93b528e735875b5deabdf586f59993e8864d062fb",
+  "first_selection": "2026-06-18T00:00:00+00:00",
+  "first_confirmation": "2026-09-16T00:00:00+00:00",
+  "last_confirmation": "2026-12-14T23:00:00+00:00",
+  "results": [
+    {
+      "metric": "us_aqi",
+      "action": "retain_incumbent",
+      "selected": {
+        "rmse": 22.275891142880173,
+        "mae": 13.228186033381421,
+        "rmse_24h": 35.00856142434452
+      },
+      "daily_baseline": {
+        "rmse": 43.62976136066858,
+        "mae": 30.36599151234568,
+        "rmse_24h": 43.65096727959696
+      },
+      "confirmation_checks": {
+        "persistence_rmse": 28.562289116383884,
+        "weekly_model_drift_replay": [
+          {
+            "week": "2026-09-16",
+            "n": 168,
+            "ratio": 0.9488284798107136,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-23",
+            "n": 168,
+            "ratio": 0.8181078744277631,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-30",
+            "n": 168,
+            "ratio": 0.6986497157890873,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-07",
+            "n": 168,
+            "ratio": 1.303781869183643,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-14",
+            "n": 168,
+            "ratio": 1.0307694001610783,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-21",
+            "n": 168,
+            "ratio": 0.7391064758074611,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-28",
+            "n": 168,
+            "ratio": 1.3411145081962994,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-04",
+            "n": 168,
+            "ratio": 2.1640514117498624,
+            "action": "request_training"
+          },
+          {
+            "week": "2026-11-11",
+            "n": 168,
+            "ratio": 1.3561678961249128,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-18",
+            "n": 168,
+            "ratio": 2.0600996664875892,
+            "action": "request_training"
+          },
+          {
+            "week": "2026-11-25",
+            "n": 168,
+            "ratio": 4.3537024528780615,
+            "action": "request_training"
+          },
+          {
+            "week": "2026-12-02",
+            "n": 168,
+            "ratio": 2.1855620252904835,
+            "action": "request_training"
+          }
+        ]
+      },
+      "seasonal_climate": null
+    },
+    {
+      "metric": "temperature_2m",
+      "action": "accept",
+      "selected": {
+        "rmse": 1.4224133784666078,
+        "mae": 1.0677443037122665,
+        "rmse_24h": 1.5268088905005393
+      },
+      "daily_baseline": {
+        "rmse": 1.616460408282,
+        "mae": 1.179886188271605,
+        "rmse_24h": 1.6181508078782512
+      },
+      "confirmation_checks": {
+        "persistence_rmse": 5.3750670753782055,
+        "weekly_model_drift_replay": [
+          {
+            "week": "2026-09-16",
+            "n": 168,
+            "ratio": 0.9703387690978226,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-23",
+            "n": 168,
+            "ratio": 0.9902522911636382,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-30",
+            "n": 168,
+            "ratio": 1.0238243997371657,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-07",
+            "n": 168,
+            "ratio": 1.036249969427672,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-14",
+            "n": 168,
+            "ratio": 0.9585180205103623,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-21",
+            "n": 168,
+            "ratio": 0.8520708676846107,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-28",
+            "n": 168,
+            "ratio": 0.9113921673774578,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-04",
+            "n": 168,
+            "ratio": 0.7564277744460903,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-11",
+            "n": 168,
+            "ratio": 1.16371068754843,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-18",
+            "n": 168,
+            "ratio": 0.9480250308343213,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-25",
+            "n": 168,
+            "ratio": 0.6109600930666089,
+            "action": "none"
+          },
+          {
+            "week": "2026-12-02",
+            "n": 168,
+            "ratio": 1.1790148250399144,
+            "action": "none"
+          }
+        ]
+      },
+      "seasonal_climate": null
+    },
+    {
+      "metric": "precipitation",
+      "action": "retain_incumbent",
+      "selected": {
+        "rmse": 0.29294054784275053,
+        "mae": 0.06921052162821867,
+        "rmse_24h": 0.29336063068781293
+      },
+      "daily_baseline": {
+        "rmse": 0.41249345299705314,
+        "mae": 0.050146604938271604,
+        "rmse_24h": 0.4114731889020051
+      },
+      "confirmation_checks": {
+        "persistence_rmse": 0.40404088344352873,
+        "weekly_model_drift_replay": [
+          {
+            "week": "2026-09-16",
+            "n": 168,
+            "ratio": 1.5456793510000177,
+            "action": "request_training"
+          },
+          {
+            "week": "2026-09-23",
+            "n": 168,
+            "ratio": 0.17493830300991972,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-30",
+            "n": 168,
+            "ratio": 0.19360562232961517,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-07",
+            "n": 168,
+            "ratio": 1.2026261116429549,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-14",
+            "n": 168,
+            "ratio": 0.3688490422391073,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-21",
+            "n": 168,
+            "ratio": 0.18967533115252722,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-28",
+            "n": 168,
+            "ratio": 0.07424750935032927,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-04",
+            "n": 168,
+            "ratio": 0.05486154663276836,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-11",
+            "n": 168,
+            "ratio": 0.07775690868474293,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-18",
+            "n": 168,
+            "ratio": 0.050027495598719184,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-25",
+            "n": 168,
+            "ratio": 0.037720772073154524,
+            "action": "none"
+          },
+          {
+            "week": "2026-12-02",
+            "n": 168,
+            "ratio": 0.48170571385862737,
+            "action": "none"
+          }
+        ],
+        "wet_hour_mae_mm": 0.860404852106999,
+        "always_dry_mae_mm": 0.02573881172839506,
+        "wet_pairs": 1328
+      },
+      "seasonal_climate": {
+        "rmse": 0.29129343547872494,
+        "mae": 0.04840170247710874,
+        "rmse_24h": 0.29129431220425667
+      }
+    },
+    {
+      "metric": "relative_humidity_2m",
+      "action": "retain_incumbent",
+      "selected": {
+        "rmse": 6.132347404069852,
+        "mae": 4.684000001023131,
+        "rmse_24h": 6.5159475641237306
+      },
+      "daily_baseline": {
+        "rmse": 7.069960142727332,
+        "mae": 5.141435185185185,
+        "rmse_24h": 7.0730971790089034
+      },
+      "confirmation_checks": {
+        "persistence_rmse": 20.06463706359592,
+        "weekly_model_drift_replay": [
+          {
+            "week": "2026-09-16",
+            "n": 168,
+            "ratio": 0.8829410593161303,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-23",
+            "n": 168,
+            "ratio": 0.7241683604882901,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-30",
+            "n": 168,
+            "ratio": 0.7759995539059482,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-07",
+            "n": 168,
+            "ratio": 1.1043414262376599,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-14",
+            "n": 168,
+            "ratio": 1.1645915395331636,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-21",
+            "n": 168,
+            "ratio": 1.0830055607236475,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-28",
+            "n": 168,
+            "ratio": 0.8051807440209403,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-04",
+            "n": 168,
+            "ratio": 1.0518108135742716,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-11",
+            "n": 168,
+            "ratio": 0.9938816912706366,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-18",
+            "n": 168,
+            "ratio": 1.236496813974062,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-25",
+            "n": 168,
+            "ratio": 0.798069188546247,
+            "action": "none"
+          },
+          {
+            "week": "2026-12-02",
+            "n": 168,
+            "ratio": 1.200031384514109,
+            "action": "none"
+          }
+        ]
+      },
+      "seasonal_climate": null
+    },
+    {
+      "metric": "uv_index",
+      "action": "retain_incumbent",
+      "selected": {
+        "rmse": 0.3013746367319259,
+        "mae": 0.11999585218871293,
+        "rmse_24h": 0.2760772119464692
+      },
+      "daily_baseline": {
+        "rmse": 0.30647604406612233,
+        "mae": 0.11461033950617283,
+        "rmse_24h": 0.30642804726093226
+      },
+      "confirmation_checks": {
+        "persistence_rmse": 2.1047158363848104,
+        "weekly_model_drift_replay": [
+          {
+            "week": "2026-09-16",
+            "n": 168,
+            "ratio": 0.42983986319397766,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-23",
+            "n": 168,
+            "ratio": 0.8101693755987656,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-30",
+            "n": 168,
+            "ratio": 0.4925659422378001,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-07",
+            "n": 168,
+            "ratio": 1.1058421681160882,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-14",
+            "n": 168,
+            "ratio": 0.45040852910116475,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-21",
+            "n": 168,
+            "ratio": 0.5017604865085538,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-28",
+            "n": 168,
+            "ratio": 0.3724500361141849,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-04",
+            "n": 168,
+            "ratio": 0.4867312312216628,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-11",
+            "n": 168,
+            "ratio": 0.429686034980963,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-18",
+            "n": 168,
+            "ratio": 0.36571602833050587,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-25",
+            "n": 168,
+            "ratio": 0.1965991131475604,
+            "action": "none"
+          },
+          {
+            "week": "2026-12-02",
+            "n": 168,
+            "ratio": 0.5841875717719415,
+            "action": "none"
+          }
+        ],
+        "positive_uv_mae": 0.268224958880466
+      },
+      "seasonal_climate": null
+    },
+    {
+      "metric": "wind_speed_10m",
+      "action": "retain_incumbent",
+      "selected": {
+        "rmse": 0.7094504979635449,
+        "mae": 0.5332490721249677,
+        "rmse_24h": 0.7567040797181332
+      },
+      "daily_baseline": {
+        "rmse": 0.9707202038282557,
+        "mae": 0.7079064429012345,
+        "rmse_24h": 0.9719939414534549
+      },
+      "confirmation_checks": {
+        "persistence_rmse": 0.9461141633179709,
+        "weekly_model_drift_replay": [
+          {
+            "week": "2026-09-16",
+            "n": 168,
+            "ratio": 1.0022887767963464,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-23",
+            "n": 168,
+            "ratio": 0.9551712504639123,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-30",
+            "n": 168,
+            "ratio": 0.7881707553929164,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-07",
+            "n": 168,
+            "ratio": 1.1421094568247339,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-14",
+            "n": 168,
+            "ratio": 0.9847257087203419,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-21",
+            "n": 168,
+            "ratio": 1.102257939624932,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-28",
+            "n": 168,
+            "ratio": 0.7715889052629626,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-04",
+            "n": 168,
+            "ratio": 0.6348443164053699,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-11",
+            "n": 168,
+            "ratio": 0.8676247844330758,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-18",
+            "n": 168,
+            "ratio": 0.7655405894013426,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-25",
+            "n": 168,
+            "ratio": 0.7002247665339946,
+            "action": "none"
+          },
+          {
+            "week": "2026-12-02",
+            "n": 168,
+            "ratio": 0.7896105608450535,
+            "action": "none"
+          }
+        ]
+      },
+      "seasonal_climate": null
+    },
+    {
+      "metric": "rain_probability",
+      "action": "retain_incumbent",
+      "selected": {
+        "rmse": 0.16044386210347922,
+        "mae": 0.07268414962521051,
+        "rmse_24h": 0.15941063432408725
+      },
+      "daily_baseline": {
+        "rmse": 0.2190309042967157,
+        "mae": 0.04797453703703704,
+        "rmse_24h": 0.2183693778559283
+      },
+      "confirmation_checks": {
+        "persistence_rmse": 0.20534899531418022,
+        "weekly_model_drift_replay": [
+          {
+            "week": "2026-09-16",
+            "n": 168,
+            "ratio": 0.5428710160596434,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-23",
+            "n": 168,
+            "ratio": 0.17422026460729167,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-30",
+            "n": 168,
+            "ratio": 0.5348201938711027,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-07",
+            "n": 168,
+            "ratio": 1.2394669216335144,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-14",
+            "n": 168,
+            "ratio": 0.9968782589746401,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-21",
+            "n": 168,
+            "ratio": 0.6391251453770848,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-28",
+            "n": 168,
+            "ratio": 0.09313269731905893,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-04",
+            "n": 168,
+            "ratio": 0.09370201823322126,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-11",
+            "n": 168,
+            "ratio": 0.10430368180281656,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-18",
+            "n": 168,
+            "ratio": 0.065099687725939,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-25",
+            "n": 168,
+            "ratio": 0.12782305137953479,
+            "action": "none"
+          },
+          {
+            "week": "2026-12-02",
+            "n": 168,
+            "ratio": 1.7543888909403673,
+            "action": "request_training"
+          }
+        ],
+        "served_brier": 0.025742232886680254
+      },
+      "seasonal_climate": {
+        "rmse": 0.15950645900745997,
+        "mae": 0.04652176397870339,
+        "rmse_24h": 0.1604192623372818
+      }
+    },
+    {
+      "metric": "wind_direction_10m",
+      "action": "retain_incumbent",
+      "selected": {
+        "rmse": 60.10074302194342,
+        "mae": 43.74511216299626,
+        "rmse_24h": 71.05451740643151
+      },
+      "daily_baseline": {
+        "rmse": 78.90815946673537,
+        "mae": 62.25552900194426,
+        "rmse_24h": 79.25059685054312
+      },
+      "confirmation_checks": {
+        "persistence_rmse": 69.3636536616051,
+        "weekly_model_drift_replay": [
+          {
+            "week": "2026-09-16",
+            "n": 154,
+            "ratio": 1.2044797205897646,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-23",
+            "n": 164,
+            "ratio": 1.1810699498940147,
+            "action": "none"
+          },
+          {
+            "week": "2026-09-30",
+            "n": 161,
+            "ratio": 0.7545502173973735,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-07",
+            "n": 164,
+            "ratio": 1.1882032073838,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-14",
+            "n": 151,
+            "ratio": 1.8327238609885153,
+            "action": "request_training"
+          },
+          {
+            "week": "2026-10-21",
+            "n": 161,
+            "ratio": 1.4061923938979461,
+            "action": "none"
+          },
+          {
+            "week": "2026-10-28",
+            "n": 160,
+            "ratio": 1.8864967832007091,
+            "action": "request_training"
+          },
+          {
+            "week": "2026-11-04",
+            "n": 166,
+            "ratio": 1.9185703295309429,
+            "action": "request_training"
+          },
+          {
+            "week": "2026-11-11",
+            "n": 163,
+            "ratio": 1.3001403725859524,
+            "action": "none"
+          },
+          {
+            "week": "2026-11-18",
+            "n": 163,
+            "ratio": 1.6133241368233446,
+            "action": "request_training"
+          },
+          {
+            "week": "2026-11-25",
+            "n": 148,
+            "ratio": 1.097491593845116,
+            "action": "none"
+          },
+          {
+            "week": "2026-12-02",
+            "n": 163,
+            "ratio": 0.9867487382683269,
+            "action": "none"
+          }
+        ]
+      },
+      "seasonal_climate": null
+    }
+  ]
+}

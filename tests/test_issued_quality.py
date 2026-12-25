@@ -1,0 +1,43 @@
+import unittest
+
+import pandas as pd
+
+from agentweather.operational_quality import matched_performance
+from agentweather.wind_reference import summarize
+
+
+class IssuedForecastTests(unittest.TestCase):
+    def setUp(self):
+        self.issue = pd.Timestamp("2026-12-01", tz="UTC")
+        self.hours = pd.date_range(self.issue + pd.Timedelta(hours=1), periods=24, freq="h")
+        observed = {"us_aqi": 120, "temperature_2m": 20, "precipitation": 0,
+                    "relative_humidity_2m": 60, "uv_index": 1, "wind_speed_10m": 3,
+                    "wind_direction_10m": 1}
+        self.raw = pd.DataFrame([dict(observed, source_kind="archive", event_time=h.value // 10**6,
+                                      available_at=(h + pd.Timedelta(days=10)).value // 10**6)
+                                 for h in self.hours], index=self.hours)
+        forecasts = [dict(observed, issue_time=self.issue.isoformat(), target_time=h.isoformat(),
+                          horizon=i, wind_direction_10m=359, rain_probability=0.2)
+                     for i, h in enumerate(self.hours, start=1)]
+        self.state = {"mode": "experimental_live_model_estimates", "created_at": self.issue.isoformat(),
+                      "forecasts": forecasts, "source_manifest": [
+                          {"source": "weather", "retrieved_at": self.issue.isoformat(),
+                           "wind_reference": {h.isoformat(): 2 for h in self.hours}}]}
+
+    def test_alert_window_requires_all_hours_and_mature_references(self):
+        as_of = self.hours[-1] + pd.Timedelta(days=10)
+        evaluate = lambda when: matched_performance([self.state, self.state], self.raw, when)["sources"]["archive"]
+        self.assertEqual(evaluate(as_of - pd.Timedelta(seconds=1))["complete_alert_windows"], 0)
+        complete = evaluate(as_of)
+        self.assertEqual(complete["complete_alert_windows"], 1)
+        self.assertEqual(complete["alert_counts"]["us_aqi:high:101"], {"hit": 1})
+        rain = next(s for s in complete["scores"] if s["metric"] == "rain_probability")
+        self.assertAlmostEqual(rain["brier"], 0.04)
+
+    def test_wind_wraparound_calm_hours_and_issue_time(self):
+        self.raw.loc[self.hours[0], "wind_speed_10m"] = 0.1
+        self.state["source_manifest"][0]["retrieved_at"] = self.hours[1].isoformat()
+        result = summarize([self.state, self.state], self.raw)
+        self.assertEqual(result["matched_pairs"], 22)
+        first = result["by_horizon"][0]
+        self.assertEqual((first["horizon"], first["model_angular_mae"], first["provider_angular_mae"]), (3, 2, 1))

@@ -50,6 +50,9 @@ def main():
         state["source_manifest"] = manifest
         state["cloud_status"] = "not_synced"
         state["source_id"] = source_id
+        if os.getenv("GITHUB_RUN_ID"):
+            state["github_run_id"] = os.environ["GITHUB_RUN_ID"]
+            state["github_event"] = os.getenv("GITHUB_EVENT_NAME")
         ledger.save(state["run_id"], state)
         if args.sync_cloud:
             from .cloud import sync

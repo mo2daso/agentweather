@@ -221,26 +221,39 @@ def publish_dashboard(snapshot):
     from .presentation import validate_forecast
     validate_forecast(state["forecasts"])
     files = project().get_dataset_api()
-    if not files.exists(DASHBOARD_FOLDER):
-        files.mkdir(DASHBOARD_FOLDER)
-    latest = DASHBOARD_FOLDER + "/latest.json"
+    def stamp(value):
+        return pd.Timestamp(value).tz_convert("UTC").strftime("%Y%m%dT%H%M%S%fZ")
+
+    issue = stamp(state["forecasts"][0]["issue_time"])
+    created = stamp(state["created_at"])
+    name = f"agentweather-forecast-{issue}-{created}-{state['run_id']}.json"
+    if files.exists("Resources/" + name):
+        return
     with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder)/"latest.json"
-        if files.exists(latest):
-            previous = json.loads(Path(files.download(latest, local_path=str(path))).read_text(encoding="utf-8"))
-            def issued(value):
-                return (pd.Timestamp(value["forecasts"][0]["issue_time"]), pd.Timestamp(value["created_at"]))
-            if issued(previous["state"]) > issued(state):
-                return
+        path = Path(folder) / name
         path.write_text(json.dumps(snapshot, allow_nan=False), encoding="utf-8")
-        files.upload(str(path), DASHBOARD_FOLDER, overwrite=True)
+        files.upload(str(path), "Resources", overwrite=False)
 
 
 def read_published_dashboard(files):
-    """Read the small published view; older installations can read the ledger directly."""
-    latest = DASHBOARD_FOLDER + "/latest.json"
-    if not files.exists(latest):
-        return read_dashboard()
+    """Select the newest immutable issue, including when runs finish out of order."""
+    latest_name = ""
+    offset = 0
+    while True:
+        paths = files.list("Resources", offset=offset, limit=1000)
+        for path in paths:
+            name = Path(path).name
+            if name.startswith("agentweather-forecast-") and name.endswith(".json"):
+                latest_name = max(latest_name, name)
+        if len(paths) < 1000:
+            break
+        offset += len(paths)
+    if latest_name:
+        latest = "Resources/" + latest_name
+    else:
+        latest = DASHBOARD_FOLDER + "/latest.json"
+        if not files.exists(latest):
+            return read_dashboard()
     with tempfile.TemporaryDirectory() as folder:
         local = files.download(latest, local_path=str(Path(folder)/"forecast.json"))
         payload = json.loads(Path(local).read_text(encoding="utf-8"))

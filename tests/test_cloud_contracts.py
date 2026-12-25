@@ -97,7 +97,10 @@ class CloudContractTests(unittest.TestCase):
         files = project.return_value.get_dataset_api.return_value
         stored = {}
         files.exists.side_effect = lambda name: name == cloud.DASHBOARD_FOLDER or name in stored
+        files.list.side_effect = lambda directory, offset, limit: list(stored)[offset:offset+limit]
         def upload(local, directory, overwrite):
+            self.assertFalse(overwrite)
+            self.assertNotIn(directory+"/"+Path(local).name, stored)
             stored[directory+"/"+Path(local).name] = Path(local).read_bytes()
         def download(remote, local_path):
             Path(local_path).write_bytes(stored[remote])
@@ -108,7 +111,8 @@ class CloudContractTests(unittest.TestCase):
         older = deepcopy(payload)
         older["state"]["created_at"] = (pd.Timestamp(state["created_at"])-pd.Timedelta(hours=1)).isoformat()
         cloud.publish_dashboard(older)
-        files.upload.assert_called_once()
+        cloud.publish_dashboard(payload)
+        self.assertEqual(files.upload.call_count, 2)
         result = cloud.read_published_dashboard(files)
         self.assertEqual(result["state"]["created_at"], state["created_at"])
         self.assertEqual(result["state"]["forecasts"], state["forecasts"])

@@ -45,7 +45,9 @@ def snapshot(override="", modification_time=0):
 @st.fragment(run_every="60s")
 def render_dashboard():
     override = os.getenv("AGENTWEATHER_SNAPSHOT", "")
-    if st.button("Refresh saved forecast", help="Reload the latest pipeline result. This does not train models or collect data."):
+    toolbar, appearance = st.columns([2, 3])
+    appearance.caption("Appearance · Choose light, dark or system in the app menu → Settings.")
+    if toolbar.button("Refresh forecast", help="Load the most recently published forecast."):
         snapshot.clear()
         st.rerun()
     local = Path(override) if override else ROOT / "data/dashboard/latest.json"
@@ -61,10 +63,6 @@ def render_dashboard():
         st.stop()
     state, events = payload["state"], payload.get("events", [])
     status, message = snapshot_status(state)
-    if status == "current":
-        st.info(message)
-    else:
-        st.warning(message)
     update_path = ROOT/"data/dashboard/update_status.json"
     if not override and state.get("cloud_status") not in ("read_from_feature_store", "published_from_feature_store") and update_path.exists():
         update = json.loads(update_path.read_text(encoding="utf-8"))
@@ -81,20 +79,31 @@ def render_dashboard():
     temperatures = data["temperature_2m"]
     low, high = temperatures.min(), temperatures.max()
     span = high - low
+    future = data.loc[data.index > pd.Timestamp.now(tz="UTC")]
+    focus_time = future.index[0] if status in ("current", "awaiting") and not future.empty else first_time
+    focus = data.loc[focus_time]
+    focus_label = "Next forecast hour" if status in ("current", "awaiting") else "First forecast hour"
     bars = "".join(
-        f'<span title="{hour:%d %b %H:%M} PKT · {temp:.1f} °C" style="height:{15 + 85 * (temp-low)/span if span else 50:.1f}%"></span>'
+        f'<span class="{"aw-peak" if temp == high else "aw-hour"}" title="{hour:%d %b %H:%M} PKT · {temp:.1f} °C" style="height:{15 + 85 * (temp-low)/span if span else 50:.1f}%"></span>'
         for hour, temp in temperatures.items()
     )
     st.html(f"""
       <section class="aw-outlook" aria-label="Faisalabad forecast">
         <div><p class="aw-time">{first_time:%a, %d %b %Y} · 24-hour outlook</p>
-          <h1>Faisalabad</h1><p>First forecast hour · {first_time:%H:%M} PKT<br>
-          <strong>{temperatures.iloc[0]:.1f} °C</strong> · {data['relative_humidity_2m'].iloc[0]:.0f}% humidity</p></div>
+          <h1>Faisalabad</h1>
+          <div class="aw-reading"><strong>{focus['temperature_2m']:.1f} °C</strong>
+          <span>{focus['relative_humidity_2m']:.0f}% humidity</span></div>
+          <p>{focus_label} · {focus_time:%d %b, %H:%M} PKT</p></div>
         <div class="aw-profile"><p>Hourly temperature · <strong>{low:.1f}–{high:.1f} °C</strong></p>
           <div class="aw-bars" aria-hidden="true">{bars}</div>
-          <div class="aw-axis"><span>{first_time:%d %b, %H:%M}</span><span>{last_time:%d %b, %H:%M} PKT</span></div></div>
+          <div class="aw-axis"><span>{first_time:%d %b, %H:%M}</span><span>{last_time:%d %b, %H:%M} PKT</span></div>
+          <p class="aw-peak-note">Warmest at {temperatures.idxmax():%H:%M} PKT</p></div>
       </section>""")
-    st.caption(f"Inputs through {cutoff:%d %b, %H:%M} PKT · Calculated {created:%d %b, %H:%M} PKT")
+    if status in ("current", "awaiting"):
+        st.info(message)
+    else:
+        st.warning(message)
+    st.caption(f"Inputs through {cutoff:%d %b, %H:%M} PKT · Calculated {created:%d %b, %H:%M} PKT · Checks for updates every minute")
 
     cards = [("us_aqi", "Highest US AQI", "Higher index values mean poorer air quality. This is a model estimate, not a station reading."),
              ("temperature_2m", "Highest temperature", "The highest predicted temperature among these 24 hours."),
@@ -112,7 +121,7 @@ def render_dashboard():
     display = data[list(LABELS)].copy()
     display["rain_probability"] *= 100
     with tabs[0]:
-        st.subheader("Hourly forecast")
+        st.subheader("Daily weather report")
         report_issue = state.get("report_issue_time") or rows[0]["issue_time"]
         report_local = pd.Timestamp(report_issue).tz_convert("Asia/Karachi")
         st.write(state["report"].replace(report_issue, f"{report_local:%d %b %Y, %H:%M} PKT"))
@@ -125,6 +134,7 @@ def render_dashboard():
         groups = {"Temperature": ["temperature_2m"], "Air quality": ["us_aqi"],
                   "Rain": ["precipitation", "rain_probability"], "Humidity": ["relative_humidity_2m"],
                   "UV": ["uv_index"], "Wind": ["wind_speed_10m", "wind_direction_10m"]}
+        st.subheader("Hourly forecast")
         group = st.radio("Explore the hourly forecast", list(groups), horizontal=True)
         hours = display.index.strftime("%H:%M").tolist()
         chart_data = display.assign(hour=hours, date_time=display.index.strftime("%d %b %Y, %H:%M PKT"))

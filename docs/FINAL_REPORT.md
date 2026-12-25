@@ -1,6 +1,6 @@
 # AgentWeather implementation report
 
-This report describes implemented work and measured evidence. A GitHub-hosted runner restored the registered Hopsworks models, generated a current Faisalabad forecast and published it to the dashboard feed. Public deployment, authenticated LLM calls and prospective accuracy evaluation remain open. See the [dated workflow check](REQUIREMENTS.md#hosted-forecast-check-on-25-december-2026).
+This report describes implemented work and measured evidence. A GitHub-hosted runner restored the registered Hopsworks models, generated a current Faisalabad forecast and published it to the dashboard feed. Authenticated LLM calls and prospective accuracy evaluation remain open. The [public dashboard](https://agentweather-faisalabad.streamlit.app/) reads the Hopsworks feed. See the [dated workflow check](REQUIREMENTS.md#hosted-forecast-check-on-25-december-2026).
 
 ## Data
 
@@ -61,7 +61,7 @@ The Streamlit dashboard contains all eight forecast outputs, the news-style repo
 
 SHAP LinearExplainer results are saved for the Ridge candidate's six continuous +24h outputs. Their base value plus all contributions was checked against the raw Ridge prediction. The dashboard identifies these as Ridge candidate explanations; they are not presented as explanations of selected LSTM or SARIMAX predictions, or as causal effects.
 
-The app has not been publicly deployed. All three historical Feature Store groups passed full value comparisons for 26,304 hours each. All ten files downloaded from Model Registry version 1 matched the local bundle. [CLOUD_SETUP.md](CLOUD_SETUP.md) provides concrete bootstrap, secret, workflow, and deployment steps.
+The app is deployed on Streamlit Community Cloud and opens without signing in. All three historical Feature Store groups passed full value comparisons for 26,304 hours each. All ten files downloaded from Model Registry version 1 matched the local bundle. [CLOUD_SETUP.md](CLOUD_SETUP.md) provides concrete bootstrap, secret, workflow, and deployment steps.
 
 ## Issues and fixes
 

@@ -20,10 +20,11 @@ class DashboardTests(unittest.TestCase):
         original = json.loads((path.parent/"dashboard_data/retrospective.json").read_text())
         with tempfile.TemporaryDirectory() as folder:
             fixture = Path(folder)/"snapshot.json"
-            for hours_old in (0, 3):
+            for hours_old in (0, 1, 3):
                 issue = pd.Timestamp.now(tz="UTC").floor("h")-pd.Timedelta(hours=hours_old)
                 state = original["state"]
                 state["mode"] = "experimental_live_model_estimates"
+                state["cloud_status"] = "published_from_feature_store"
                 state["created_at"] = issue.isoformat()
                 for h, row in enumerate(state["forecasts"], 1):
                     row.update(issue_time=issue.isoformat(), target_time=(issue+pd.Timedelta(hours=h)).isoformat())
@@ -31,8 +32,8 @@ class DashboardTests(unittest.TestCase):
                 with patch.dict(os.environ, {"HOPSWORKS_PROJECT": "", "HOPSWORKS_API_KEY": "", "AGENTWEATHER_SNAPSHOT": str(fixture)}):
                     app = AppTest.from_file(str(path)).run(timeout=APP_START_TIMEOUT)
                 self.assertEqual(len(app.exception), 0)
-                notices = app.info if hours_old == 0 else app.warning
-                expected = "Current-data model forecast" if hours_old == 0 else "Update overdue"
+                notices = app.info if hours_old < 2 else app.warning
+                expected = {0: "Current-data model forecast", 1: "previous hourly issue", 3: "Update overdue"}[hours_old]
                 self.assertTrue(any(expected in item.value for item in notices))
 
     def test_historical_dashboard_tabs_and_warning_render(self):

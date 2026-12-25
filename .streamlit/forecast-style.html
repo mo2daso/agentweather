@@ -1,18 +1,26 @@
 <style>
-.stApp {font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;}
-.stMainBlockContainer {max-width: 1200px; padding-top: 3.5rem;}
-.aw-mast {display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #224d46; padding:0 0 .65rem; margin:0 0 .3rem; color:#153e36;}
-.aw-brand {font-weight:750; font-size:1.3rem; letter-spacing:-.05em;}
-.aw-location {font-size:.85rem;}
-.aw-outlook {display:grid; grid-template-columns:1fr 1fr; gap:2rem; padding:clamp(1.1rem,3vw,2.3rem); background:#133e38; border-radius:14px; color:#f4f7ed; font-variant-numeric:tabular-nums;}
-.aw-outlook h1 {font:600 clamp(2.1rem,5vw,4rem)/1.05 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; letter-spacing:-.065em; color:#fff; margin:.35rem 0 .6rem; padding:0;}
-.aw-outlook p {margin:0; line-height:1.45; color:#d4e6d9; font-size:.92rem;}
-.aw-outlook strong {color:#fff;}
-.aw-outlook .aw-time {font-weight:600; color:#c7ddc9; font-size:.8rem;}
-.aw-profile {border-left:1px solid #54746c; padding-left:2rem; align-self:center;}
-.aw-bars {display:flex; align-items:end; gap:3px; height:53px; margin:.65rem 0 .4rem;}
-.aw-bars span {flex:1; min-width:0; background:#aad8b2; border-radius:3px 3px 0 0;}
-.aw-axis {display:flex; justify-content:space-between; font-size:.75rem; color:#d4e6d9;}
-[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums; font-weight:600; letter-spacing:-.055em;}
-@media(max-width:650px){.aw-outlook {grid-template-columns:1fr;gap:1rem;} .aw-profile {padding:1rem 0 0;border-left:0;border-top:1px solid #54746c;} .aw-bars {height:38px;}}
+.stMainBlockContainer {max-width:1160px; padding-top:3.5rem;}
+.aw-mast {display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.45rem 0 .9rem; border-bottom:1px solid currentColor;}
+.aw-brand {display:inline-flex; align-items:center; gap:.65rem; font-size:1.2rem; font-weight:750; letter-spacing:-.045em;}
+.aw-brand::before {content:""; width:1.05rem; height:1.05rem; border:4px solid currentColor; border-right-color:transparent; border-radius:50%; transform:rotate(-28deg);}
+.aw-location,.aw-axis,.aw-time {font-variant-numeric:tabular-nums;}
+.aw-location {font-size:.84rem;}
+.aw-outlook {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(1rem,4vw,4rem);padding:clamp(1.4rem,4vw,3rem);border-radius:1.25rem;background:linear-gradient(118deg,#102E36 0%,#174744 62%,#255C51 100%);color:#F3FBF5;}
+.aw-outlook h1 {font:650 clamp(2.2rem,5vw,4.25rem)/1.04 system-ui,sans-serif;letter-spacing:-.065em;color:#fff;margin:.45rem 0 .85rem;padding:0;}
+.aw-outlook p {margin:0;color:#D7E8E2;line-height:1.5;}
+.aw-outlook .aw-time {font-weight:600;font-size:.85rem;color:#C6E8D9;}
+.aw-reading {display:flex;align-items:baseline;flex-wrap:wrap;gap:.7rem;margin:.1rem 0 .25rem;}
+.aw-reading strong {font-size:clamp(1.7rem,3vw,2.7rem);font-weight:600;color:white;letter-spacing:-.05em;line-height:1.25;}
+.aw-reading span,.aw-axis {color:#C9DED6;font-size:.82rem;}
+.aw-profile {align-self:center;padding:1rem 0 1rem clamp(1rem,3vw,2.5rem);border-left:1px solid #63877F;}
+.aw-profile strong {color:white;}
+.aw-bars {display:flex;align-items:end;gap:clamp(2px,.37vw,6px);height:64px;margin:1.1rem 0 .45rem;border-bottom:1px solid #789B91;}
+.aw-bars span {flex:1;min-width:0;background:#93D8BB;border-radius:3px 3px 0 0;}
+.aw-bars span.aw-peak {background:#FFCE88;}
+.aw-profile .aw-peak-note {margin-top:.65rem;font-size:.8rem;color:#F2D5A6;}
+.aw-axis {display:flex;justify-content:space-between;gap:.5rem;}
+[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;letter-spacing:-.05em;font-weight:650;}
+[data-testid="stTabs"] [role="tablist"] {gap:1rem;}
+[data-testid="stTabs"] [role="tab"] {font-weight:600;}
+@media(max-width:650px){.stMainBlockContainer{padding-top:3rem;}.aw-outlook{grid-template-columns:1fr;gap:1rem;}.aw-profile{padding:1rem 0 0;border-left:0;border-top:1px solid #63877F;}.aw-bars{height:46px;}.aw-mast{gap:.5rem;}.aw-location{font-size:.75rem;}}
 </style>

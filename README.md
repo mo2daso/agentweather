@@ -1,6 +1,6 @@
 # AgentWeather
 
-Weather and air-quality forecasting for Faisalabad, Pakistan.
+[Open the Faisalabad dashboard](https://agentweather-faisalabad.streamlit.app/) for hourly weather and air-quality forecasts in Pakistan time.
 
 The project uses historical weather and air-quality data to train models and produce forecasts for the next 24 hours.
 
@@ -17,7 +17,7 @@ The project uses historical weather and air-quality data to train models and pro
 
 The local system trains Ridge, SARIMAX and PyTorch LSTM models, compares them with a daily-repeat baseline, and produces all 24 future hourly targets. A four-node LangGraph pipeline saves forecasts, alerts, reports and drift checks in a persistent ledger. The Streamlit dashboard includes EDA, agent activity, monitoring and SHAP candidate explanations.
 
-The development archive contains 26,304 hourly records from 2023–2025. A separate January–June 2026 archive was used for evaluation. The historical tables and trained model bundle are stored in Hopsworks. GitHub Actions restores the agent history, forecasts the next 24 hours and publishes the results. A Hopsworks timer checks each hour for a missed update. The dashboard can show this cloud feed or the included historical example. Public Streamlit hosting is pending.
+The development archive contains 26,304 hourly records from 2023–2025. A separate January–June 2026 archive was used for evaluation. The historical tables and trained model bundle are stored in Hopsworks. GitHub Actions restores the agent history, forecasts the next 24 hours and publishes the results. A Hopsworks timer checks each hour for a missed update. The dashboard can show this cloud feed or the included historical example.
 
 ![Faisalabad forecast dashboard during the verified 25 December run](docs/dashboard_preview.png)
 

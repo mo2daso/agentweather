@@ -38,7 +38,14 @@ def snapshot_status(state, as_of=None):
     if state.get("mode") == "retrospective":
         return "historical", "Historical demonstration: these forecasts use archived inputs, not today's readings."
     try:
-        validate_forecast(state["forecasts"], as_of or pd.Timestamp.now(tz="UTC"))
+        rows = state["forecasts"]
+        validate_forecast(rows)
+        now = pd.Timestamp(as_of) if as_of is not None else pd.Timestamp.now(tz="UTC")
+        age = now - pd.Timestamp(rows[0]["issue_time"])
+        scheduled_feed = state.get("cloud_status") in ("published_from_feature_store", "read_from_feature_store")
+        if scheduled_feed and pd.Timedelta(hours=1) <= age < pd.Timedelta(hours=2):
+            return "awaiting", "Showing the previous hourly issue while the next forecast is due. Check the issue time below."
+        validate_forecast(rows, now)
     except (ValueError, KeyError, TypeError):
         return "stale", "Update overdue. These saved forecasts are no longer a fresh 24-hour outlook."
     return "current", "Current-data model forecast. Live accuracy is still being evaluated."

@@ -64,6 +64,11 @@ def forecast(frame):
             if str(horizon) in selected.get("daily_repeat_horizons", {}):
                 row[metric] = float(effective[metric].iloc[position + horizon - 24])
             else:
-                row[metric] = float(outputs[(selected["artifact"], selected["family"])][horizon-1, col])
+                value = outputs[(selected["artifact"], selected["family"])][horizon-1, col]
+                if metric == "relative_humidity_2m" and "daily_repeat_weight" in selected:
+                    weight = selected["daily_repeat_weight"]
+                    previous_day = effective[metric].iloc[position + horizon - 24]
+                    value = (1 - weight) * value + weight * previous_day
+                row[metric] = float(value)
         rows.append(row)
     return rows, registry, features, int(fill_flags.to_numpy().sum())

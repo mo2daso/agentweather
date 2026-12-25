@@ -168,7 +168,6 @@ def render_dashboard():
             st.altair_chart(chart.properties(height=200), width="stretch")
             if key == "wind_direction_10m":
                 st.caption("Wind direction is measured clockwise from north. 0° and 360° both mean north.")
-                st.caption("Direction has the largest uncertainty in winter and light winds. See Model explanations for historical errors.")
         with st.expander("Look up a forecast hour"):
             hour = st.selectbox("Forecast hour in Pakistan time", list(display.index),
                                 format_func=lambda t: t.strftime("%a %d %b, %H:%M PKT"), key="hour_lookup")
@@ -230,6 +229,7 @@ def render_dashboard():
 
     with tabs[4]:
         st.caption("These explanations describe a saved historical Ridge prediction. They are not explanations of today's forecast or of other model families.")
+        st.markdown("[Forecast accuracy and public data checks](https://github.com/mo2daso/agentweather/blob/main/docs/FORECAST_AUDIT.md)")
         path = ROOT/"docs/explainability/ridge_shap.json"
         if path.exists():
             explanation = json.loads(path.read_text(encoding="utf-8"))

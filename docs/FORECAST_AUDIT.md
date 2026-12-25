@@ -21,6 +21,12 @@ The dashboard labels a predicted US AQI peak of 339 as hazardous. An AQI categor
 
 Eight elapsed predictions across five distinct valid hours could be compared with subsequently retrieved provider estimates. Temperature mean absolute disagreement was 0.86°C and AQI was 15.53 points. Repeated target hours are correlated. The sample is too small for a live accuracy rating.
 
+## Why did humidity reach 100%?
+
+An exact replay from the saved Hopsworks feature row reproduced all 24 published humidity values. The underlying Ridge output exceeded 100% in eight hours, peaking at 106.41%; the forecast pipeline capped each at 100%. For those same eight hours the provider estimated 94–100%, so very humid air was plausible. Measured conditions at the city station remain unknown. Across the entire window, AgentWeather predicted 100% in eight hours and the provider predicted it in four. The largest discrepancy came at 15:00 PKT on 26 December: 73.1% versus 57%. Mean signed disagreement was +5.8 percentage points.
+
+A second Ridge model trained on a smoothed logit of humidity used the same training features and 2025 chronological validation window. Near saturation (actual humidity at least 95%), MAE improved from 5.63 to 5.13 points, but overall RMSE increased from 7.84 to 8.54 and +24h RMSE increased from 8.50 to 9.19. We rejected the logit model. A separate candidate combined 70% of the Ridge forecast with 30% of the humidity from the same hour the previous day. Its 24-lead RMSE improved by 4.67% on 2025 validation, 4.40% in January–June 2026, 6.67% in July–November and 3.97% across 408 December issue windows. All four periods also passed the MAE and final-lead checks. We tested persistence and daily-repeat alternatives for all eight outputs. Only humidity passed the promotion criteria.
+
 ## Reloaded models
 
 The pre-update registry was replayed on 4,320 complete issue windows in January–June 2026. Error below is RMSE at +24 hours. Ridge, SARIMAX and LSTM were reloaded during evaluation. Wind direction uses angular RMSE on non-calm targets. The final column counts the 24 horizons at which the selected configuration beat the previous-day baseline using the same error measure.

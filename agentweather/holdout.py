@@ -96,6 +96,9 @@ def main():
             if selection["artifact"] == relative:
                 col = METRICS.index(metric)
                 selected[..., col] = family_predictions[selection["family"]][..., col]
+                if metric == "relative_humidity_2m" and "daily_repeat_weight" in selection:
+                    weight = selection["daily_repeat_weight"]
+                    selected[..., col] = (1 - weight) * selected[..., col] + weight * family_predictions["seasonal_naive"][..., col]
                 for horizon in selection.get("daily_repeat_horizons", {}):
                     lead = int(horizon) - 1
                     selected[:, lead, col] = family_predictions["seasonal_naive"][:, lead, col]

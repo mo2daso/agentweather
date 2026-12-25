@@ -15,7 +15,8 @@ def generate(ledger, agent, fallback, requester=requests.post, run_id=None):
     serialized = json.dumps(fallback, ensure_ascii=True)
     prompt = "Rewrite the supplied experimental weather text clearly. Preserve facts and audience keys. Add no new numbers, advice, claims, URLs, or official-warning language. Return JSON with exactly the same keys. Input: " + serialized
     started = time.monotonic()
-    key, model = os.getenv("GROQ_API_KEY"), os.getenv("GROQ_MODEL")
+    key = os.getenv("GROQ_API_KEY", "").strip()
+    model = os.getenv("GROQ_MODEL", "").strip()
     response_text, status, error = "", "fallback_unconfigured", None
     result = fallback
     if key and model:
@@ -31,6 +32,19 @@ def generate(ledger, agent, fallback, requester=requests.post, run_id=None):
             if not number_tokens(response_text) <= number_tokens(serialized) or "http" in response_text.lower():
                 raise ValueError("LLM introduced unsupported numbers or links")
             result, status = value, "success"
+        except requests.HTTPError as exc:
+            response = exc.response
+            error = f"HTTP {response.status_code}" if response is not None else "HTTPError"
+            if response is not None:
+                try:
+                    code = response.json()["error"]["code"]
+                except (KeyError, TypeError, ValueError):
+                    code = None
+                if code in ("invalid_api_key", "model_not_found", "model_decommissioned", "rate_limit_exceeded",
+                            "insufficient_quota", "organization_restricted", "model_permission_blocked_project",
+                            "model_permission_blocked_org", "json_validate_failed"):
+                    error += f" ({code})"
+            status = "fallback_failure"
         except Exception as exc:
             # Do not persist HTTP headers or response bodies that may contain credentials.
             error, status = type(exc).__name__, "fallback_failure"

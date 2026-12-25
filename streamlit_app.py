@@ -140,8 +140,8 @@ def render_dashboard():
             report_time = state.get("report_issue_time")
             st.caption("This is the saved daily report. Hourly charts below use the latest forecast." + (f" Report inputs: {pd.Timestamp(report_time).tz_convert('Asia/Karachi'):%d %b %Y, %H:%M} PKT." if report_time else ""))
         llm_calls = [e for e in events if e["kind"] == "llm_call"]
-        if any(e.get("status", "").startswith("fallback") for e in llm_calls):
-            st.caption("The written summary uses a forecast-based template. A live LLM service is not connected or was unavailable.")
+        if any(e.get("agent") == "Weather Report" and e.get("status", "").startswith("fallback") for e in llm_calls):
+            st.caption("Report generated from the forecast template.")
         groups = {"Temperature": ["temperature_2m"], "Air quality": ["us_aqi"],
                   "Rain": ["precipitation", "rain_probability"], "Humidity": ["relative_humidity_2m"],
                   "UV": ["uv_index"], "Wind": ["wind_speed_10m", "wind_direction_10m"]}

@@ -55,6 +55,6 @@ The [official deployment guide](https://docs.streamlit.io/deploy/streamlit-commu
 3. The root requirements.txt includes the hosted dashboard dependencies.
 4. In Advanced settings, add HOPSWORKS_PROJECT and HOPSWORKS_API_KEY as quoted TOML strings, one per line. Set HOPSWORKS_HOST to eu-west.cloud.hopsworks.ai for this project. Use read access for the dashboard.
 5. Bootstrap the cloud feature groups before entering secrets. The dashboard surfaces cloud errors and does not disguise an unavailable cloud feed as current data.
-6. Open the final URL without signing in, verify every tab, and add the actual URL to README. No public URL exists yet.
+6. Open the final URL without signing in, verify every tab, and add the actual URL to README. The deployed app is [AgentWeather Faisalabad](https://agentweather-faisalabad.streamlit.app/).
 
 The hosted UI reads precomputed results; training runs belong in GitHub Actions, not inside web requests. Hopsworks supplies the shared ledger so the app does not rely on a free host's temporary filesystem for persistence.

@@ -46,7 +46,7 @@ def snapshot(override="", modification_time=0):
 def render_dashboard():
     override = os.getenv("AGENTWEATHER_SNAPSHOT", "")
     toolbar, appearance = st.columns([2, 3])
-    appearance.caption("Appearance · Choose light, dark or system in the app menu → Settings.")
+    appearance.caption("Theme · Open the ⋮ menu to choose Light, Dark or System.")
     if toolbar.button("Refresh forecast", help="Load the most recently published forecast."):
         snapshot.clear()
         st.rerun()
@@ -109,7 +109,8 @@ def render_dashboard():
              ("temperature_2m", "Highest temperature", "The highest predicted temperature among these 24 hours."),
              ("rain_probability", "Highest hourly rain chance", "Chance of precipitation above 0.1 mm in an individual hour. This is not model accuracy or the probability for the entire day."),
              ("wind_speed_10m", "Highest wind speed", "Wind at 10 metres above ground, measured in metres per second.")]
-    for panel, (key, title, help_text) in zip(st.columns(4), cards):
+    metric_columns = st.container(key="forecast_metrics").columns(4)
+    for panel, (key, title, help_text) in zip(metric_columns, cards):
         value = float(data[key].max())
         value_text = f"{value*100:.0f}%" if key == "rain_probability" else f"{value:.1f} °C" if key == "temperature_2m" else f"{value:.1f} m/s" if key == "wind_speed_10m" else f"{value:.0f}"
         peak = data[key].idxmax()

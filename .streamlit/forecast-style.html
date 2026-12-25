@@ -23,4 +23,9 @@
 [data-testid="stTabs"] [role="tablist"] {gap:1rem;}
 [data-testid="stTabs"] [role="tab"] {font-weight:600;}
 @media(max-width:650px){.stMainBlockContainer{padding-top:3rem;}.aw-outlook{grid-template-columns:1fr;gap:1rem;}.aw-profile{padding:1rem 0 0;border-left:0;border-top:1px solid #63877F;}.aw-bars{height:46px;}.aw-mast{gap:.5rem;}.aw-location{font-size:.75rem;}}
+@media(max-width:650px){
+  .st-key-forecast_metrics [data-testid="stHorizontalBlock"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;}
+  .st-key-forecast_metrics [data-testid="stColumn"] {min-width:0;width:100%;}
+  .st-key-forecast_metrics [data-testid="stMetricValue"] {font-size:1.6rem;}
+}
 </style>

@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-LABELS = {"us_aqi": "US AQI", "temperature_2m": "Temperature (C)", "precipitation": "Precipitation (mm/hour)",
+LABELS = {"us_aqi": "US AQI", "temperature_2m": "Temperature (°C)", "precipitation": "Precipitation (mm/hour)",
           "rain_probability": "Rain chance (%)", "relative_humidity_2m": "Humidity (%)", "uv_index": "UV Index",
           "wind_speed_10m": "Wind speed (m/s)", "wind_direction_10m": "Wind direction (degrees from north)"}
 

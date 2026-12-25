@@ -3,10 +3,11 @@ import json
 import os
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
-from agentweather.presentation import LABELS, feature_label, public_drift, snapshot_status
+from agentweather.presentation import LABELS, feature_label, public_drift, snapshot_status, validate_forecast
 
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="AgentWeather · Faisalabad", page_icon="🌤️", layout="wide")
@@ -41,7 +42,13 @@ def render_dashboard():
         snapshot.clear()
         st.rerun()
     local = Path(override) if override else ROOT / "data/dashboard/latest.json"
-    payload = snapshot(override, local.stat().st_mtime_ns if local.exists() else 0)
+    try:
+        payload = snapshot(override, local.stat().st_mtime_ns if local.exists() else 0)
+        if payload is not None:
+            validate_forecast(payload["state"]["forecasts"])
+    except Exception:
+        st.error("The forecast could not be loaded. Check the data connection or refresh after the next pipeline run.")
+        return
     if payload is None:
         st.info("No saved forecast is available yet. Run the forecasting pipeline first.")
         st.stop()
@@ -72,8 +79,11 @@ def render_dashboard():
              ("wind_speed_10m", "Highest wind speed", "Wind at 10 metres above ground, measured in metres per second.")]
     for panel, (key, title, help_text) in zip(st.columns(4), cards):
         value = float(data[key].max())
-        value_text = f"{value*100:.0f}%" if key == "rain_probability" else f"{value:.1f} C" if key == "temperature_2m" else f"{value:.1f} m/s" if key == "wind_speed_10m" else f"{value:.0f}"
-        panel.metric(title, value_text, help=help_text)
+        value_text = f"{value*100:.0f}%" if key == "rain_probability" else f"{value:.1f} °C" if key == "temperature_2m" else f"{value:.1f} m/s" if key == "wind_speed_10m" else f"{value:.0f}"
+        peak = data[key].idxmax()
+        with panel.container(border=True):
+            st.metric(title, value_text, help=help_text)
+            st.caption(f"First peak · {peak:%d %b, %H:%M} PKT")
 
     tabs = st.tabs(["Forecast", "Alerts and agents", "Monitoring", "Explore the data", "Model explanations", "Sources and status"])
     display = data[list(LABELS)].copy()
@@ -87,14 +97,31 @@ def render_dashboard():
         llm_calls = [e for e in events if e["kind"] == "llm_call"]
         if any(e.get("status", "").startswith("fallback") for e in llm_calls):
             st.caption("The written summary uses a forecast-based template. A live LLM service is not connected or was unavailable.")
-        for start in range(0, len(LABELS), 2):
-            for panel, (key, label) in zip(st.columns(2), list(LABELS.items())[start:start+2]):
-                panel.caption(label)
-                if key == "wind_direction_10m":
-                    panel.scatter_chart(display[[key]].rename(columns=LABELS), height=180)
-                else:
-                    panel.line_chart(display[[key]].rename(columns=LABELS), height=180)
-        st.caption("Each point is a prediction for one target hour. The date range above always identifies which hours are being shown.")
+        groups = {"Temperature": ["temperature_2m"], "Air quality": ["us_aqi"],
+                  "Rain": ["precipitation", "rain_probability"], "Humidity": ["relative_humidity_2m"],
+                  "UV": ["uv_index"], "Wind": ["wind_speed_10m", "wind_direction_10m"]}
+        group = st.radio("Explore the hourly forecast", list(groups), horizontal=True)
+        hours = display.index.strftime("%H:%M").tolist()
+        chart_data = display.assign(hour=hours, date_time=display.index.strftime("%d %b %Y, %H:%M PKT"))
+        for key in groups[group]:
+            label = LABELS[key]
+            st.caption(label)
+            chart = alt.Chart(chart_data.reset_index(drop=True)).encode(
+                x=alt.X("hour:O", sort=hours, title="Hour (PKT)",
+                        axis=alt.Axis(values=hours[::4], labelAngle=0)),
+                y=alt.Y(f"{key}:Q", title=None),
+                tooltip=[alt.Tooltip("date_time:N", title="Forecast hour"),
+                         alt.Tooltip(f"{key}:Q", title=label, format=".1f")],
+            )
+            if key == "wind_direction_10m":
+                chart = chart.mark_circle(color="#429BA4", size=50)
+            elif key == "precipitation":
+                chart = chart.mark_bar(color="#429BA4")
+            else:
+                chart = chart.mark_line(color="#379E94", strokeWidth=2)
+            st.altair_chart(chart.properties(height=200), width="stretch")
+            if key == "wind_direction_10m":
+                st.caption("Wind direction is measured clockwise from north. 0° and 360° both mean north.")
         with st.expander("View the 24 hourly values"):
             st.dataframe(display.rename(columns=LABELS).round(2), width="stretch")
 
@@ -165,7 +192,10 @@ def render_dashboard():
     with tabs[5]:
         st.write("Training weather comes from ERA5 reanalysis via Open-Meteo. Historical US AQI, particles and UV come from archived CAMS model output. Current runs use recently retrieved provider model estimates. These sources are not independent Faisalabad station observations.")
         st.write("US AQI uses the US index, not a 1-5 category. AQI/UV rule categories reference AirNow and US EPA; other thresholds are documented project conventions.")
-        st.write("Local forecasts and cloud deployment are separate steps. This page can run locally while Hopsworks and public hosting remain unconnected.")
+        if state.get("cloud_status") == "read_from_feature_store":
+            st.write("This forecast was loaded from the Hopsworks Feature Store.")
+        else:
+            st.write("This dashboard is displaying a saved forecast snapshot.")
         with st.expander("Data provenance and service status"):
             st.json({"source_manifest": state.get("source_manifest"), "cloud_status": state.get("cloud_status", "not connected"), "registry_status": state.get("registry_status"), "mode": state["mode"]})
         st.markdown("Data: [Open-Meteo](https://open-meteo.com/), ECMWF/Copernicus ERA5 and CAMS. [Project status](https://github.com/mo2daso/agentweather/blob/main/docs/REQUIREMENTS.md).")

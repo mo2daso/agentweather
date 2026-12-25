@@ -40,9 +40,14 @@ class DashboardTests(unittest.TestCase):
         # Preserve OS home/profile settings needed by Streamlit on Windows.
         with patch.dict(os.environ, {"HOPSWORKS_PROJECT": "", "HOPSWORKS_API_KEY": "", "AGENTWEATHER_SNAPSHOT": str(path.parent/"dashboard_data/retrospective.json")}):
             app = AppTest.from_file(str(path)).run(timeout=APP_START_TIMEOUT)
-        self.assertEqual(len(app.exception), 0)
-        self.assertEqual(len(app.tabs), 6)
-        self.assertTrue(any("Historical demonstration" in warning.value for warning in app.warning))
+            self.assertEqual(len(app.exception), 0)
+            self.assertEqual(len(app.tabs), 6)
+            self.assertEqual(len(app.metric), 4)
+            for group in ("Rain", "Wind"):
+                app.radio[0].set_value(group).run(timeout=APP_START_TIMEOUT)
+                self.assertEqual(len(app.exception), 0)
+            self.assertTrue(any("clockwise from north" in item.value for item in app.caption))
+            self.assertTrue(any("Historical demonstration" in warning.value for warning in app.warning))
 
 
 if __name__ == "__main__":

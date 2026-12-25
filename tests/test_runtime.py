@@ -102,6 +102,15 @@ class LedgerAndLLMTests(unittest.TestCase):
         self.assertEqual(result["report"], "AQI 150")
         self.assertEqual(self.ledger.events("llm_call")[0]["status"], "fallback_failure")
 
+    def test_llm_accepts_equivalent_decimal_formatting_and_preserves_sign(self):
+        response = Mock()
+        response.json.return_value = {"choices": [{"message": {"content": '{"report":"Humidity 100%, temperature −2 C"}'}}]}
+        fallback = {"report": "Humidity 100.0%, temperature -2.0 C"}
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test", "GROQ_MODEL": "test"}):
+            result = llm.generate(self.ledger, "Report", fallback, requester=Mock(return_value=response))
+        self.assertEqual(result["report"], "Humidity 100%, temperature −2 C")
+        self.assertNotEqual(llm.number_tokens("-2"), llm.number_tokens("2"))
+
     def test_provider_rejection_logs_safe_status_without_body(self):
         response = Mock(status_code=401)
         response.json.return_value = {"error": {"code": "invalid_api_key", "message": "sensitive detail"}}

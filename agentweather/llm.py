@@ -3,12 +3,15 @@ import json
 import os
 import re
 import time
+from decimal import Decimal
 
 import requests
 
 
 def number_tokens(text):
-    return set(re.findall(r"\d+(?:\.\d+)?", text))
+    # Compare numerical values in decoded prose, so "100%" matches "100.0%".
+    return {Decimal(token.replace("−", "-")) for token in
+            re.findall(r"[-+−]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?", text)}
 
 
 def generate(ledger, agent, fallback, requester=requests.post, run_id=None):
@@ -29,7 +32,8 @@ def generate(ledger, agent, fallback, requester=requests.post, run_id=None):
             value = json.loads(response_text)
             if set(value) != set(fallback) or any(not isinstance(v, str) or len(v) > 4000 for v in value.values()):
                 raise ValueError("LLM returned an invalid text schema")
-            if not number_tokens(response_text) <= number_tokens(serialized) or "http" in response_text.lower():
+            if any(not number_tokens(prose) <= number_tokens(fallback[field]) or "http" in prose.lower()
+                   for field, prose in value.items()):
                 raise ValueError("LLM introduced unsupported numbers or links")
             result, status = value, "success"
         except requests.HTTPError as exc:

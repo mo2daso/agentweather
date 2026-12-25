@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import joblib
 import numpy as np
@@ -16,6 +16,17 @@ from agentweather.serialization import portable_copy, reference_frame
 
 
 class CloudContractTests(unittest.TestCase):
+    def test_model_download_retries_in_clean_directory_before_installing(self):
+        with patch.object(cloud, "project") as project, patch.object(cloud, "verify_bundle") as verify, patch.object(cloud.shutil, "copytree") as install:
+            model = Mock(version=3)
+            project.return_value.get_model_registry.return_value.get_models.return_value = [model]
+            model.download.side_effect = lambda local_path: local_path
+            verify.side_effect = [ValueError("Incomplete download"), None]
+            self.assertEqual(cloud.download_models(), 3)
+            first, second = [call.args[0] for call in verify.call_args_list]
+            self.assertNotEqual(first, second)
+            install.assert_called_once_with(second, cloud.ROOT / "models", dirs_exist_ok=True)
+
     def test_missing_credentials_fail_explicitly(self):
         with patch.dict(os.environ, {}, clear=True), self.assertRaisesRegex(RuntimeError, "not configured"):
             cloud.project()

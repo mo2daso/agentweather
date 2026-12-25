@@ -26,8 +26,8 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Chronological train/validation split | Done | 2023-2024 training, 2025 development validation, purged horizon boundary; frozen Jan-Jun 2026 evaluation completed |
 | Compare every model against daily seasonal naive baseline | Done | [All-family, all-horizon scores](model_comparison/scores.csv), with correct same-hour offsets |
 | RMSE, MAE, R-squared for each required output | Done | All eight outputs and 24 horizons scored; angular and probability measures retained |
-| Hopsworks Model Registry | Done | Version 1 registered and all 10 downloaded files matched local SHA-256 checksums |
-| Promote new models only when validation improves | Partial | Local per-output retention rule tested; cloud path and live production promotion unverified |
+| Hopsworks Model Registry | Done | Model bundles 1, 2 (UV) and 3 (humidity) registered and verified by full file readback |
+| Promote new models only when validation improves | Partial | Per-output retention tested. UV and humidity promotions passed validation and registry readback. Automatic training promotion still needs a hosted trial. |
 | Daily and drift-requested training | Partial | Gated workflows prepared; actual cloud execution and expanding live training dataset pending |
 | Forecast all six groups, including rain probability and wind direction | Done | All eight outputs verified over 24 hours in the public deployment; prospective accuracy monitoring continues |
 | Four agents in one LangGraph graph | Done | Forecast, Alert, Weather Report, Drift executed in a single graph |
@@ -36,7 +36,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | Fixed hazard rules across all metric groups | Done | All six groups checked; AQI/UV sources and other project conventions documented; boundaries tested |
 | Alerts for public, sensitive groups, outdoor workers | Done | Three audience messages generated; no claim of expert-validated alert usefulness |
 | Weather report daily and after a new alert | Done | Persisted daily/signature-change logic and grounded deterministic report implemented |
-| LLM API integration with proper fallbacks | Partial | Groq transport, logs and fallbacks implemented; simulated failures tested; real API credentials absent |
+| LLM API integration with proper fallbacks | Partial | Groq transport, logs and fallbacks implemented; simulated failures tested; GitHub credentials configured; see the hosted call checks |
 | Data drift: live versus training features | Partial | KS/reference-window checks and synthetic shift test implemented; operational threshold validation pending |
 | Model drift: recent forecast error versus validation error | Partial | Matured +24h joins and error-ratio checks implemented/tested; actual first run reports insufficient data |
 | Drift alerts team and requests extra training | Partial | Dashboard/ledger request, cooldown, workflow dispatch and assigned GitHub issue implemented; configure the recipient and verify delivery |
@@ -45,7 +45,7 @@ Statuses: **Done** means implemented and checked; **Partial** means some work ex
 | LLM logs: prompt, response, latency, status | Done | Unconfigured/failure/success paths implemented; simulated failures logged separately |
 | Drift logs: time, metric, type, score, threshold, action | Done | Required fields retained; insufficient-data state explicit |
 | All required logs stored in Feature Store | Partial | Historical forecast, LLM, failure, drift and decision records verified during bootstrap; all 216 manual-run events read back. Scheduled agent decisions passed dashboard readback. Hosted failure handling remains to be checked |
-| GitHub Actions hourly ingestion | Done | GitHub Actions runs ingestion and inference. The independent Hopsworks timer is enabled at minute 35 each hour. See the timed publications below |
+| GitHub Actions hourly ingestion | Done | GitHub Actions runs ingestion and inference. The independent Hopsworks timer is enabled at minute 35 each hour. On 25 December the feed published at 22:42:13 PKT and the open public page updated at 22:43:10 PKT |
 | Free-hosted public Streamlit or Gradio dashboard | Done | [Faisalabad on Streamlit Community Cloud](https://agentweather-faisalabad.streamlit.app/) opened without signing in and displayed the Hopsworks forecast. |
 | Dashboard shows 24-hour forecasts and weather report | Done | Daily report, dated hourly outlook and metric selectors verified on the public site. |
 | Dashboard Agent Activity and alerts | Done | Signed-out checks opened the alert and agent panel with current hazards and audience guidance. |

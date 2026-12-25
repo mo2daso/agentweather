@@ -162,10 +162,18 @@ def download_models(verify_only=False):
     if not versions:
         raise RuntimeError("No experimental model bundle is registered")
     latest = max(versions, key=lambda model: model.version)
-    downloaded = Path(latest.download())
-    verify_bundle(downloaded)
-    if not verify_only:
-        shutil.copytree(downloaded, ROOT/"models", dirs_exist_ok=True)
+    for attempt in range(2):
+        with tempfile.TemporaryDirectory() as folder:
+            downloaded = Path(latest.download(local_path=folder))
+            try:
+                verify_bundle(downloaded)
+            except (ValueError, FileNotFoundError):
+                if attempt == 0:
+                    continue
+                raise
+            if not verify_only:
+                shutil.copytree(downloaded, ROOT/"models", dirs_exist_ok=True)
+            break
     return latest.version
 
 

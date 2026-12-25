@@ -23,6 +23,7 @@ jobs:
         shell: python
         run: |
           import os
+          import requests
           from pathlib import Path
           from agentweather.alerts import audience_text
           from agentweather.cloud import project, read_published_dashboard
@@ -37,4 +38,10 @@ jobs:
           for call in calls:
               print(f"{call['agent']} | {call['status']} | {call['error']} | {call['latency_ms']} ms")
           if any(call["status"] != "success" for call in calls):
+              if any(call["error"] == "HTTP 404 (model_not_found)" for call in calls):
+                  catalog = requests.get("https://api.groq.com/openai/v1/models",
+                                         headers={"Authorization": "Bearer " + os.environ["GROQ_API_KEY"].strip()}, timeout=15)
+                  catalog.raise_for_status()
+                  available = {entry["id"] for entry in catalog.json()["data"] if entry.get("active", True)}
+                  print("Available model IDs:", ", ".join(sorted(available)))
               raise SystemExit("Hosted text generation used a fallback")

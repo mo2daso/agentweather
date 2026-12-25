@@ -102,6 +102,15 @@ class LedgerAndLLMTests(unittest.TestCase):
         self.assertEqual(result["report"], "AQI 150")
         self.assertEqual(self.ledger.events("llm_call")[0]["status"], "fallback_failure")
 
+    def test_provider_rejection_logs_safe_status_without_body(self):
+        response = Mock(status_code=401)
+        response.json.return_value = {"error": {"code": "invalid_api_key", "message": "sensitive detail"}}
+        response.raise_for_status.side_effect = llm.requests.HTTPError(response=response)
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-secret", "GROQ_MODEL": "test"}):
+            llm.generate(self.ledger, "Alert", {"public": "AQI 150"}, requester=Mock(return_value=response))
+        self.assertEqual(self.ledger.events("failure")[0]["error"], "HTTP 401 (invalid_api_key)")
+        self.assertNotIn("sensitive detail", json.dumps(self.ledger.events()))
+
     def test_restoring_cloud_records_does_not_duplicate_events(self):
         event = {"id": "one", "kind": "decision", "time": "2025-01-01T00:00Z", "action": "saved"}
         for _ in range(2):

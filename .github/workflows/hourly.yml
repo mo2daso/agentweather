@@ -40,6 +40,8 @@ jobs:
         id: agents
         run: python -m agentweather.run --live --download-models --restore-cloud-state --sync-cloud
       - name: Verify the forecast through the dashboard reader
+        env:
+          PYTHONPATH: .
         shell: python
         run: |
           import os

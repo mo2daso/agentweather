@@ -73,6 +73,8 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                 values = selected_values(selection, families, col)
                 return evaluate(metric, values[mask], actual[mask, :, col], actual[mask, :, 5])
             options = ["ridge", "lstm", "sarimax"]
+            if "hourly_boost" in saved:
+                options.append("hourly_boost")
             if metric == "rain_probability":
                 options += ["ridge_rain_trees", "ridge_rain_logistic"]
             if metric in ("precipitation", "rain_probability") and "rain_climate" in saved:

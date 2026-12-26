@@ -42,6 +42,8 @@ def family_predictions_for(saved, frame, features, seq, positions):
         climate = climate_predictions(saved["rain_climate"], index)
         for base in ("ridge", "lstm"):
             family_predictions[base + "_rain_climate"] = add_rain_climate(family_predictions[base], climate)
+    if "hourly_boost" in saved:
+        family_predictions["hourly_boost"] = saved["hourly_boost"].predict(x)
     return family_predictions
 
 

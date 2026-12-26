@@ -54,6 +54,8 @@ def forecast(frame):
                 base = (ridge_predict(saved["ridge"], features.iloc[[-1]]) if family == "ridge_rain_climate"
                         else lstm_predict(saved["lstm"], sequences[[-1]]))
                 values = add_rain_climate(base, climate)
+            elif family == "hourly_boost":
+                values = saved["hourly_boost"].predict(features.iloc[[-1]])
             elif family == "sarimax":
                 values = statistical_predict(saved["sarimax"], frame.index[[-1]], encoded_observations(effective).iloc[[-1]].to_numpy())
             elif family == "lstm":

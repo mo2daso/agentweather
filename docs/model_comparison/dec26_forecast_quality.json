@@ -1,0 +1,194 @@
+{
+  "overnight_fit": 51878845210,
+  "boost_comparison": 51908196151,
+  "rain_and_wind_comparison": 51908889826,
+  "protected_lead_comparison": 51909093419,
+  "dataset": "f1d08ed66631ee65fe9dfb4c9d4f32c1063e2d823b71cbf7effa9b3abea966fb",
+  "first_selection": "2026-06-19T00:00:00+00:00",
+  "first_confirmation": "2026-09-17T00:00:00+00:00",
+  "last_confirmation": "2026-12-15T23:00:00+00:00",
+  "outputs": [
+    {
+      "metric": "wind_speed_10m",
+      "post_review_family": "ridge",
+      "before": {
+        "rmse": 0.7055483197528085,
+        "mae": 0.5305945863311116,
+        "rmse_24h": 0.7546665557991363
+      },
+      "after": {
+        "rmse": 0.7055483197528085,
+        "mae": 0.5305945863311116,
+        "rmse_24h": 0.7546665557991363
+      },
+      "yesterday": {
+        "rmse": 0.9696224705211334,
+        "mae": 0.7071851851851851,
+        "rmse_24h": 0.9740576880398972
+      },
+      "seasonal": null,
+      "support": {}
+    },
+    {
+      "metric": "wind_direction_10m",
+      "post_review_family": "ridge_wind_flow",
+      "before": {
+        "rmse": 60.90274147077935,
+        "mae": 44.422261959608306,
+        "rmse_24h": 71.67817986547246
+      },
+      "after": {
+        "rmse": 60.90274147077935,
+        "mae": 44.422261959608306,
+        "rmse_24h": 71.67817986547246
+      },
+      "yesterday": {
+        "rmse": 79.89744620240317,
+        "mae": 63.19094631852092,
+        "rmse_24h": 80.09214887512711
+      },
+      "seasonal": null,
+      "support": {}
+    },
+    {
+      "metric": "relative_humidity_2m",
+      "post_review_family": "hourly_boost",
+      "before": {
+        "rmse": 6.127623277008517,
+        "mae": 4.701936304497918,
+        "rmse_24h": 6.533391117673619
+      },
+      "after": {
+        "rmse": 5.590802464107284,
+        "mae": 4.283960589637993,
+        "rmse_24h": 6.330723276644291
+      },
+      "yesterday": {
+        "rmse": 7.076202838029608,
+        "mae": 5.160146604938272,
+        "rmse_24h": 7.096034364608426
+      },
+      "seasonal": null,
+      "support": {}
+    },
+    {
+      "metric": "rain_probability",
+      "post_review_family": "boost_preserve_rain_probability",
+      "before": {
+        "rmse": 0.1600510110274928,
+        "mae": 0.0717333117122368,
+        "rmse_24h": 0.16231006939940867
+      },
+      "after": {
+        "rmse": 0.15401885118502734,
+        "mae": 0.0473549084191456,
+        "rmse_24h": 0.16231006939940867
+      },
+      "yesterday": {
+        "rmse": 0.2177058412935522,
+        "mae": 0.04739583333333333,
+        "rmse_24h": 0.22152668930418762
+      },
+      "seasonal": {
+        "rmse": 0.1591593758456948,
+        "mae": 0.04604715448833643,
+        "rmse_24h": 0.16339344790273636
+      },
+      "support": {
+        "served_brier": 0.023721806520355597
+      }
+    },
+    {
+      "metric": "us_aqi",
+      "post_review_family": "ridge",
+      "before": {
+        "rmse": 22.29047011714604,
+        "mae": 13.247027317028405,
+        "rmse_24h": 35.16528851589707
+      },
+      "after": {
+        "rmse": 22.29047011714604,
+        "mae": 13.247027317028405,
+        "rmse_24h": 35.16528851589707
+      },
+      "yesterday": {
+        "rmse": 43.693075842096654,
+        "mae": 30.47781635802469,
+        "rmse_24h": 43.727565676584376
+      },
+      "seasonal": null,
+      "support": {}
+    },
+    {
+      "metric": "temperature_2m",
+      "post_review_family": "ridge",
+      "before": {
+        "rmse": 1.3991870005060325,
+        "mae": 1.0592044607527822,
+        "rmse_24h": 1.4913690328257307
+      },
+      "after": {
+        "rmse": 1.3991870005060325,
+        "mae": 1.0592044607527822,
+        "rmse_24h": 1.4913690328257307
+      },
+      "yesterday": {
+        "rmse": 1.5973431717490558,
+        "mae": 1.1725713734567902,
+        "rmse_24h": 1.5881491090551267
+      },
+      "seasonal": null,
+      "support": {}
+    },
+    {
+      "metric": "precipitation",
+      "post_review_family": "lstm",
+      "before": {
+        "rmse": 0.22547446161954762,
+        "mae": 0.06299931637393096,
+        "rmse_24h": 0.19845643405454166
+      },
+      "after": {
+        "rmse": 0.22547446161954762,
+        "mae": 0.06299931637393096,
+        "rmse_24h": 0.19845643405454166
+      },
+      "yesterday": {
+        "rmse": 0.3644760424140758,
+        "mae": 0.045175540123456794,
+        "rmse_24h": 0.3479902616772806
+      },
+      "seasonal": {
+        "rmse": 0.2206718160521007,
+        "mae": 0.04359093450312612,
+        "rmse_24h": 0.19244060810889516
+      },
+      "support": {
+        "wet_hour_mae_mm": 0.6943806310855958
+      }
+    },
+    {
+      "metric": "uv_index",
+      "post_review_family": "boost_preserve_uv_index",
+      "before": {
+        "rmse": 0.3053566541257966,
+        "mae": 0.12156491182990917,
+        "rmse_24h": 0.2806577560152151
+      },
+      "after": {
+        "rmse": 0.25793494991280236,
+        "mae": 0.12010071097651383,
+        "rmse_24h": 0.2806577560152151
+      },
+      "yesterday": {
+        "rmse": 0.3106797294483878,
+        "mae": 0.11634259259259261,
+        "rmse_24h": 0.31240368886236736
+      },
+      "seasonal": null,
+      "support": {
+        "positive_uv_mae": 0.2687556284773498
+      }
+    }
+  ]
+}

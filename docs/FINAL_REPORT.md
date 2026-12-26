@@ -134,3 +134,20 @@ The figures compare forecasts with later gridded provider estimates. [Scores, ev
 Seasonal data-drift thresholds flagged 11 of 50 archive weeks, down from 50 of 50 with a single threshold. Adding 8 °C to the temperature signal produced 48 detections in those 50 weeks. The +24h forecast-error rule requested training in 10 of 96 metric-week checks. These are replay outcomes. The operational monitor waits for 24 mature forecast-error pairs per metric. A genuine ledger request was recovered through the hosted drift workflow and its assigned issue appeared in mo2daso’s GitHub inbox. [Drift notification](https://github.com/mo2daso/agentweather/issues/1)
 
 The first issued-forecast audit covered 11 distinct issue hours. One complete 24-hour window had later ERA5/CAMS values: the AQI and high-humidity alerts both matched, with no other threshold crossed. Three complete windows could also be checked against later current-provider estimates. Overlapping windows and the small number of events limit conclusions about alert reliability. Future runs retain scores for each lead, the reference source and the number of matches. Wind evaluation separately saves each provider outlook as it was issued and pairs it with the project forecast after the archive becomes available.
+
+## 26 December forecast review
+
+The delayed daily fit ran automatically through its backup and kept all eight outputs. During the subsequent review we fitted gradient-boosted trees for all eight outputs, with the target hour and lead as explicit inputs. We also tested a conditional rainfall model and a circular wind ensemble. Each experiment compared errors on identical hours against the registered forecast. The confirmation block ran from 17 September to 15 December 2026. The two-block promotion rules stayed in force.
+
+| Output | Result on the confirmation block |
+| --- | --- |
+| US AQI | Retained Ridge. Mean absolute error was 13.25 points. |
+| Temperature | Retained the existing blend. Mean absolute error was 1.06 °C. The tree candidate increased day-ahead error. |
+| Humidity | Promoted boosted trees in version 6. Mean absolute error fell from 4.70 to 4.28 percentage points. |
+| UV | Version 7 uses boosted trees for leads 1–23. RMSE fell from 0.3054 to 0.2579; the existing day-ahead Ridge forecast is preserved. Positive-UV-hour MAE was 0.27. |
+| Wind speed | Retained Ridge. Mean absolute error was 0.53 m/s. |
+| Wind direction | Retained the existing model. The vector ensemble lowered angular RMSE from 60.90° to 60.59°, short of the 1% promotion margin. Served mean angular error was 44.42°. |
+| Rain amount | Retained the LSTM. Wet-hour MAE was 0.69 mm/hour. Seasonal averages still had a lower overall RMSE. |
+| Rain probability | Version 7 uses boosted trees for leads 1–23 and retains the previous day-ahead tree. Brier score fell from 0.02562 to 0.02372, beating the training rain-frequency reference of 0.02532. |
+
+The reports distinguish archived evaluation from prospective forecast verification. At this review 21 previously issued forecast hours were available; only one complete alert window had matured against ERA5/CAMS. Repeated evaluation of the same seasonal periods is development evidence. Fresh archive outcomes provide the independent test of the new selections. [Scores and archive fingerprint](model_comparison/dec26_forecast_quality.json) · [Model promotion](https://github.com/mo2daso/agentweather/actions/runs/51909093419) · [Overnight operations](REQUIREMENTS.md#overnight-verification-on-26-december-2026)

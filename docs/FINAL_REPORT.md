@@ -7,7 +7,7 @@ AgentWeather issues 24 hourly forecasts for US AQI, temperature, precipitation a
 | Data sources, alignment, unusual values and imputation | [Data](#data) and [EDA for every metric](EDA.md) |
 | Model choices, time-based evaluation and comparison with the previous day | [Features and models](#features-and-models), [frozen evaluation](#separate-frozen-evaluation) and [per-output and per-lead scores](model_comparison/scores.csv) |
 | Problems encountered and how they were resolved | [Issues and fixes](#issues-and-fixes) and [two-monsoon rain decision](#rain-model-selection-across-two-monsoons) |
-| Agent performance, alert quality, drift and failed LLM calls | [Agents and monitoring](#agents-alerts-and-monitoring), [alert replay](#how-often-did-the-alerts-match-the-archive) and [operational evaluation](#operational-evaluation) |
+| Agent performance, alert quality, drift and failed LLM calls | [Agents and monitoring](#agents-alerts-and-monitoring), [alert replay](#how-often-did-the-alerts-match-the-archive), [Faisalabad monitor results](#high-aqi-warnings-against-faisalabad-monitors) and [operational evaluation](#operational-evaluation) |
 | Deployed system and automated delivery | [Dashboard and explanations](#dashboard-and-explainability), [hosted verification](#hosted-verification) and [requirements checklist](REQUIREMENTS.md) |
 
 ## Data
@@ -200,6 +200,23 @@ All errors are in millimetres for one target hour. Switching at every lead reduc
 ## Wind-direction update
 
 A separate wind-direction change followed the earlier eight-output review above. The verified GFS blend reduced mean angular error from 44.42° to 42.85° on the confirmation block. [Wind comparison](model_comparison/gfs_vintage_trial.json)
+
+## High AQI warnings against Faisalabad monitors
+
+We kept the registered AQI model and its existing alert rules. A trial using recent monitor readings warned nine hours earlier before one smog episode, but it also produced 438 extra false warnings. Requiring agreement from three stations removed those extra warnings only when it also lost the earlier warning.
+
+**Reference measurements.** We used 35,599 usable hourly PM2.5 readings from 12 Faisalabad stations, including GCU, DC Office and NTU. For each hour we took the median across at least two reporting stations. We then averaged at least 18 available hourly medians over the preceding 24 hours. A reference value of 225.5 µg/m³ or higher marked a hazardous particulate episode under the US PM2.5 breakpoints. This city estimate measures the particulate component of the project's broader US AQI forecast. Station data credit: Pakistan Air Quality Initiative (PAQI), Hawanama, CC BY 4.0. [Faisalabad monitoring network](https://hawanama.org/air-quality/faisalabad/) · [US EPA breakpoints](https://aqs.epa.gov/aqsweb/documents/codetables/aqi_breakpoints.html)
+
+**Warning time and false alarms.** We replayed all 24 leads of the registered model on historical inputs. An episode began when the city estimate crossed the hazardous threshold after at least 24 consecutive hours below it. Warning time is the earliest lead that correctly predicted the onset hour. False warnings count individual forecast–target pairs, so the same hour can be counted at several leads. Times below are Pakistan time. The comparison concerns the hazardous category; the dashboard also alerts at lower AQI levels.
+
+| Warning rule | 30 Nov 2026, 03:00 onset | 2 Dec 2026, 23:00 onset | False warnings, Nov–Dec test |
+| --- | ---: | ---: | ---: |
+| Registered model replay | 10 h | 24 h | 1,105 |
+| Adjustment using recent published monitor readings | 19 h | 24 h | 1,543 |
+| Same three stations high for two consecutive hours, assuming immediate access to the completed archive | 19 h | 24 h | 1,258 |
+| Same three-station rule, using readings verified as published before issue time | 10 h | 24 h | 1,105 |
+
+The 438 extra warnings covered 84 distinct target hours across 49 forecast issues. The completed archive shows sustained high readings before the November onset. Across 361 dated publications, we could not verify three stations' consecutive high readings by the issue time required for the 19-hour warning. On 22 fully observed clean days (city PM2.5 at or below 35.4 µg/m³ throughout), including two in the later test period, both the live replay and the rule tested with immediate access to hourly readings produced zero hazardous warnings. With only two qualifying smog onsets in the later test and no verified gain over live, the evidence supports using the monitors for evaluation and retaining the live forecast. [Dated publication archive](https://hawanama.org/api/v1/open/forecast/hourly/runs)
 
 ## Hosted verification
 

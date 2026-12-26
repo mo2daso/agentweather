@@ -21,6 +21,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check-hour:
+    permissions:
+      actions: read
     if: ((github.event_name == 'workflow_dispatch' && inputs.trigger_source != 'hopsworks_timer') || vars.ENABLE_HOURLY_FORECAST == 'true' || vars.ENABLE_AUTOMATION == 'true') && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -67,6 +69,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'

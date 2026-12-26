@@ -79,8 +79,12 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                 options += ["ridge_rain_trees", "ridge_rain_logistic"]
             if metric in ("precipitation", "rain_probability") and "rain_climate" in saved:
                 options += ["ridge_rain_climate", "lstm_rain_climate"]
+            if metric in ("precipitation", "rain_probability") and "rain_regime" in saved:
+                options.append("rain_regime")
             if metric == "wind_direction_10m":
                 options += ["ridge_wind_flow", "ridge_wind_trajectory"]
+                if "wind_vector_blend" in candidate_families:
+                    options.append("wind_vector_blend")
             candidates = [{"family": family, "artifact": relative} for family in options]
             if metric == "temperature_2m":
                 candidates.append({"family": "ridge", "artifact": relative, "daily_repeat_weight": .5})
@@ -96,6 +100,15 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
             development_incumbent = score(incumbent, deployed, masks["selection"])
             development_baseline = score({"family": "seasonal_naive"}, deployed, masks["selection"])
             eligible = [i for i, result in enumerate(option_scores) if improves(result, development_incumbent, development_baseline)]
+            if climate is not None and metric in ("rain_probability", "precipitation"):
+                selection_mask = masks["selection"]
+                column = int(metric == "rain_probability")
+                seasonal = evaluate(metric, climate[selection_mask, :, column], actual[selection_mask, :, col], actual[selection_mask, :, 5])
+                eligible = [i for i in eligible if option_scores[i]["rmse"] < seasonal["rmse"]]
+                if metric == "rain_probability":
+                    frequency = float(saved["reference_targets"][:, -1, col].mean())
+                    reference = np.mean((actual[selection_mask, :, col] - frequency)**2)
+                    eligible = [i for i in eligible if option_scores[i]["rmse"]**2 < reference]
             best = min(eligible or range(len(candidates)), key=lambda i: option_scores[i]["rmse"])
             chosen = candidates[best]
             evidence = {}

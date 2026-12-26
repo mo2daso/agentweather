@@ -74,3 +74,8 @@ class WindTrajectory:
         with threadpool_limits(limits=1):
             east, north = np.split(self.regression.predict(features), 2, axis=1)
         return np.rad2deg(np.arctan2(east, north)) % 360
+
+def blend_bearings(first, second):
+    """Midpoint along the short arc; keep the first forecast for opposing bearings."""
+    arc = (second - first + 180) % 360 - 180
+    return np.where(np.isclose(abs(arc), 180), first, (first + arc / 2) % 360)

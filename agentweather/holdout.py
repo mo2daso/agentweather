@@ -42,8 +42,16 @@ def family_predictions_for(saved, frame, features, seq, positions):
         climate = climate_predictions(saved["rain_climate"], index)
         for base in ("ridge", "lstm"):
             family_predictions[base + "_rain_climate"] = add_rain_climate(family_predictions[base], climate)
+    if "rain_regime" in saved:
+        family_predictions["rain_regime"] = family_predictions["ridge"].copy()
+        family_predictions["rain_regime"][:, :, [2, 7]] = saved["rain_regime"].predict(x)
     if "hourly_boost" in saved:
         family_predictions["hourly_boost"] = saved["hourly_boost"].predict(x)
+        if "wind_trajectory" in saved:
+            from .wind import blend_bearings
+            combined = family_predictions["hourly_boost"].copy()
+            combined[:, :, 6] = blend_bearings(combined[:, :, 6], family_predictions["ridge_wind_trajectory"][:, :, 6])
+            family_predictions["wind_vector_blend"] = combined
     return family_predictions
 
 

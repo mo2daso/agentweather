@@ -182,8 +182,9 @@ def main():
     if args.operational:
         from .hourly_boost import HourlyBoost
         artifact["hourly_boost"] = HourlyBoost().fit(x_train, targets[train])
-        from .rain_climate import fit_rain_climate
+        from .rain_climate import fit_rain_climate, RainRegime
         artifact["rain_climate"] = fit_rain_climate(frame.loc[frame.index < boundary])
+        artifact["rain_regime"] = RainRegime().fit(x_train, targets[train], artifact["rain_climate"])
         from .drift import calibrate_thresholds
         from .serialization import reference_frame
         artifact["drift_thresholds"] = calibrate_thresholds(reference_frame(artifact), features.iloc[train])

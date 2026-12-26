@@ -41,3 +41,25 @@ class IssuedForecastTests(unittest.TestCase):
         self.assertEqual(result["matched_pairs"], 21)
         first = result["by_horizon"][0]
         self.assertEqual((first["horizon"], first["model_angular_mae"], first["provider_angular_mae"]), (4, 2, 1))
+
+    def test_rain_crossing_at_wrong_hour_is_a_false_alarm_and_a_miss(self):
+        self.state["forecasts"][0]["precipitation"] = 12
+        self.raw.loc[self.hours[1], "precipitation"] = 11
+        as_of = self.hours[-1] + pd.Timedelta(days=10)
+        report = matched_performance([self.state], self.raw, as_of)["sources"]["archive"]
+        rule = "precipitation:high:10"
+        self.assertEqual(report["alert_counts"][rule], {"hit": 1})
+        hours = {r["lead"]: r for r in report["hourly_alert_counts"] if r["rule"] == rule}
+        self.assertEqual(hours[1]["false_alarm"], 1)
+        self.assertEqual(hours[2]["miss"], 1)
+
+    def test_missing_rain_and_future_revision_do_not_distort_other_scores(self):
+        self.raw.loc[self.hours[0], "precipitation"] = float("nan")
+        as_of = self.hours[-1] + pd.Timedelta(days=10)
+        revision = self.raw.iloc[[0]].assign(temperature_2m=99, available_at=as_of.value // 10**6 + 1)
+        raw = pd.concat([self.raw, self.raw.iloc[[1]], revision])
+        report = matched_performance([self.state], raw, as_of)["sources"]["archive"]
+        scores = {(r["metric"], r["lead"]): r for r in report["scores"]}
+        self.assertEqual(scores["temperature_2m", 1]["mae"], 0)
+        self.assertNotIn(("rain_probability", 1), scores)
+        self.assertEqual(scores["precipitation", 2]["n"], 1)

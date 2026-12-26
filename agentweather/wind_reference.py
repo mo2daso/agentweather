@@ -6,6 +6,7 @@ import pandas as pd
 
 from .cloud import project
 from .common import ROOT, write_json
+from .operational_quality import matched_performance, reference_as_of
 
 
 def summarize(states, archive):
@@ -45,12 +46,11 @@ def main():
     start = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=90)).value // 1_000_000
     table = fs.get_feature_group("agentweather_states", version=1).read(start_time=start)
     raw = fs.get_feature_group("agentweather_raw", version=1).read(start_time=start)
-    archive = raw.loc[raw.source_kind == "ERA5_and_CAMS_archive"].copy()
-    archive.index = pd.to_datetime(archive.event_time, unit="ms", utc=True)
-    from .operational_quality import matched_performance
+    as_of = pd.Timestamp.now(tz="UTC")
+    archive = reference_as_of(raw.loc[raw.source_kind == "ERA5_and_CAMS_archive"], as_of)
     states = [json.loads(value) for value in table.payload]
     result = summarize(states, archive)
-    quality = matched_performance(states, raw, pd.Timestamp.now(tz="UTC"))
+    quality = matched_performance(states, raw, as_of)
     write_json(ROOT / "logs/issued-forecast-scores.json", quality)
     write_json(ROOT / "logs/wind-reference.json", result)
     print(f"Matched {result['matched_pairs']} pairs against the later archive")

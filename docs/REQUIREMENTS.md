@@ -63,6 +63,8 @@ The brief mentions both the next 24 hours and a 24-hour-ahead target. All 24 fut
 
 ## Verification of the current experiment
 
+Daily training saves accuracy for each of the eight outputs at leads 1–24 and counts each configured hazard's hits, misses, false alarms and correct negatives at the actual target hour. The Actions summary shows the 24-hour lead, and the training artifact contains all leads. Review later ERA5/CAMS references separately from current-provider estimates. The operational hourly rain alert threshold is 10 mm; the 5 mm threshold used in monsoon experiments is a research target.
+
 The local rain experiment verifies source fingerprints, chronological fit/calibration/evaluation boundaries, probability bounds, saved-model inference, and preservation of all other forecast outputs. It compares candidates using pre-2025 folds and treats 2025 as explored development data. A GitHub Actions test workflow is configured for pushes and pull requests; it does not implement scheduled ingestion or daily training. Its remote outcome must be checked separately.
 
 The rain experiment's Brier comparison gate is diagnostic. It is not the required Hopsworks registry/promotion system, and its F2-selected probability cutoff is not a fixed hazard rule. No pending requirement is marked complete merely because an experiment produces local predictions.

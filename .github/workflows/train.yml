@@ -87,8 +87,28 @@ jobs:
           restore-keys: gfs-verified-00z-
       - name: Train and compare with the live models on paired hours
         run: python -m agentweather.train --operational
-      - name: Compare archived outcomes with previously issued wind forecasts
-        run: python -m agentweather.wind_reference
+      - name: Score issued forecasts and hazard alerts against later references
+        run: |
+          python -m agentweather.wind_reference
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(Path("logs/issued-forecast-scores.json").read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              print(f"### Verification of {report['distinct_issue_hours']} issued forecast hours", file=summary)
+              for source, result in report["sources"].items():
+                  print(f"\n**{source}** · {result['distinct_target_hours']} distinct target hours "
+                        f"and {result['complete_alert_windows']} complete 24-hour windows.", file=summary)
+                  rows = [r for r in result["hourly_alert_counts"] if r["lead"] == 24]
+                  if rows:
+                      print("\n| Day-ahead alert | Hits | Misses | False alarms | Correct negatives |\n"
+                            "|---|---:|---:|---:|---:|", file=summary)
+                      for r in rows:
+                          print(f"| {r['rule']} | {r.get('hit', 0)} | {r.get('miss', 0)} "
+                                f"| {r.get('false_alarm', 0)} | {r.get('correct_negative', 0)} |", file=summary)
+          PY
       - name: Save the validation evidence
         uses: actions/upload-artifact@v4
         with:

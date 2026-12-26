@@ -46,4 +46,10 @@
 .aw-wind {display:flex;align-items:center;gap:1rem;margin:.4rem 0}.aw-dial {width:3rem;height:3rem;border:2px dotted currentColor;border-radius:50%;display:grid;place-items:center}.aw-dial i {display:block;font:700 2rem/1 monospace;color:var(--st-primary-color,currentColor)}
 @media(max-width:700px){.aw-periods{grid-template-columns:repeat(2,minmax(0,1fr))}.aw-aqi{grid-template-columns:1fr}.aw-aqi strong{grid-row:2}.aw-band{gap:2px}}
 
+.aw-agents {list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.aw-agents li {display:flex;align-items:center;gap:.85rem;padding:1rem;border:1px solid var(--st-border-color,color-mix(in srgb,currentColor 22%,transparent));border-radius:.85rem}
+.aw-agent-icon {flex:0 0 2.5rem;height:2.5rem;display:grid;place-items:center;border-radius:.7rem;background:#204d48;color:#d2f4df;font:600 1.25rem/1 Georgia,serif}
+.aw-agents strong {font-weight:650}.aw-agents p {margin:.18rem 0 0;font-size:.9rem;line-height:1.4}
+.st-key-forecast_metrics [data-testid="stMetric"] {font-variant-numeric:tabular-nums}
+@media(max-width:650px){.aw-agents{grid-template-columns:1fr}}
 </style>

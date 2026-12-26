@@ -1,4 +1,5 @@
 """Read-only forecasts with dated provenance and optional technical details."""
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -55,7 +56,7 @@ def render_dashboard():
     override = os.getenv("AGENTWEATHER_SNAPSHOT", "")
     toolbar, appearance = st.columns([2, 3])
     appearance.caption("Theme · Open the ⋮ menu to choose Light, Dark or System.")
-    if toolbar.button("Refresh forecast", help="Load the most recently published forecast."):
+    if toolbar.button("Refresh forecast", icon=":material/refresh:", help="Load the most recently published forecast."):
         snapshot.clear()
         st.rerun()
     local = Path(override) if override else ROOT / "data/dashboard/latest.json"
@@ -121,13 +122,18 @@ def render_dashboard():
              ("temperature_2m", "Highest temperature", "The highest predicted temperature among these 24 hours."),
              ("rain_probability", "Highest hourly rain chance", "Chance of precipitation above 0.1 mm in an individual hour. This is not model accuracy or the probability for the entire day."),
              ("wind_speed_10m", "Highest wind speed", "Wind at 10 metres above ground, measured in metres per second.")]
+    metric_icons = {"us_aqi": "air", "temperature_2m": "thermometer",
+                    "rain_probability": "water_drop", "wind_speed_10m": "explore"}
     metric_columns = st.container(key="forecast_metrics").columns(4)
     for panel, (key, title, help_text) in zip(metric_columns, cards):
         value = float(data[key].max())
         value_text = f"{value*100:.0f}%" if key == "rain_probability" else f"{value:.1f} °C" if key == "temperature_2m" else f"{value:.1f} m/s" if key == "wind_speed_10m" else f"{value:.0f}"
         peak = data[key].idxmax()
         with panel.container(border=True):
-            st.metric(title, value_text, help=help_text)
+            series = data[key] * 100 if key == "rain_probability" else data[key]
+            st.metric(f":material/{metric_icons[key]}: {title}", value_text,
+                      help=f"{help_text} The small chart shows this measure across the 24 forecast hours.",
+                      chart_data=series.tolist(), chart_type="line")
             if key == "us_aqi":
                 st.caption(aqi_category(value))
             st.caption(f"First peak · {peak:%d %b, %H:%M} PKT")
@@ -228,9 +234,21 @@ def render_dashboard():
         actions = {"saved": "Saved the hourly forecasts", "evaluated": "Checked the hazard rules", "written": "Wrote a weather report",
                    "skipped": "Kept the existing daily report", "training_requested": "Requested a model review and training",
                    "cooldown": "Kept the existing training request", "checked": "Completed monitoring checks"}
+        symbols = {"Forecast": "↗", "Alert": "!", "Weather Report": "≡", "Drift": "Δ"}
+        decisions = []
         for event in events:
-            if event["kind"] == "decision":
-                st.write(f"**{event['agent']}:** {actions.get(event['action'], event['action'])}")
+            if event["kind"] != "decision":
+                continue
+            agent, action = event["agent"], event["action"]
+            decisions.append(
+                f'<li><span class="aw-agent-icon" aria-hidden="true">{symbols.get(agent, "·")}</span>'
+                f'<div><strong>{escape(agent)}</strong><p>{escape(actions.get(action, action))}</p></div></li>'
+            )
+        if decisions:
+            st.caption(f"Decisions for the {cutoff:%d %b, %H:%M} PKT forecast")
+            st.html('<ul class="aw-agents" aria-label="Agent decisions">' + "".join(decisions) + '</ul>')
+        else:
+            st.info("No agent decisions were recorded for this issue.")
         with st.expander("Technical alert and agent records"):
             st.dataframe(pd.DataFrame(alerts), width="stretch")
             st.dataframe(pd.DataFrame([e for e in events if e["kind"] == "decision"]), width="stretch")

@@ -93,4 +93,13 @@ def forecast(frame):
                     value = (1 - weight) * value + weight * previous_day
                 row[metric] = float(value)
         rows.append(row)
+    wind = registry["selections"].get("wind_direction_10m", {})
+    if wind.get("gfs_weight"):
+        from .vintage_wind import blend_wind, reference_for_frame
+        reference = reference_for_frame(frame)
+        if reference["applied"]:
+            base = np.array([row["wind_direction_10m"] for row in rows])
+            angles = blend_wind(base, np.asarray(reference["directions"]), wind["gfs_weight"])
+            for row, angle in zip(rows, angles):
+                row["wind_direction_10m"] = float(angle)
     return rows, registry, features, int(fill_flags.to_numpy().sum())

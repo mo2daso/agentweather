@@ -131,6 +131,9 @@ def main():
                 for horizon in selection.get("daily_repeat_horizons", {}):
                     lead = int(horizon) - 1
                     selected[:, lead, col] = family_predictions["seasonal_naive"][:, lead, col]
+                if selection.get("gfs_weight"):
+                    from .vintage_wind import blend_wind, evaluation_reference
+                    selected[..., col] = blend_wind(selected[..., col], evaluation_reference(frame.index[positions]), selection["gfs_weight"])
         for name, prediction in family_predictions.items():
             predictions[f"{relative}:{name}"] = prediction
     all_scores += scores(actual, selected, "frozen_selected")

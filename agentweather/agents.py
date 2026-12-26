@@ -36,6 +36,11 @@ class State(TypedDict, total=False):
 
 def run_graph(observations, ledger, mode="retrospective", source_id=None):
     registry_bytes = (ROOT / "models/registry/current.json").read_bytes()
+    wind = json.loads(registry_bytes).get("selections", {}).get("wind_direction_10m", {})
+    if wind.get("gfs_weight"):
+        from .vintage_wind import reference_for_frame
+        reference = reference_for_frame(observations)
+        source_id = f"{source_id}:{json.dumps(reference, sort_keys=True)}"
     run_id = hashlib.sha256(f"{mode}:{observations.index[-1].isoformat()}:{source_id or 'legacy'}:".encode()+registry_bytes).hexdigest()
     previous = ledger.state(run_id)
     if previous:
@@ -75,6 +80,11 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
                     validation_rmse = fallback[str(row["horizon"])]
                 if selected.get("daily_repeat_weight") and row["horizon"] <= selected.get("daily_repeat_until", 24):
                     family += "_daily_repeat_blend"
+                if selected.get("gfs_weight"):
+                    if observations.attrs["gfs_wind"]["applied"]:
+                        family += "_gfs00_blend"
+                    else:
+                        validation_rmse = selected["fallback_validation_rmse"]
                 event_id = f"{run_id}:{row['horizon']}:{metric}"
                 records.append((event_id, {
                     "run_id": run_id, "mode": mode, "issue_time": row["issue_time"],
@@ -156,5 +166,7 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
     graph.add_edge("weather_report", "drift")
     graph.add_edge("drift", END)
     state = graph.compile().invoke({"run_id": run_id, "created_at": now_utc(), "mode": mode})
+    if wind.get("gfs_weight"):
+        state["gfs_wind"] = observations.attrs["gfs_wind"]
     ledger.save(run_id, state)
     return state

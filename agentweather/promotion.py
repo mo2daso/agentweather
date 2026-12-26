@@ -28,7 +28,7 @@ def improves(candidate, incumbent, baseline):
             and candidate["rmse_24h"] <= incumbent["rmse_24h"])
 
 
-def selected_values(selection, families, column):
+def selected_values(selection, families, column, gfs=None):
     values = families[selection["family"]][:, :, column].copy()
     daily = families["seasonal_naive"][:, :, column]
     weight = selection.get("daily_repeat_weight", 0)
@@ -38,6 +38,11 @@ def selected_values(selection, families, column):
     for horizon in selection.get("daily_repeat_horizons", {}):
         i = int(horizon) - 1
         values[:, i] = daily[:, i]
+    if selection.get("gfs_weight"):
+        if gfs is None or column != METRICS.index("wind_direction_10m"):
+            raise ValueError("Missing verified GFS reference for the registered wind model")
+        from .vintage_wind import blend_wind
+        values = blend_wind(values, gfs, selection["gfs_weight"])
     return values
 
 
@@ -69,8 +74,12 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
             incumbent = previous["selections"][metric]
             if incumbent["artifact"] != artifact:
                 continue
+            gfs = None
+            if incumbent.get("gfs_weight"):
+                from .vintage_wind import evaluation_reference
+                gfs = evaluation_reference(blocks)
             def score(selection, families, mask):
-                values = selected_values(selection, families, col)
+                values = selected_values(selection, families, col, gfs)
                 return evaluate(metric, values[mask], actual[mask, :, col], actual[mask, :, 5])
             options = ["ridge", "lstm", "sarimax"]
             if "hourly_boost" in saved:
@@ -87,6 +96,8 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                 if "wind_vector_blend" in candidate_families:
                     options.append("wind_vector_blend")
             candidates = [{"family": family, "artifact": relative} for family in options]
+            if gfs is not None:
+                candidates += [{**option, "gfs_weight": incumbent["gfs_weight"]} for option in candidates]
             if metric == "temperature_2m":
                 candidates.append({"family": "ridge", "artifact": relative, "daily_repeat_weight": .5})
                 candidates.append({**incumbent, "daily_repeat_weight": .5, "daily_repeat_until": 23})
@@ -135,6 +146,9 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                 if chosen["family"].startswith("boost_preserve_"):
                     origin = saved["final_lead_models"][metric]
                     chosen["final_lead_origin"] = {"artifact": origin["artifact"], "family": origin["family"]}
+                if chosen.get("gfs_weight"):
+                    base = dict(chosen, gfs_weight=0.)
+                    chosen["fallback_validation_rmse"] = score(base, fitted(chosen), masks["confirmation"])["rmse_24h"]
                 chosen.update(validation_rmse=rmse, loss=rmse**2 if metric == "rain_probability" else rmse)
                 if "daily_repeat_horizons" in chosen:
                     daily = candidate_families["seasonal_naive"][:, :, col]
@@ -143,7 +157,7 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                         chosen["daily_repeat_horizons"][h] = float(np.sqrt(np.mean(diff**2)))
             selections[metric] = chosen if passed else incumbent
             mask = masks["confirmation"]
-            prediction = selected_values(selections[metric], fitted(chosen) if passed else deployed, col)[mask]
+            prediction = selected_values(selections[metric], fitted(chosen) if passed else deployed, col, gfs)[mask]
             observed = actual[mask, :, col]
             persistence = frame.iloc[positions[mask]]["precipitation" if metric == "rain_probability" else metric].to_numpy()
             if metric == "rain_probability":

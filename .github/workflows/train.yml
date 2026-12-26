@@ -80,6 +80,11 @@ jobs:
               print(f"version={version}", file=output)
       - name: Append completed weather and air quality archive days
         run: python -m agentweather.training_archive
+      - uses: actions/cache@v4
+        with:
+          path: data/live/provider-cache/gfs
+          key: gfs-verified-00z-${{ github.run_id }}
+          restore-keys: gfs-verified-00z-
       - name: Train and compare with the live models on paired hours
         run: python -m agentweather.train --operational
       - name: Compare archived outcomes with previously issued wind forecasts

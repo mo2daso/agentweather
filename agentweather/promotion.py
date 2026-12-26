@@ -74,7 +74,8 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                 return evaluate(metric, values[mask], actual[mask, :, col], actual[mask, :, 5])
             options = ["ridge", "lstm", "sarimax"]
             if "hourly_boost" in saved:
-                options.append("hourly_boost")
+                protected = "boost_preserve_" + metric
+                options.append(protected if protected in candidate_families else "hourly_boost")
             if metric == "rain_probability":
                 options += ["ridge_rain_trees", "ridge_rain_logistic"]
             if metric in ("precipitation", "rain_probability") and "rain_climate" in saved:
@@ -131,6 +132,9 @@ def select_live(report, directory, frame, features, seq, positions, actual, save
                     passed = passed and evidence[name]["candidate"]["rmse"]**2 < climate_brier
             if passed:
                 rmse = evidence["confirmation"]["candidate"]["rmse_24h"]
+                if chosen["family"].startswith("boost_preserve_"):
+                    origin = saved["final_lead_models"][metric]
+                    chosen["final_lead_origin"] = {"artifact": origin["artifact"], "family": origin["family"]}
                 chosen.update(validation_rmse=rmse, loss=rmse**2 if metric == "rain_probability" else rmse)
                 if "daily_repeat_horizons" in chosen:
                     daily = candidate_families["seasonal_naive"][:, :, col]

@@ -57,6 +57,10 @@ def forecast(frame):
             elif family == "rain_regime":
                 values = ridge_predict(saved["ridge"], features.iloc[[-1]])
                 values[:, :, [2, 7]] = saved["rain_regime"].predict(features.iloc[[-1]])
+            elif family.startswith("boost_preserve_"):
+                from .hourly_boost import with_final_lead
+                x = features.iloc[[-1]]
+                values = with_final_lead(saved["hourly_boost"].predict(x), x, family.removeprefix("boost_preserve_"), saved)
             elif family in ("hourly_boost", "wind_vector_blend"):
                 values = saved["hourly_boost"].predict(features.iloc[[-1]])
                 if family == "wind_vector_blend":

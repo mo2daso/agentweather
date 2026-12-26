@@ -180,7 +180,8 @@ def main():
     wind_predictions[:, -1, 6] = flow.predict(wind_features.iloc[validation])
     rows += [row for row in scores(actual, wind_predictions, "ridge_wind_flow") if row["metric"] == "wind_direction_10m" and row["horizon"] == 24]
     if args.operational:
-        from .hourly_boost import HourlyBoost
+        from .hourly_boost import HourlyBoost, final_lead_models
+        artifact["final_lead_models"] = final_lead_models(json.loads((ROOT / "models/registry/current.json").read_text()))
         artifact["hourly_boost"] = HourlyBoost().fit(x_train, targets[train])
         from .rain_climate import fit_rain_climate, RainRegime
         artifact["rain_climate"] = fit_rain_climate(frame.loc[frame.index < boundary])

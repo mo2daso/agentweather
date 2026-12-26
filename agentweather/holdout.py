@@ -47,6 +47,9 @@ def family_predictions_for(saved, frame, features, seq, positions):
         family_predictions["rain_regime"][:, :, [2, 7]] = saved["rain_regime"].predict(x)
     if "hourly_boost" in saved:
         family_predictions["hourly_boost"] = saved["hourly_boost"].predict(x)
+        from .hourly_boost import with_final_lead
+        for metric in saved.get("final_lead_models", {}):
+            family_predictions["boost_preserve_" + metric] = with_final_lead(family_predictions["hourly_boost"], x, metric, saved)
         if "wind_trajectory" in saved:
             from .wind import blend_bearings
             combined = family_predictions["hourly_boost"].copy()

@@ -59,6 +59,13 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
             for metric in METRICS:
                 selected = registry["selections"][metric]
                 family = selected["family"]
+                version = selected["artifact"]
+                if family.startswith("boost_preserve_"):
+                    if row["horizon"] == 24:
+                        origin = selected["final_lead_origin"]
+                        family, version = origin["family"], origin["artifact"]
+                    else:
+                        family = "hourly_boost"
                 if row["horizon"] < 24 and family in ("ridge_rain_trees", "ridge_rain_logistic", "ridge_wind_flow"):
                     family = "ridge"
                 validation_rmse = selected["validation_rmse"]
@@ -73,7 +80,7 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
                     "run_id": run_id, "mode": mode, "issue_time": row["issue_time"],
                     "target_time": row["target_time"], "horizon": row["horizon"],
                     "metric": metric, "prediction": row[metric], "model": family,
-                    "model_version": selected["artifact"], "validation_rmse": validation_rmse,
+                    "model_version": version, "validation_rmse": validation_rmse,
                 }))
         ledger.log_forecasts(records)
         decision("Forecast", "saved", {"rows": len(rows), "filled_source_values": filled})

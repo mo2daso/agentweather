@@ -39,3 +39,34 @@ class HourlyBoost:
         with threadpool_limits(limits=2):
             values = np.column_stack([m.predict(x) for m in self.models])
         return decode(values.reshape(len(features), 24, 9))
+
+def final_lead_models(registry):
+    """Carry forward the deployed day-ahead UV and rain estimators when their input contract matches."""
+    import joblib
+    from .common import artifact_path
+
+    result = {}
+    for metric, base, field in (("uv_index", "ridge", "ridge"), ("rain_probability", "ridge_rain_trees", "rain_tree_24h")):
+        selection = registry["selections"][metric]
+        if "24" in selection.get("daily_repeat_horizons", {}) or (selection.get("daily_repeat_weight") and selection.get("daily_repeat_until", 24) >= 24):
+            continue
+        bundle = joblib.load(artifact_path(selection["artifact"]) / "models.joblib")
+        if selection["family"] == base:
+            result[metric] = {"estimator": bundle[field], "artifact": selection["artifact"], "family": base}
+        elif selection["family"] == "boost_preserve_" + metric:
+            result[metric] = bundle["final_lead_models"][metric]
+    return result
+
+
+def with_final_lead(values, x, metric, saved):
+    from .models import ridge_predict
+
+    result = values.copy()
+    estimator = saved["final_lead_models"][metric]["estimator"]
+    if metric == "uv_index":
+        result[:, -1, 4] = ridge_predict(estimator, x)[:, -1, 4]
+    elif metric == "rain_probability":
+        result[:, -1, 7] = estimator.predict(x)
+    else:
+        raise ValueError("No final-lead estimator for " + metric)
+    return result

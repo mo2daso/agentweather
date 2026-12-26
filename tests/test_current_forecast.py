@@ -88,6 +88,20 @@ class SourceValidationTests(unittest.TestCase):
         self.assertTrue(pd.isna(result.iloc[0, 0]))
         self.assertEqual(result.index.tz.zone if hasattr(result.index.tz, "zone") else str(result.index.tz), "UTC")
 
+    def test_quota_recovery_preserves_capture_time_and_rejects_expired_inputs(self):
+        cutoff = pd.Timestamp("2026-12-04T10:00Z")
+        captured = "2026-12-04T09:05:00+00:00"
+        args = ("weather-url", ["temperature_2m"], "weather", cutoff)
+        with tempfile.TemporaryDirectory() as folder, patch.object(ingest, "ROOT", Path(folder)), patch.dict(ingest.os.environ, {"CACHE_PROVIDER_RESPONSES": "true"}):
+            with patch.object(ingest, "fetch_json", return_value=self.payload()), patch.object(ingest, "now_utc", return_value=captured):
+                ingest.provider_response(*args)
+            with patch.object(ingest, "fetch_json", side_effect=ValueError("HTTP 429: daily limit")):
+                with patch.object(ingest, "now_utc", return_value=cutoff.isoformat()):
+                    self.assertEqual(ingest.provider_response(*args), (self.payload(), captured, True))
+                with patch.object(ingest, "now_utc", return_value=(cutoff + pd.Timedelta(hours=6)).isoformat()):
+                    with self.assertRaisesRegex(ValueError, "HTTP 429"):
+                        ingest.provider_response(*args)
+
     def test_changed_units_invalid_timestamps_and_booleans_fail(self):
         for kind in ("unit", "duplicate", "half_hour", "boolean", "provider_error"):
             payload = self.payload()

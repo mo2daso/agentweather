@@ -28,4 +28,22 @@
   .st-key-forecast_metrics [data-testid="stColumn"] {min-width:0;width:100%;}
   .st-key-forecast_metrics [data-testid="stMetricValue"] {font-size:1.6rem;}
 }
+
+.aw-brand,.aw-outlook h1,.aw-period strong {font-family:Georgia,Cambria,"Times New Roman",serif;letter-spacing:-.04em;font-weight:500}
+.aw-brand {font-size:1.65rem}
+.aw-outlook {background:radial-gradient(ellipse at 80% 115%,#43786d99,transparent 58%),linear-gradient(115deg,#132e40,#15584f);border-radius:1.1rem 1.1rem .35rem .35rem}
+.aw-outlook h1 {font-size:clamp(3rem,7vw,5.4rem)}
+.aw-periods {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--st-border-color);border:1px solid var(--st-border-color);border-radius:.9rem;overflow:hidden}
+.aw-period {background:var(--st-secondary-background-color);padding:clamp(.85rem,2vw,1.35rem);font-variant-numeric:tabular-nums}
+.aw-period time,.aw-clock {font:600 .76rem/1.5 ui-monospace,Consolas,monospace}
+.aw-period h3,.aw-aqi h3 {font-size:1.04rem;padding:0;margin:.25rem 0}
+.aw-period strong {display:block;font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.25}
+.aw-period p,.aw-aqi p,.aw-wind p {font-size:.88rem;margin:.35rem 0 0}
+.aw-aqi {padding:1rem 1.25rem;border:1px solid var(--st-border-color);border-radius:.9rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:.4rem 1rem}
+.aw-aqi strong {font-size:.86rem}
+.aw-band,.aw-clock {display:flex;grid-column:1/-1;gap:3px;justify-content:space-between}
+.aw-band {margin-top:.45rem}.aw-band span {flex:1;height:15px;border-radius:3px}
+.aw-wind {display:flex;align-items:center;gap:1rem;margin:.4rem 0}.aw-dial {width:3rem;height:3rem;border:2px dotted currentColor;border-radius:50%;display:grid;place-items:center}.aw-dial i {display:block;font:700 2rem/1 monospace;color:var(--st-primary-color)}
+@media(max-width:700px){.aw-periods{grid-template-columns:repeat(2,minmax(0,1fr))}.aw-aqi{grid-template-columns:1fr}.aw-aqi strong{grid-row:2}.aw-band{gap:2px}}
+
 </style>

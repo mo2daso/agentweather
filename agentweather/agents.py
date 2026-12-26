@@ -121,7 +121,8 @@ def run_graph(observations, ledger, mode="retrospective", source_id=None):
             rows = seasonal_checks(reference, features.tail(168), thresholds)
         else:
             rows = data_drift(reference[columns], features[columns].tail(168))
-        rows += model_drift(ledger, observations, {m: s["validation_rmse"] for m, s in registry["selections"].items()}, mode=mode)
+        reference_obs = observations.loc[:observations.attrs.get("observed_until", observations.index[-1])]
+        rows += model_drift(ledger, reference_obs, {m: s["validation_rmse"] for m, s in registry["selections"].items()}, mode=mode)
         requests = any(row["action"] == "request_training" for row in rows)
         previous_requests = previous_events("training_request")
         cooldown = bool(previous_requests and pd.Timestamp.now(tz="UTC")-pd.Timestamp(previous_requests[0]["time"]) < pd.Timedelta(hours=24))

@@ -15,6 +15,8 @@ def matched_performance(states, raw, as_of):
             earliest.setdefault(state["forecasts"][0]["issue_time"], state)
     report = {"distinct_issue_hours": len(earliest), "sources": {}}
     for source, data in raw.groupby("source_kind"):
+        if source == "recent_cached_provider_estimates":
+            continue
         data = data.copy()
         data.index = pd.to_datetime(data.event_time, unit="ms", utc=True)
         data["available"] = pd.to_datetime(data.available_at, unit="ms", utc=True)

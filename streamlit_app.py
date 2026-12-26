@@ -107,6 +107,10 @@ def render_dashboard():
           <div class="aw-axis"><span>{first_time:%d %b, %H:%M}</span><span>{last_time:%d %b, %H:%M} PKT</span></div>
           <p class="aw-peak-note">Warmest at {temperatures.idxmax():%H:%M} PKT</p></div>
       </section>""")
+    reused = [src for src in state.get("source_manifest", []) if isinstance(src, dict) and src.get("reused_capture")]
+    if reused:
+        capture = min(pd.Timestamp(src["retrieved_at"]) for src in reused).tz_convert("Asia/Karachi")
+        st.warning(f"Provider temporarily unavailable. This forecast uses a saved provider outlook retrieved {capture:%d %b at %H:%M} PKT.")
     if status in ("current", "awaiting"):
         st.info(message)
     else:
@@ -132,6 +136,28 @@ def render_dashboard():
     display = data[list(LABELS)].copy()
     display["rain_probability"] *= 100
     with tabs[0]:
+        st.subheader("The next 24 hours")
+        periods = []
+        for start in range(0, 24, 6):
+            block = data.iloc[start:start + 6]
+            first, last = block.index[0], block.index[-1]
+            rain_peak = block["rain_probability"].max() * 100
+            temp = block["temperature_2m"]
+            periods.append(f'<article class="aw-period"><time>{first:%a %d %b}</time>'
+                           f'<h3>{first:%H:%M}–{last:%H:%M}</h3><strong>{temp.min():.0f}–{temp.max():.0f} °C</strong>'
+                           f'<p>Peak rain chance <b>{rain_peak:.0f}%</b></p></article>')
+        st.html('<section aria-label="Six-hour forecast periods in Pakistan time" class="aw-periods">' + "".join(periods) + '</section>')
+        aqi = data["us_aqi"]
+        bands = {"Good": "#65bb99", "Moderate": "#e2c35d", "Unhealthy for sensitive groups": "#e29a50",
+                 "Unhealthy": "#d35c54", "Very unhealthy": "#9466a4", "Hazardous": "#953c62"}
+        cells = []
+        for hour, value in aqi.items():
+            category = aqi_category(value)
+            cells.append(f'<span style="background:{bands[category]}" title="{hour:%d %b %H:%M} PKT · US AQI {value:.0f} · {category}"></span>')
+        st.html(f'<section class="aw-aqi"><div><h3>Air quality through the day</h3>'
+                f'<p>Lowest {aqi.min():.0f} at {aqi.idxmin():%H:%M} · Highest {aqi.max():.0f} at {aqi.idxmax():%H:%M} PKT</p></div>'
+                f'<strong>{aqi_category(aqi.max())} at the peak</strong><div class="aw-band">{"".join(cells)}</div>'
+                f'<div class="aw-clock"><span>{data.index[0]:%d %b %H:%M}</span><span>{data.index[12]:%H:%M}</span><span>{data.index[-1]:%d %b %H:%M}</span></div></section>')
         st.subheader("Daily weather report")
         report_issue = state.get("report_issue_time") or rows[0]["issue_time"]
         report_local = pd.Timestamp(report_issue).tz_convert("Asia/Karachi")
@@ -172,6 +198,10 @@ def render_dashboard():
             hour = st.selectbox("Forecast hour in Pakistan time", list(display.index),
                                 format_func=lambda t: t.strftime("%a %d %b, %H:%M PKT"), key="hour_lookup")
             values = display.loc[hour]
+            bearing = float(values["wind_direction_10m"]) % 360
+            compass = ("N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW")[int((bearing+11.25)//22.5)%16]
+            st.html(f'<div class="aw-wind"><div aria-hidden="true" class="aw-dial"><i style="transform:rotate({bearing:.1f}deg)">↑</i></div>'
+                    f'<div><b>Wind from {compass} · {bearing:.0f}°</b><p>{values["wind_speed_10m"]:.1f} m/s at {hour:%H:%M} PKT</p></div></div>')
             st.table(pd.DataFrame({"Measure": list(LABELS.values()),
                                    "Forecast": [f"{values[key]:.1f}" for key in LABELS]}).set_index("Measure"))
         with st.expander("View or download all 24 hours"):

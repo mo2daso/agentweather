@@ -2,6 +2,8 @@
 from urllib.parse import urlencode
 import hashlib
 import uuid
+import json
+import os
 
 import pandas as pd
 
@@ -35,11 +37,34 @@ def align_payload(payload, fields):
     return pd.DataFrame({field: hourly[field] for field in fields}, index=index)
 
 
+def provider_response(url, fields, name, cutoff):
+    cache = ROOT / "data/live/provider-cache" / (name + ".json")
+    enabled = os.getenv("CACHE_PROVIDER_RESPONSES") == "true"
+    try:
+        payload = fetch_json(url)
+    except ValueError as error:
+        transient = str(error).startswith(("HTTP 429:", "HTTP 500:", "HTTP 502:", "HTTP 503:", "HTTP 504:", "Could not reach data source:"))
+        if not enabled or not transient or not cache.exists():
+            raise
+        record = json.loads(cache.read_text(encoding="utf-8"))
+        age = pd.Timestamp(now_utc()) - pd.Timestamp(record["retrieved_at"])
+        if record["url"] != url or not pd.Timedelta(0) <= age <= pd.Timedelta(hours=6):
+            raise
+        if cutoff not in align_payload(record["payload"], fields).index:
+            raise
+        return record["payload"], record["retrieved_at"], True
+    retrieved = now_utc()
+    if enabled:
+        align_payload(payload, fields)
+        write_json(cache, {"url": url, "retrieved_at": retrieved, "payload": payload})
+    return payload, retrieved, False
+
+
 def collect_live():
     cutoff = pd.Timestamp.now(tz="UTC").floor("h")
     snapshot_id = pd.Timestamp.now(tz="UTC").strftime("%Y%m%dT%H%M%S%fZ")+"_"+uuid.uuid4().hex[:8]
     folder = ROOT/"data/live/snapshots"/snapshot_id
-    common = {"latitude": LATITUDE, "longitude": LONGITUDE, "timezone": "UTC", "past_days": 10, "forecast_days": 1}
+    common = {"latitude": LATITUDE, "longitude": LONGITUDE, "timezone": "UTC", "past_days": 10, "forecast_days": 2}
     weather_fields = prep.FIELDS[:5]
     air_fields = ["us_aqi", "pm2_5", "pm10", "uv_index"]
     sources = [("weather", "https://api.open-meteo.com/v1/forecast", weather_fields, {"wind_speed_unit": "ms", "forecast_days": 2}),
@@ -47,13 +72,12 @@ def collect_live():
     frames, manifest = [], []
     for name, endpoint, fields, options in sources:
         url = endpoint + "?" + urlencode({**common, "hourly": ",".join(fields), **options})
-        payload = fetch_json(url)
-        retrieved_at = now_utc()
+        payload, retrieved_at, reused = provider_response(url, fields, name, cutoff)
         raw_path = folder/f"{name}.json"
         write_json(raw_path, payload)
         frames.append(align_payload(payload, fields))
         manifest.append({"source": name, "url": url, "retrieved_at": retrieved_at,
-                         "kind": "currently available forecast-model estimates, including past valid times",
+                         "reused_capture": reused, "kind": "currently available forecast-model estimates, including past valid times",
                          "response_sha256": hashlib.sha256(raw_path.read_bytes()).hexdigest(),
                          "response_file": raw_path.relative_to(ROOT).as_posix(),
                          "units": payload.get("hourly_units"), "coordinates": [payload.get("latitude"), payload.get("longitude")]})
@@ -66,8 +90,11 @@ def collect_live():
     if len(observations) < 192:
         raise ValueError("Provider history is too short for the required feature window")
     observations.attrs["source_kind"] = "current_forecast_API_estimates"
+    if any(source["reused_capture"] for source in manifest):
+        observations.attrs["source_kind"] = "recent_cached_provider_estimates"
+        observations.attrs["observed_until"] = min(pd.Timestamp(source["retrieved_at"]) for source in manifest)
     directions = frames[0]["wind_direction_10m"].dropna()
-    future = directions.loc[(directions.index > pd.Timestamp(manifest[0]["retrieved_at"])) &
+    future = directions.loc[(directions.index > max(cutoff, pd.Timestamp(manifest[0]["retrieved_at"]))) &
                             (directions.index <= cutoff + pd.Timedelta(hours=24)) & directions.between(0, 360)]
     manifest[0]["wind_reference"] = {hour.isoformat(): float(value) for hour, value in future.items()}
     record = {"snapshot_id": snapshot_id, "sources": manifest, "cutoff": cutoff.isoformat(),

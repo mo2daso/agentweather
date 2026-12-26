@@ -3,10 +3,21 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import time
 from tempfile import TemporaryDirectory
 
 import hopsworks
 import pandas as pd
+
+
+def retry_hdfs(operation):
+    for attempt in range(4):
+        try:
+            return operation()
+        except OSError as error:
+            if "hdfsobjectstore" not in str(error).lower() or attempt == 3:
+                raise
+            time.sleep(3 * 2**attempt)
 
 
 def main(stage):
@@ -24,8 +35,8 @@ def main(stage):
             expected = pd.read_parquet(path)
             group = fs.get_or_create_feature_group(name="agentweather_" + name, version=1,
                                                     primary_key=["record_id"], event_time="event_time", online_enabled=False)
-            group.insert(expected, write_options={"wait_for_job": True})
-            actual = group.read(start_time=int(expected.event_time.min()), end_time=int(expected.event_time.max()) + 1)
+            retry_hdfs(lambda: group.insert(expected, write_options={"wait_for_job": True}))
+            actual = retry_hdfs(lambda: group.read(start_time=int(expected.event_time.min()), end_time=int(expected.event_time.max()) + 1))
             actual = actual.loc[actual.record_id.isin(expected.record_id), expected.columns].copy()
             for column in ("event_time", "available_at"):
                 if column in actual and pd.api.types.is_datetime64_any_dtype(actual[column]):

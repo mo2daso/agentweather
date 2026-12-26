@@ -10,7 +10,7 @@ class IssuedForecastTests(unittest.TestCase):
     def setUp(self):
         self.issue = pd.Timestamp("2026-12-01", tz="UTC")
         self.hours = pd.date_range(self.issue + pd.Timedelta(hours=1), periods=24, freq="h")
-        observed = {"us_aqi": 120, "temperature_2m": 20, "precipitation": 0,
+        observed = {"us_aqi": 120, "temperature_2m": 20, "precipitation": 0.0,
                     "relative_humidity_2m": 60, "uv_index": 1, "wind_speed_10m": 3.0,
                     "wind_direction_10m": 1}
         self.raw = pd.DataFrame([dict(observed, source_kind="archive", event_time=h.value // 10**6,
@@ -41,6 +41,17 @@ class IssuedForecastTests(unittest.TestCase):
         self.assertEqual(result["matched_pairs"], 21)
         first = result["by_horizon"][0]
         self.assertEqual((first["horizon"], first["model_angular_mae"], first["provider_angular_mae"]), (4, 2, 1))
+
+    def test_rain_amount_scores_use_observed_wet_hours_and_keep_trace_separate(self):
+        self.raw.loc[self.hours[:2], "precipitation"] = [0.1, 3.5]
+        as_of = self.hours[-1] + pd.Timedelta(days=10)
+        source = matched_performance([self.state], self.raw, as_of)["sources"]["archive"]
+        scores = {r["lead"]: r for r in source["scores"] if r["metric"] == "precipitation"}
+        self.assertEqual(scores[1]["wet"], {"n": 0, "mae": None, "rmse": None})
+        self.assertEqual(scores[1]["dry_or_trace"]["n"], 1)
+        self.assertAlmostEqual(scores[1]["dry_or_trace"]["mae"], 0.1)
+        self.assertEqual(scores[2]["wet"], {"n": 1, "mae": 3.5, "rmse": 3.5})
+        self.assertEqual(scores[2]["dry_or_trace"]["n"], 0)
 
     def test_rain_crossing_at_wrong_hour_is_a_false_alarm_and_a_miss(self):
         self.state["forecasts"][0]["precipitation"] = 12

@@ -29,6 +29,7 @@ def matched_performance(states, raw, as_of):
             continue
         data = reference_as_of(data, as_of)
         errors = defaultdict(list)
+        rain_errors = defaultdict(list)
         alert_counts = defaultdict(Counter)
         hourly_alerts = defaultdict(Counter)
         unique_hours = set()
@@ -66,6 +67,9 @@ def matched_performance(states, raw, as_of):
                         error = (error + 180) % 360 - 180
                     unique_hours.add(hour)
                     errors[metric, row["horizon"]].append(error)
+                    if metric == "precipitation":
+                        group = "wet" if ref[metric] > 0.1 else "dry_or_trace"
+                        rain_errors[row["horizon"], group].append(error)
             if len(reference_rows) == len(rows) == 24:
                 complete += 1
                 forecasted = {a["id"] for a in detect(rows)}
@@ -80,6 +84,14 @@ def matched_performance(states, raw, as_of):
             row = {"metric": metric, "lead": lead, "n": len(e), "mae": float(abs(e).mean()), "rmse": float(np.sqrt(np.mean(e**2)))}
             if metric == "rain_probability":
                 row["brier"] = float(np.mean(e**2))
+            if metric == "precipitation":
+                for group in ("wet", "dry_or_trace"):
+                    subset = np.asarray(rain_errors[lead, group])
+                    row[group] = {
+                        "n": len(subset),
+                        "mae": float(np.abs(subset).mean()) if subset.size else None,
+                        "rmse": float(np.sqrt(np.mean(subset**2))) if subset.size else None,
+                    }
             scores.append(row)
         report["sources"][source] = {"distinct_target_hours": len(unique_hours), "complete_alert_windows": complete,
                                     "alert_counts": dict(alert_counts), "scores": scores,

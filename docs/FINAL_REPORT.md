@@ -1,6 +1,14 @@
-# AgentWeather implementation report
+# AgentWeather | Faisalabad forecast report
 
-This report describes implemented work and measured evidence. A GitHub-hosted runner restored the registered Hopsworks models, generated a current Faisalabad forecast and published it to the dashboard feed. Both text agents passed authenticated Groq checks on 25 December. Prospective forecast accuracy evaluation is ongoing. The [public dashboard](https://agentweather-faisalabad.streamlit.app/) reads the Hopsworks feed. See the [dated workflow check](REQUIREMENTS.md#hosted-forecast-check-on-25-december-2026).
+AgentWeather issues 24 hourly forecasts for US AQI, temperature, precipitation amount, rain probability, relative humidity, UV index, wind speed and wind direction. Each issue contains 192 predictions. The public dashboard shows the issue time, the forecast window in Pakistan time, the daily weather report and the decisions made by the four agents. [Public dashboard](https://agentweather-faisalabad.streamlit.app/)
+
+| What the project brief asks us to report | Where to find the evidence |
+| --- | --- |
+| Data sources, alignment, unusual values and imputation | [Data](#data) and [EDA for every metric](EDA.md) |
+| Model choices, time-based evaluation and comparison with the previous day | [Features and models](#features-and-models), [frozen evaluation](#separate-frozen-evaluation) and [per-output and per-lead scores](model_comparison/scores.csv) |
+| Problems encountered and how they were resolved | [Issues and fixes](#issues-and-fixes) and [two-monsoon rain decision](#rain-model-selection-across-two-monsoons) |
+| Agent performance, alert quality, drift and failed LLM calls | [Agents and monitoring](#agents-alerts-and-monitoring), [alert replay](#how-often-did-the-alerts-match-the-archive) and [operational evaluation](#operational-evaluation) |
+| Deployed system and automated delivery | [Dashboard and explanations](#dashboard-and-explainability), [hosted verification](#hosted-verification) and [requirements checklist](REQUIREMENTS.md) |
 
 ## Data
 
@@ -16,13 +24,13 @@ Historical reanalysis is published later than its represented weather time. Retr
 
 ## Features and models
 
-The shared transformation produces calendar/cyclic, current, lag, rolling-mean, and change features. Circular wind representations avoid treating north as a discontinuity. Inputs contain no future measurements. Labels cover horizons 1-24; training excludes labels reaching the 2025 validation issue-time block and excludes the newest unlabelled 24 hours.
+Hosted training reads raw observations, features and labels from Hopsworks, checks them against the shared transformation, and shifts the labels forward separately for each lead. Weather and air-quality inputs are joined by UTC hour. The shared transformation produces calendar/cyclic, current, lag, rolling-mean, and change features. Circular wind representations avoid treating north as a discontinuity. Inputs contain no future measurements. Labels cover horizons 1-24; training excludes labels reaching the 2025 validation issue-time block and excludes the newest unlabelled 24 hours.
 
 Three families were actually fitted: Ridge, SARIMAX with AR(1) residuals and deterministic Fourier seasonality, and a PyTorch LSTM. The LSTM uses 24 input hours, 32 hidden units, eight fixed epochs, a fixed seed, and regression/BCE outputs. The initial improved logistic rain model remains eligible at +24h. Model artifacts, scalers, losses, settings, and fingerprints are stored locally; versions are recorded in [model_comparison/report.json](model_comparison/report.json).
 
 Every family is compared with the same-clock-hour previous-day baseline for every output and horizon. For horizon h, that baseline is the observation at t+h-24, not always the observation at t. MAE, RMSE, and R-squared are exported; direction adds angular error and rain adds Brier score. Per-output experimental selection uses 2025 development scores and retains an incumbent unless validation improves. The Hopsworks registry version 1 bundle passed checksum verification on download. The subsequent hosted promotion and retention trials appear under Operational evaluation.
 
-The selected +24h families are Ridge for US AQI, temperature, humidity, UV and direction; LSTM for precipitation amount; SARIMAX for wind speed; and the improved logistic candidate for rain probability. Shorter rain horizons use the direct Ridge reference in that composite. Selecting on +24h does not prove the same family is optimal at every shorter horizon.
+In the original frozen evaluation, the selected +24h families were Ridge for US AQI, temperature, humidity, UV and direction; LSTM for precipitation amount; SARIMAX for wind speed; and the improved logistic candidate for rain probability. Shorter rain horizons use the direct Ridge reference in that composite. Selecting on +24h does not prove the same family is optimal at every shorter horizon.
 
 ## Separate frozen evaluation
 
@@ -151,3 +159,48 @@ The delayed daily fit ran automatically through its backup and kept all eight ou
 | Rain probability | Version 7 uses boosted trees for leads 1–23 and retains the previous day-ahead tree. Brier score fell from 0.02562 to 0.02372, beating the training rain-frequency reference of 0.02532. |
 
 The reports distinguish archived evaluation from prospective forecast verification. At this review 21 previously issued forecast hours were available; only one complete alert window had matured against ERA5/CAMS. Repeated evaluation of the same seasonal periods is development evidence. Fresh archive outcomes provide the independent test of the new selections. [Scores and archive fingerprint](model_comparison/dec26_forecast_quality.json) · [Model promotion](https://github.com/mo2daso/agentweather/actions/runs/51909093419) · [Overnight operations](REQUIREMENTS.md#overnight-verification-on-26-december-2026)
+
+## Faisalabad heavy-rain alert replay
+
+Seven of the 2,928 hours from June through September 2026 reached 5 mm in the ERA5 reference grid. The deployed rain model missed all seven. An experimental station warning detected four at one hour of lead and raised false alerts for 30 other target hours. Eight of those false-alert hours were dry. The remaining 22 had some rain, with a maximum of 4.2 mm.
+
+A stricter one-hour warning required agreement between the station model and either the satellite alert or a recent local station report of rain or thunder. With original receipt times, it retained the July 21 warning and the three consecutive August 2 hits, with ten false-alert hours. The satellite alert alone recorded three hits and five false hours. The stricter rule recorded one hit and six false hours in 2025 validation. Waiting for public file publication reduced its 2026 result to one hit and five false hours and lost the July 21 warning. The deployed forecast was retained. The same storms informed several experiments, so these results are retrospective.
+
+## Hourly rain amount across all 24 leads
+
+The comparison covered 2,160 issue times from 17 September through 15 December 2026. Each model predicted the same 24 subsequent hours, giving 51,840 forecast–target pairs. The targets came from the ERA5 city grid. A wet hour had more than 0.1 mm of rain. There were 60 distinct wet hours; their repeated predictions at different leads account for 1,321 pairs.
+
+| Method | Overall RMSE (mm) | Wet-hour MAE (mm) | Dry/trace MAE (mm) |
+|---|---:|---:|---:|
+| Registered rain LSTM, replayed | 0.2255 | 0.6944 | 0.0465 |
+| Training month/hour average | 0.2207 | 0.7571 | 0.0249 |
+| Same hour on the previous day | 0.3645 | 0.7623 | 0.0264 |
+| Calibrated GFS and model blend | 0.2195 | 0.7111 | 0.0249 |
+| Similar historical weather conditions | 0.2260 | 0.7224 | 0.0228 |
+
+The GFS blend beat both the LSTM and the seasonal average on overall RMSE at 18 of 24 leads. Both challengers increased wet-hour error. On 72 later forecast issues from 17–19 December, all targets through 20 December were dry or trace. That extension could check dry performance only. The LSTM remains the rain model.
+
+## Rain model selection across two monsoons
+
+In an earlier autumn replay, switching between the live LSTM and a GFS blend reduced wet-hour mean absolute error at nine leads (1, 2, 3, 4, 5, 7, 10, 14 and 15 hours ahead). We tested whether the lead choice could be made before seeing another monsoon. The sampled 2025 single-run GFS forecasts were unavailable, so we used the archived two-day-old GFS precipitation series in both seasons and refitted the blend. The switch used GFS rainfall guidance, local target hour and lead. The later ERA5 rain amount determined which cases counted as wet for evaluation.
+
+**2025 selection.** We fitted the blend and wet-hour classifier on June and early July issues through 9 July and calibrated the switch threshold on 21 July–4 August. Each lead needed at least ten wet cases and lower wet-hour error than both the LSTM and the blend in each of two later blocks, 17 August–5 September and 8–29 September. Zero of 24 leads qualified. We froze the resulting rule before scoring 2026. [2025 selection results by lead and block](model_comparison/rain_lead_selection_2025.csv)
+
+**2026 test.** From 1 June to 29 September, 2,901 issue times produced 69,624 forecast–target pairs. Of these, 2,568 had reference rain above 0.1 mm in the target hour. The other 67,056 were dry or trace. The same target hour can appear at several leads. These are replays of the registered model with historical inputs. [2026 results for all 24 leads](model_comparison/rain_lead_test_2026.csv)
+
+| 2026 rain forecast | Wet-hour MAE | Dry/trace MAE | Overall RMSE |
+| --- | ---: | ---: | ---: |
+| Live LSTM | 1.215 | 0.138 | 0.476 |
+| GFS blend | 1.323 | 0.064 | 0.470 |
+| Switch at every lead | 1.303 | 0.066 | 0.468 |
+| Switch only at qualifying leads | 1.215 | 0.138 | 0.476 |
+
+All errors are in millimetres for one target hour. Switching at every lead reduced overall RMSE but increased wet-hour MAE by about 7%. Since no lead qualified in 2025, the selected rule used the LSTM at every lead in 2026. We kept the live rain model. The daily issued-forecast audit now records the count, MAE and RMSE for wet and dry/trace outcomes by lead and reference source. An empty group has a count of zero and no error estimate.
+
+## Wind-direction update
+
+A separate wind-direction change followed the earlier eight-output review above. The verified GFS blend reduced mean angular error from 44.42° to 42.85° on the confirmation block. [Wind comparison](model_comparison/gfs_vintage_trial.json)
+
+## Hosted verification
+
+On 26 December 2026 the hourly workflow published its 19:00 PKT issue. Hopsworks readback returned 192 prediction records. Forecast saved the outlook, Alert evaluated hazards, Drift checked for changes, and Weather Report kept the saved daily report. At 19:12:03 PKT the already-open public page displayed the new issue without a manual refresh. The daily training workflow compared all eight challengers and retained every incumbent. Both full runs were manually dispatched for this deployment check. Separate timer-path checks then recognized the completed work and skipped duplicate jobs. [Hourly forecast](https://github.com/mo2daso/agentweather/actions/runs/51958421043) · [Daily training](https://github.com/mo2daso/agentweather/actions/runs/51958424762) · [Hourly duplicate check](https://github.com/mo2daso/agentweather/actions/runs/51959234216) · [Daily duplicate check](https://github.com/mo2daso/agentweather/actions/runs/51959231576)

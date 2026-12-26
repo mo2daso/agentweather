@@ -2,7 +2,7 @@
 
 [Open the Faisalabad dashboard](https://agentweather-faisalabad.streamlit.app/) for hourly weather and air-quality forecasts in Pakistan time.
 
-The project uses historical weather and air-quality data to train models and produce forecasts for the next 24 hours.
+Every hour, AgentWeather forecasts the next 24 hours for Faisalabad. Open the dashboard for the latest outlook, alerts and agent activity. The [final report](docs/FINAL_REPORT.md) covers the data, cleaning, model comparisons and agent performance. The [requirements checklist](docs/REQUIREMENTS.md) links each part of the brief to its implementation and verification.
 
 ## Forecast outputs
 
@@ -13,26 +13,28 @@ The project uses historical weather and air-quality data to train models and pro
 - UV Index
 - Wind speed and direction
 
-## Current status
+## How the forecast works
 
-The local system trains Ridge, SARIMAX and PyTorch LSTM models, compares them with a daily-repeat baseline, and produces all 24 future hourly targets. A four-node LangGraph pipeline saves forecasts, alerts, reports and drift checks in a persistent ledger. The Streamlit dashboard includes EDA, agent activity, monitoring and SHAP candidate explanations.
+The training pipeline compares Ridge, SARIMAX and PyTorch LSTM models against the previous day’s value at the same hour for each of the 24 forecast leads. A four-node LangGraph pipeline saves forecasts, alerts, reports and drift checks in a persistent ledger. The Streamlit dashboard includes EDA, agent activity, monitoring and SHAP candidate explanations.
 
 The development archive contains 26,304 hourly records from 2023–2025. A separate January–June 2026 archive was used for evaluation. The operational archive extends through 15 December 2026 with 34,680 hourly records. Daily and drift-triggered training compare each output against the registered model on two later periods. Hopsworks stores the historical tables and selected models. GitHub Actions restores the agent history, forecasts the next 24 hours and publishes the results. A Hopsworks timer checks each hour for a missed update. The dashboard can show this cloud feed or the included historical example.
+
+The live precipitation model is an LSTM. We tried switching to a GFS blend for forecast hours that looked dry. Across two Faisalabad monsoons, no lead met the wet-hour selection rule. [Rain results and decision](docs/FINAL_REPORT.md#rain-model-selection-across-two-monsoons)
 
 ![Faisalabad forecast dashboard with the six-hour outlook and air quality timeline](docs/dashboard_preview.png)
 
 - [EDA notebook with plots and explanations](notebooks/01_faisalabad_eda.ipynb)
 - [Findings and data decisions](docs/EDA.md)
 - [Dataset sources](docs/DATASET.md) and [coverage audit](docs/HISTORICAL_AUDIT.md)
-- [Project requirements](docs/REQUIREMENTS.md)
 - [Forecasting preparation and baseline results](docs/FORECASTING.md)
 - [First trained model and its limitations](docs/CLASSICAL_MODEL.md)
 - [Rain-probability diagnosis, improvement, and plots](docs/RAIN_PROBABILITY.md)
 - [Run the local system](docs/SYSTEM.md)
-- [Implementation report and frozen evaluation](docs/FINAL_REPORT.md)
 - [Cloud setup and schedules](docs/CLOUD_SETUP.md)
 
 ## Run the dashboard and agent pipeline
+
+From the repository root, create a Python 3.11 virtual environment with `python -m venv .venv` and download the history with `python scripts/audit_history.py --download`.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-runtime.txt
@@ -43,7 +45,7 @@ The development archive contains 26,304 hourly records from 2023–2025. A separ
 .\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 
-Download the documented archive first if it is absent. A dashboard-only checkout can use `requirements.txt` and the committed historical snapshot, without model binaries. There is no public dashboard URL yet.
+Download the documented archive first if it is absent. A dashboard-only checkout can use `requirements.txt` and the committed historical snapshot without model binaries. The public dashboard is linked at the top of this page.
 
 With the trained model artifacts available locally, run a labelled current-data forecast:
 

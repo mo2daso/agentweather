@@ -142,10 +142,11 @@ def render_dashboard():
             block = data.iloc[start:start + 6]
             first, last = block.index[0], block.index[-1]
             rain_peak = block["rain_probability"].max() * 100
+            rain_label = "&lt;1%" if 0 < rain_peak < 1 else f"{rain_peak:.0f}%"
             temp = block["temperature_2m"]
             periods.append(f'<article class="aw-period"><time>{first:%a %d %b}</time>'
                            f'<h3>{first:%H:%M}–{last:%H:%M}</h3><strong>{temp.min():.0f}–{temp.max():.0f} °C</strong>'
-                           f'<p>Peak rain chance <b>{rain_peak:.0f}%</b></p></article>')
+                           f'<p>Peak rain chance <b>{rain_label}</b></p></article>')
         st.html('<section aria-label="Six-hour forecast periods in Pakistan time" class="aw-periods">' + "".join(periods) + '</section>')
         aqi = data["us_aqi"]
         bands = {"Good": "#65bb99", "Moderate": "#e2c35d", "Unhealthy for sensitive groups": "#e29a50",

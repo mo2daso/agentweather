@@ -19,7 +19,7 @@ The local system trains Ridge, SARIMAX and PyTorch LSTM models, compares them wi
 
 The development archive contains 26,304 hourly records from 2023–2025. A separate January–June 2026 archive was used for evaluation. The operational archive extends through 15 December 2026 with 34,680 hourly records. Daily and drift-triggered training compare each output against the registered model on two later periods. Hopsworks stores the historical tables and selected models. GitHub Actions restores the agent history, forecasts the next 24 hours and publishes the results. A Hopsworks timer checks each hour for a missed update. The dashboard can show this cloud feed or the included historical example.
 
-![Faisalabad forecast dashboard during the verified 25 December run](docs/dashboard_preview.png)
+![Faisalabad forecast dashboard with the six-hour outlook and air quality timeline](docs/dashboard_preview.png)
 
 - [EDA notebook with plots and explanations](notebooks/01_faisalabad_eda.ipynb)
 - [Findings and data decisions](docs/EDA.md)

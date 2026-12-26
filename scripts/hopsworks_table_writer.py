@@ -6,7 +6,6 @@ import sys
 import time
 from tempfile import TemporaryDirectory
 
-import hopsworks
 import pandas as pd
 
 
@@ -21,6 +20,8 @@ def retry_hdfs(operation):
 
 
 def main(stage):
+    import hopsworks
+
     project = hopsworks.login()
     fs = project.get_feature_store()
     files = project.get_dataset_api()

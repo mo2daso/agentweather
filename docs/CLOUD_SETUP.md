@@ -67,7 +67,7 @@ Each hourly run restores model weights and agent history, fetches current Faisal
 
 Daily training extends the private archive and applies the same two-period model comparison as the Hopsworks path. The separate reconciliation workflow writes queued observations, features and agent records by their stable identifiers, verifies the table readback and reconciles the registry. Pending runs stay in private storage during a Hopsworks outage. After recovery, the daily reconciliation retries automatically. Run **Reconcile private checkpoints to Hopsworks** in GitHub Actions for an immediate retry.
 
-Before switching continuity mode off, verify the latest reconciliation, forecast and model registry. During a full Hopsworks outage the schedules run on GitHub. While Hopsworks is available, its backup timer can also dispatch a missed hourly run.
+Before switching continuity mode off, verify the latest reconciliation, forecast and model registry. The independent timer and GitHub schedules continue through a full Hopsworks outage. The previous Hopsworks hourly timer is paused to conserve the free compute allowance. If the overnight reconciliation never starts, the hourly workflow requests it after 04:00 UTC.
 
 ## Independent hourly timer
 

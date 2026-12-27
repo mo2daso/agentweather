@@ -171,3 +171,6 @@ jobs:
       - name: Recover a missed daily training run
         if: "!cancelled() && vars.ENABLE_AUTOMATION == 'true'"
         run: python scripts/daily_training.py backup
+      - name: Recover a missed daily reconciliation
+        if: success() && env.CONTINUITY_DIR != ''
+        run: python scripts/daily_training.py sync-backup

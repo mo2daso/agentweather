@@ -1,0 +1,526 @@
+{
+  "state": {
+    "run_id": "be2a002d3f5ba5e23db82f23f709fa9c715f38bb50b3fe6caf869b8beb40d83c",
+    "created_at": "2026-12-27T12:34:55.606218+00:00",
+    "mode": "experimental_live_model_estimates",
+    "forecasts": [
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T13:00:00+00:00",
+        "horizon": 1,
+        "us_aqi": 438.6099083690159,
+        "temperature_2m": 13.325866424254393,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 78.1855614983682,
+        "uv_index": 0.003229834589900257,
+        "wind_speed_10m": 1.3152083787877242,
+        "wind_direction_10m": 288.20060723999956,
+        "rain_probability": 0.02357821645002767
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T14:00:00+00:00",
+        "horizon": 2,
+        "us_aqi": 426.72486014084643,
+        "temperature_2m": 12.05264277770432,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 86.38688556954321,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.453581892571499,
+        "wind_direction_10m": 316.7748380069021,
+        "rain_probability": 0.02357821645002767
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T15:00:00+00:00",
+        "horizon": 3,
+        "us_aqi": 416.2085305806495,
+        "temperature_2m": 11.066533663517173,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 88.21681118734166,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.546266952482264,
+        "wind_direction_10m": 36.002863343476406,
+        "rain_probability": 0.02357821645002767
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T16:00:00+00:00",
+        "horizon": 4,
+        "us_aqi": 408.6788700238235,
+        "temperature_2m": 10.459457432574059,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 88.03768108487908,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.6148622532528265,
+        "wind_direction_10m": 56.3881472101865,
+        "rain_probability": 0.023440091507515574
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T17:00:00+00:00",
+        "horizon": 5,
+        "us_aqi": 403.8642988359899,
+        "temperature_2m": 9.93630369232536,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 89.71040845011355,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.670657698408467,
+        "wind_direction_10m": 70.4974547600492,
+        "rain_probability": 0.02649521924022514
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T18:00:00+00:00",
+        "horizon": 6,
+        "us_aqi": 400.2489865673349,
+        "temperature_2m": 9.826501546626695,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 89.32855112287533,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.687088230333319,
+        "wind_direction_10m": 78.84183697712348,
+        "rain_probability": 0.02649521924022514
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T19:00:00+00:00",
+        "horizon": 7,
+        "us_aqi": 396.21653212399315,
+        "temperature_2m": 9.40291726372492,
+        "precipitation": 0.008426365442574024,
+        "relative_humidity_2m": 91.40480873152188,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.6702332662561923,
+        "wind_direction_10m": 86.7789731695167,
+        "rain_probability": 0.02649521924022514
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T20:00:00+00:00",
+        "horizon": 8,
+        "us_aqi": 390.9345460116888,
+        "temperature_2m": 9.221060777028388,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 93.24223222236635,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.6332996781533442,
+        "wind_direction_10m": 94.60870405255582,
+        "rain_probability": 0.02649521924022514
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T21:00:00+00:00",
+        "horizon": 9,
+        "us_aqi": 384.4958880520373,
+        "temperature_2m": 8.984466185985568,
+        "precipitation": 0.012830408290028572,
+        "relative_humidity_2m": 94.27627565405317,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.5850690758021173,
+        "wind_direction_10m": 95.43859989635354,
+        "rain_probability": 0.02649521924022514
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T22:00:00+00:00",
+        "horizon": 10,
+        "us_aqi": 378.1257699651373,
+        "temperature_2m": 8.579948184657795,
+        "precipitation": 0.0015751951141282916,
+        "relative_humidity_2m": 96.0854142730625,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.517111629002762,
+        "wind_direction_10m": 86.27057140238664,
+        "rain_probability": 0.02649521924022514
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-27T23:00:00+00:00",
+        "horizon": 11,
+        "us_aqi": 372.95727418409535,
+        "temperature_2m": 8.313389028762826,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 96.20611438206987,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.4889980936465825,
+        "wind_direction_10m": 80.70822468001933,
+        "rain_probability": 0.02626330298639984
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T00:00:00+00:00",
+        "horizon": 12,
+        "us_aqi": 369.2409455138892,
+        "temperature_2m": 7.9592322031309415,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 96.53578622488665,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.4473422527700162,
+        "wind_direction_10m": 84.94981559962133,
+        "rain_probability": 0.02626330298639984
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T01:00:00+00:00",
+        "horizon": 13,
+        "us_aqi": 366.472573391428,
+        "temperature_2m": 6.990564290612998,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 96.62586667627329,
+        "uv_index": 0.0018826397545774508,
+        "wind_speed_10m": 1.4170770418204646,
+        "wind_direction_10m": 92.46248199081838,
+        "rain_probability": 0.02722199436321503
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T02:00:00+00:00",
+        "horizon": 14,
+        "us_aqi": 363.69253854245915,
+        "temperature_2m": 6.524189917406234,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 95.95163922832654,
+        "uv_index": 0.07119604786451118,
+        "wind_speed_10m": 1.3966869797181358,
+        "wind_direction_10m": 103.07386600093922,
+        "rain_probability": 0.027664332237214262
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T03:00:00+00:00",
+        "horizon": 15,
+        "us_aqi": 360.113800523479,
+        "temperature_2m": 7.280393866585477,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 95.15577261738756,
+        "uv_index": 0.25035949423544485,
+        "wind_speed_10m": 1.4062670777302069,
+        "wind_direction_10m": 112.50931119211788,
+        "rain_probability": 0.027664332237214262
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T04:00:00+00:00",
+        "horizon": 16,
+        "us_aqi": 355.7522218227807,
+        "temperature_2m": 9.019325402363853,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 94.58805446082847,
+        "uv_index": 0.7227933934503922,
+        "wind_speed_10m": 1.417380648907753,
+        "wind_direction_10m": 115.18440041584981,
+        "rain_probability": 0.027664332237214262
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T05:00:00+00:00",
+        "horizon": 17,
+        "us_aqi": 351.40666198978107,
+        "temperature_2m": 11.411286753034195,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 87.43424581204842,
+        "uv_index": 1.2954519597455154,
+        "wind_speed_10m": 1.4547628372218069,
+        "wind_direction_10m": 120.59111846282826,
+        "rain_probability": 0.04395153923122412
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T06:00:00+00:00",
+        "horizon": 18,
+        "us_aqi": 347.75873960586233,
+        "temperature_2m": 13.154063581339859,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 84.19384611393511,
+        "uv_index": 1.8453288113643285,
+        "wind_speed_10m": 1.5008457141133378,
+        "wind_direction_10m": 133.31490178255905,
+        "rain_probability": 0.04395153923122412
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T07:00:00+00:00",
+        "horizon": 19,
+        "us_aqi": 345.7066466120782,
+        "temperature_2m": 15.034413258713903,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 79.43145020772988,
+        "uv_index": 2.1032955008980347,
+        "wind_speed_10m": 1.5602663206337826,
+        "wind_direction_10m": 238.63761301471726,
+        "rain_probability": 0.04395153923122412
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T08:00:00+00:00",
+        "horizon": 20,
+        "us_aqi": 345.6226494566397,
+        "temperature_2m": 16.240809000019972,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 67.72693259623281,
+        "uv_index": 1.8653213001966844,
+        "wind_speed_10m": 1.5713194850730157,
+        "wind_direction_10m": 260.2444729217554,
+        "rain_probability": 0.04395153923122412
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T09:00:00+00:00",
+        "horizon": 21,
+        "us_aqi": 347.38608562932154,
+        "temperature_2m": 16.913345037739333,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 66.54049206016869,
+        "uv_index": 1.31494525804435,
+        "wind_speed_10m": 1.5501939718476105,
+        "wind_direction_10m": 277.4230817333686,
+        "rain_probability": 0.04395153923122412
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T10:00:00+00:00",
+        "horizon": 22,
+        "us_aqi": 349.9767121691078,
+        "temperature_2m": 17.22697508316586,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 70.26657749089775,
+        "uv_index": 0.7422866917492269,
+        "wind_speed_10m": 1.5754567499568541,
+        "wind_direction_10m": 289.6162832362584,
+        "rain_probability": 0.027664332237214262
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T11:00:00+00:00",
+        "horizon": 23,
+        "us_aqi": 351.66882808779906,
+        "temperature_2m": 16.223245521345028,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 70.26657749089775,
+        "uv_index": 0.2652068893773759,
+        "wind_speed_10m": 1.579646366390949,
+        "wind_direction_10m": 305.64805349554445,
+        "rain_probability": 0.028040531747964444
+      },
+      {
+        "issue_time": "2026-12-27T12:00:00+00:00",
+        "target_time": "2026-12-28T12:00:00+00:00",
+        "horizon": 24,
+        "us_aqi": 350.2441202379653,
+        "temperature_2m": 14.196393637468269,
+        "precipitation": 0.0,
+        "relative_humidity_2m": 72.85457944330481,
+        "uv_index": 0.0,
+        "wind_speed_10m": 1.649838667656044,
+        "wind_direction_10m": 340.98827077031024,
+        "rain_probability": 0.03129229256945137
+      }
+    ],
+    "alerts": [
+      {
+        "id": "us_aqi:high:101",
+        "metric": "us_aqi",
+        "title": "US AQI forecast \u00b7 Hazardous",
+        "value": 438.6099083690159,
+        "threshold": 101,
+        "operator": "high",
+        "target_time": "2026-12-27T13:00:00+00:00",
+        "source": "AirNow US AQI categories",
+        "wind_direction": null
+      },
+      {
+        "id": "relative_humidity_2m:high:90",
+        "metric": "relative_humidity_2m",
+        "title": "High humidity",
+        "value": 96.62586667627329,
+        "threshold": 90,
+        "operator": "high",
+        "target_time": "2026-12-28T01:00:00+00:00",
+        "source": "Project threshold, not an official warning",
+        "wind_direction": null
+      }
+    ],
+    "audience_messages": {
+      "public": "Experimental forecast: US AQI forecast \u2013 Hazardous (us_aqi 438.6); High humidity (relative_humidity_2m 96.6). Check local official advisories before making plans.",
+      "sensitive": "Experimental forecast: US AQI forecast \u2013 Hazardous (us_aqi 438.6); High humidity (relative_humidity_2m 96.6). People sensitive to heat, cold, sunlight, or poor air quality should check relevant local guidance.",
+      "outdoor_workers": "Experimental forecast: US AQI forecast \u2013 Hazardous (us_aqi 438.6); High humidity (relative_humidity_2m 96.6). Review outdoor work timing, shelter, and weather updates with your supervisor."
+    },
+    "report": "Experimental outlook for Faisalabad for the next 24 hours starting at 27 December 2026 at 00:00 PKT. Temperature 8.4 to 17.3 C; US AQI 387 to 436; maximum hourly rain probability 4%. US AQI forecast \u00b7 Hazardous. High humidity. These model-based experimental forecasts are not official warnings.",
+    "report_issue_time": "2026-12-26T19:00:00+00:00",
+    "drift": [
+      {
+        "metric": "temperature_2m_now",
+        "type": "data",
+        "score": 0.2582380952380952,
+        "threshold": 0.39050549450549443,
+        "action": "none"
+      },
+      {
+        "metric": "relative_humidity_2m_now",
+        "type": "data",
+        "score": 0.14104761904761906,
+        "threshold": 0.500697802197802,
+        "action": "none"
+      },
+      {
+        "metric": "precipitation_now",
+        "type": "data",
+        "score": 0.016,
+        "threshold": 0.3162014652014651,
+        "action": "none"
+      },
+      {
+        "metric": "wind_speed_10m_now",
+        "type": "data",
+        "score": 0.27895238095238095,
+        "threshold": 0.36612131868131853,
+        "action": "none"
+      },
+      {
+        "metric": "us_aqi_now",
+        "type": "data",
+        "score": 0.4880952380952381,
+        "threshold": 0.7825100945566058,
+        "action": "none"
+      },
+      {
+        "metric": "pm2_5_now",
+        "type": "data",
+        "score": 0.3241904761904762,
+        "threshold": 0.5075266632592212,
+        "action": "none"
+      },
+      {
+        "metric": "pm10_now",
+        "type": "data",
+        "score": 0.23833333333333334,
+        "threshold": 0.7207405230428484,
+        "action": "none"
+      },
+      {
+        "metric": "uv_index_now",
+        "type": "data",
+        "score": 0.11814285714285715,
+        "threshold": 0.25,
+        "action": "none"
+      },
+      {
+        "metric": "wind_direction_sin_now",
+        "type": "data",
+        "score": 0.11838095238095238,
+        "threshold": 0.5150843091334892,
+        "action": "none"
+      },
+      {
+        "metric": "wind_direction_cos_now",
+        "type": "data",
+        "score": 0.12180952380952381,
+        "threshold": 0.4825128205128205,
+        "action": "none"
+      },
+      {
+        "metric": "us_aqi",
+        "type": "model",
+        "score": 4.521589786328802,
+        "threshold": 1.5,
+        "action": "request_training",
+        "matched_forecasts": 26
+      },
+      {
+        "metric": "temperature_2m",
+        "type": "model",
+        "score": 0.6738742215913995,
+        "threshold": 1.5,
+        "action": "none",
+        "matched_forecasts": 26
+      },
+      {
+        "metric": "precipitation",
+        "type": "model",
+        "score": 0.01655097173020612,
+        "threshold": 1.5,
+        "action": "none",
+        "matched_forecasts": 26
+      },
+      {
+        "metric": "relative_humidity_2m",
+        "type": "model",
+        "score": 1.2011562107580742,
+        "threshold": 1.5,
+        "action": "none",
+        "matched_forecasts": 26
+      },
+      {
+        "metric": "uv_index",
+        "type": "model",
+        "score": 0.6342226579207585,
+        "threshold": 1.5,
+        "action": "none",
+        "matched_forecasts": 26
+      },
+      {
+        "metric": "wind_speed_10m",
+        "type": "model",
+        "score": 1.0692484810216363,
+        "threshold": 1.5,
+        "action": "none",
+        "matched_forecasts": 26
+      },
+      {
+        "metric": "wind_direction_10m",
+        "type": "model",
+        "score": null,
+        "threshold": 1.5,
+        "action": "insufficient_data",
+        "matched_forecasts": 23
+      },
+      {
+        "metric": "rain_probability",
+        "type": "model",
+        "score": 0.2064363665061876,
+        "threshold": 1.5,
+        "action": "none",
+        "matched_forecasts": 26
+      }
+    ],
+    "registry_status": "offline_experiment_not_live_validated",
+    "cloud_status": "continuity_checkpoint",
+    "github_run_id": "52109127495",
+    "forecast_trigger": "manual"
+  },
+  "events": [
+    {
+      "time": "2026-12-27T12:34:59.578761+00:00",
+      "kind": "decision",
+      "agent": "Drift",
+      "action": "cooldown"
+    },
+    {
+      "time": "2026-12-27T12:34:58.558266+00:00",
+      "kind": "decision",
+      "agent": "Weather Report",
+      "action": "skipped"
+    },
+    {
+      "time": "2026-12-27T12:34:58.546954+00:00",
+      "kind": "decision",
+      "agent": "Alert",
+      "action": "evaluated"
+    },
+    {
+      "time": "2026-12-27T12:34:58.393964+00:00",
+      "kind": "llm_call",
+      "agent": "Alert",
+      "latency_ms": 780.47,
+      "status": "success",
+      "error": null
+    },
+    {
+      "time": "2026-12-27T12:34:57.601726+00:00",
+      "kind": "decision",
+      "agent": "Forecast",
+      "action": "saved"
+    }
+  ]
+}

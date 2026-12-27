@@ -1,0 +1,150 @@
+"""Durable, repository-backed checkpoints for runs without Hopsworks compute."""
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+import pandas as pd
+
+from .common import ROOT, write_json
+from .data import encoded_observations, features_for
+from .ledger import Ledger
+
+
+def store():
+    return Path(os.environ["CONTINUITY_DIR"]).resolve()
+
+
+def archive_raw():
+    from scripts.prepare_forecasting import FIELDS
+    return pd.read_parquet(store() / "archive.parquet")[FIELDS]
+
+
+def training_tables():
+    raw = archive_raw()
+    return raw, features_for(raw)[0], encoded_observations(raw)
+
+
+def restore():
+    from .cloud import verify_bundle
+    source = store() / "models"
+    verify_bundle(source)
+    shutil.copytree(source, ROOT / "models", dirs_exist_ok=True)
+    ledger = Ledger()
+    seed = Ledger(store() / "seed.sqlite")
+    with seed.connect() as conn:
+        states = conn.execute("SELECT run_id,payload FROM states").fetchall()
+    ledger.restore(seed.events(limit=1000000), states)
+    for path in sorted(store().glob("runs/*/snapshot.json")):
+        snapshot = json.loads(path.read_text())
+        state = snapshot["state"]
+        ledger.restore(snapshot["events"], [(state["run_id"], json.dumps(state))])
+
+
+def save_run(snapshot, observations):
+    from .presentation import validate_forecast
+    state = snapshot["state"]
+    validate_forecast(state["forecasts"], pd.Timestamp.now(tz="UTC"))
+    events = snapshot["events"]
+    agents = {e["agent"] for e in events if e["kind"] == "decision"}
+    if agents != {"Forecast", "Alert", "Weather Report", "Drift"} or sum(e["kind"] == "forecast" for e in events) != 192:
+        raise ValueError("Incomplete forecast checkpoint")
+    folder = store() / "runs" / state["run_id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    observations = observations.copy()
+    observations.attrs = {"source_kind": observations.attrs["source_kind"]}
+    observations.to_parquet(folder / "observations.parquet")
+    write_json(folder / "snapshot.json", snapshot)
+    public = {"state": {k:v for k,v in state.items() if k in (
+        "run_id", "mode", "created_at", "forecasts", "alerts", "audience_messages", "report",
+        "report_issue_time", "drift", "cloud_status", "github_run_id", "registry_status", "forecast_trigger")},
+        "events": [{k:v for k,v in e.items() if k in ("kind","agent","action","time","status","latency_ms","error")}
+                   for e in events if e["kind"] in ("decision","failure","llm_call")]}
+    write_json(ROOT / "data/dashboard/public.json", public)
+
+
+def commit(directory, message):
+    def git(*args, check=True):
+        return subprocess.run(["git","-C",str(directory),*args], check=check)
+    git("config","user.name","AgentWeather")
+    git("config","user.email","41898282+github-actions[bot]@users.noreply.github.com")
+    git("add","-A")
+    if git("diff","--cached","--quiet",check=False).returncode == 0:
+        return
+    git("commit","-qm",message)
+    for attempt in range(4):
+        if git("push","origin","HEAD:main",check=False).returncode == 0:
+            return
+        git("pull","--rebase","origin","main")
+        time.sleep(2**attempt)
+    raise RuntimeError("Checkpoint push failed")
+
+
+def save_models():
+    from .cloud import export_bundle, verify_bundle
+    from tempfile import TemporaryDirectory
+    report = json.loads((ROOT / "logs/training-comparison.json").read_text())
+    if any(d["action"] == "accept" for d in report["decisions"]):
+        with TemporaryDirectory() as temporary:
+            bundle = Path(temporary) / "models"
+            export_bundle(bundle)
+            verify_bundle(bundle)
+            shutil.copytree(bundle, store() / "models", dirs_exist_ok=True)
+    write_json(store() / "training" / (os.environ["GITHUB_RUN_ID"] + ".json"), report)
+
+
+def reconcile():
+    from .cloud import project, frame_table, ledger_tables, publish_dashboard, write_tables, register_models, verify_bundle
+    from .training_archive import extend_archive
+    fs = project().get_feature_store()
+    def pending(path):
+        return not (store() / "synced" / path.parent.name).exists()
+    snapshots = [json.loads(path.read_text()) for path in store().glob("runs/*/snapshot.json") if pending(path)]
+    snapshots.sort(key=lambda s:s["state"]["created_at"])
+    grouped = {}
+    ledger = Ledger()
+    for snapshot in snapshots:
+        state = snapshot["state"]
+        key = state["run_id"]
+        ledger.restore(snapshot["events"], [(key,json.dumps(state))])
+        raw = pd.read_parquet(store() / "runs" / key / "observations.parquet")
+        source = raw.attrs["source_kind"]
+        for name, frame in (("raw", raw), ("features", features_for(raw,fill_hours=2)[0])):
+            grouped.setdefault(name,[]).append(frame_table(frame,state["created_at"],source))
+        for name, frame in ledger_tables(ledger,key):
+            grouped.setdefault(name,[]).append(frame)
+    if grouped:
+        write_tables(fs,[(name,pd.concat(frames).drop_duplicates("record_id",keep="last")) for name,frames in grouped.items()])
+        publish_dashboard(snapshots[-1])
+        for snapshot in snapshots:
+            write_json(store() / "synced" / snapshot["state"]["run_id"], {"run":os.environ["GITHUB_RUN_ID"]})
+    from .cloud import read_training_tables
+    archive = pd.read_parquet(store() / "archive.parquet")
+    tables = read_training_tables()
+    extend_archive(tables, archive[tables[0].columns], cloud_only=True)
+    models = store() / "models"
+    verify_bundle(models)
+    remote = max(project().get_model_registry().get_models("agentweather_experiment"), key=lambda m:m.version)
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        live = Path(remote.download(local_path=tmp))
+        verify_bundle(live)
+        if (live/"registry/current.json").read_bytes() != (models/"registry/current.json").read_bytes():
+            before = int((store()/"registry-version.txt").read_text())
+            if remote.version != before:
+                raise RuntimeError("Cloud incumbent changed independently. Re-evaluate before promotion.")
+            shutil.copytree(models,ROOT/"models",dirs_exist_ok=True)
+            version, = register_models(prepared=models,expected_version=before)
+        else:
+            version = remote.version
+    (store()/"registry-version.txt").write_text(str(version))
+    print(f"Reconciled {len(snapshots)} forecast windows; registry version {version}",flush=True)
+
+
+if __name__ == "__main__":
+    import sys
+    commands = {"restore":restore,"save-models":save_models,"sync":reconcile,
+                "commit":lambda:commit(store(),"Save AgentWeather checkpoint")}
+    commands[sys.argv[1]]()

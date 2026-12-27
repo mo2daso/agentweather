@@ -1,0 +1,39 @@
+name: Reconcile private checkpoints to Hopsworks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: agentweather-reconcile
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: vars.CONTINUITY_MODE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      CONTINUITY_DIR: continuity-store
+      HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
+      HOPSWORKS_WRITE_ROUTE: project_job
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: mo2daso/agentweather-continuity
+          ref: main
+          path: continuity-store
+          ssh-key: ${{ secrets.CONTINUITY_DEPLOY_KEY }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+      - run: python -m pip install -r requirements-cloud.txt
+      - run: python -m agentweather.continuity sync
+      - run: python -m agentweather.continuity commit

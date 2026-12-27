@@ -34,12 +34,26 @@ def dispatch():
 
 def notify():
     state_id = request_id()
+    if os.getenv("CONTINUITY_DIR"):
+        from .ledger import Ledger
+        state = Ledger().state(state_id)
+        if state is None:
+            raise ValueError("Missing checkpoint for drift request")
+    else:
+        state = cloud_state(state_id)
+    return notify_state(state_id, state)
+
+
+def cloud_state(state_id):
     fs = project().get_feature_store()
     table = fs.get_feature_group("agentweather_states", version=1).read()
     matches = table.loc[table.record_id == state_id, "payload"]
     if len(matches) != 1:
         raise ValueError("Drift request state missing from Feature Store")
-    state = json.loads(matches.iloc[0])
+    return json.loads(matches.iloc[0])
+
+
+def notify_state(state_id, state):
     if state["mode"] != "experimental_live_model_estimates" or not state["request_training"]:
         raise ValueError("State has no live training request")
     signals = [r for r in state["drift"] if r["action"] == "request_training"]

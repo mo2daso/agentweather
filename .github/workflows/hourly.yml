@@ -52,16 +52,21 @@ jobs:
           done
 
   forecast:
+    permissions:
+      contents: write
+      actions: write
+      issues: write
     needs: check-hour
     if: needs.check-hour.outputs.needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       CACHE_PROVIDER_RESPONSES: 'true'
+      CONTINUITY_DIR: ${{ vars.CONTINUITY_MODE == 'true' && 'continuity-store' || '' }}
       HOPSWORKS_WRITE_ROUTE: project_job
-      HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
-      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
-      HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
+      HOPSWORKS_PROJECT: ${{ vars.CONTINUITY_MODE != 'true' && secrets.HOPSWORKS_PROJECT || '' }}
+      HOPSWORKS_API_KEY: ${{ vars.CONTINUITY_MODE != 'true' && secrets.HOPSWORKS_API_KEY || '' }}
+      HOPSWORKS_HOST: ${{ vars.CONTINUITY_MODE != 'true' && secrets.HOPSWORKS_HOST || '' }}
       FORECAST_TRIGGER: ${{ inputs.trigger_source || github.event_name }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GROQ_MODEL: ${{ vars.GROQ_MODEL }}
@@ -82,6 +87,17 @@ jobs:
             requirements-eda.txt
       - run: python -m pip install -r requirements-cloud.txt
       - run: python -m pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Open private operational checkpoints
+        if: env.CONTINUITY_DIR != ''
+        uses: actions/checkout@v7
+        with:
+          repository: mo2daso/agentweather-continuity
+          ref: main
+          path: continuity-store
+          ssh-key: ${{ secrets.CONTINUITY_DEPLOY_KEY }}
+      - name: Restore checkpoint weights and ledger
+        if: env.CONTINUITY_DIR != ''
+        run: python -m agentweather.continuity restore
       - uses: actions/cache/restore@v4
         with:
           path: data/live/provider-cache
@@ -89,7 +105,14 @@ jobs:
           restore-keys: faisalabad-provider-v1-
       - name: Restore models and shared ledger, ingest, and run agents
         id: agents
-        run: python -m agentweather.run --live --download-models --restore-cloud-state --sync-cloud
+        run: |
+          if [[ -n "$CONTINUITY_DIR" ]]; then
+            python -m agentweather.run --live
+            python -m agentweather.continuity commit
+            python -m agentweather.forecast_feed
+          else
+            python -m agentweather.run --live --download-models --restore-cloud-state --sync-cloud
+          fi
       - uses: actions/cache/save@v4
         if: always() && hashFiles('data/live/provider-cache/*.json') != ''
         with:
@@ -105,7 +128,18 @@ jobs:
           from agentweather.cloud import project, read_published_dashboard
           from agentweather.presentation import validate_forecast
 
-          snapshot = read_published_dashboard(project().get_dataset_api())
+          if os.getenv("CONTINUITY_DIR"):
+              import json, time
+              from agentweather.forecast_feed import read_feed
+              for attempt in range(12):
+                  snapshot = read_feed()
+                  if snapshot["state"]["github_run_id"] == os.environ["GITHUB_RUN_ID"]:
+                      break
+                  time.sleep(10)
+              events_private = json.loads(Path("data/dashboard/latest.json").read_text())["events"]
+          else:
+              snapshot = read_published_dashboard(project().get_dataset_api())
+              events_private = snapshot["events"]
           state = snapshot["state"]
           rows = state["forecasts"]
           validate_forecast(rows)
@@ -115,7 +149,7 @@ jobs:
           events = snapshot["events"]
           agents = {event["agent"] for event in events if event["kind"] == "decision"}
           assert agents == {"Forecast", "Drift", "Alert", "Weather Report"}
-          assert sum(event["kind"] == "forecast" for event in events) == 192
+          assert sum(event["kind"] == "forecast" for event in events_private) == 192
           report = (f"Faisalabad dashboard verified for {state['forecast_trigger']} run {state['github_run_id']}. "
                     f"Issued {rows[0]['issue_time']}, covering {rows[0]['target_time']} to {rows[-1]['target_time']}. "
                     f"Verified {len(rows)} hours, 192 forecast records and all four agents.")

@@ -62,6 +62,10 @@ def main():
             state["cloud_status"] = "sync_succeeded"
         # Do not mix older historical/demo calls into the current run's panels.
         snapshot = {"state": state, "events": [event for event in ledger.events(limit=5000) if event.get("run_id") == state["run_id"]]}
+        if os.getenv("CONTINUITY_DIR") and args.live and not args.sync_cloud:
+            from .continuity import save_run
+            state["cloud_status"] = "continuity_checkpoint"
+            save_run(snapshot, observations)
         if args.sync_cloud and args.live:
             from .cloud import publish_dashboard
             publish_dashboard(snapshot)

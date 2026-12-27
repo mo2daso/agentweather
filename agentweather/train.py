@@ -89,7 +89,12 @@ def main():
         from .common import load_environment
         from .cloud import read_training_tables
         load_environment()
-        frame, features, labels = read_training_tables()
+        import os
+        if os.getenv("CONTINUITY_DIR"):
+            from .continuity import training_tables
+            frame, features, labels = training_tables()
+        else:
+            frame, features, labels = read_training_tables()
         expected_index = pd.date_range(frame.index[0], frame.index[-1], freq="h")
         if not frame.index.as_unit("ns").equals(expected_index.as_unit("ns")):
             raise ValueError("Training requires consecutive archive timestamps")

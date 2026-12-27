@@ -40,11 +40,28 @@ def snapshot(override="", modification_time=0):
     for name in ("HOPSWORKS_PROJECT", "HOPSWORKS_API_KEY", "HOPSWORKS_HOST"):
         if name in secrets:
             os.environ[name] = str(secrets[name])
+    from agentweather.forecast_feed import read_feed
+    import requests
+    try:
+        checkpoint = read_feed()
+    except (requests.RequestException, ValueError, KeyError):
+        checkpoint = None
+    if checkpoint and snapshot_status(checkpoint["state"])[0] == "current":
+        return checkpoint
     if os.getenv("HOPSWORKS_PROJECT") and os.getenv("HOPSWORKS_API_KEY"):
         from agentweather.cloud import read_published_dashboard
         name, host = os.environ["HOPSWORKS_PROJECT"], os.getenv("HOPSWORKS_HOST")
-        files = dashboard_files(name, host)
-        return read_published_dashboard(files, lambda client, path: immutable_snapshot(name, host, path, client))
+        try:
+            files = dashboard_files(name, host)
+            remote = read_published_dashboard(files, lambda client, path: immutable_snapshot(name, host, path, client))
+        except Exception:
+            if checkpoint:
+                return checkpoint
+            raise
+        options = [remote, checkpoint] if checkpoint else [remote]
+        return max(options, key=lambda item: pd.Timestamp(item["state"]["forecasts"][0]["issue_time"]))
+    if checkpoint:
+        return checkpoint
     path = ROOT / "data/dashboard/latest.json"
     if not path.exists():
         path = ROOT / "dashboard_data/retrospective.json"
@@ -302,6 +319,8 @@ def render_dashboard():
             st.write("This forecast was published from the Hopsworks Feature Store.")
         elif state.get("cloud_status") == "read_from_feature_store":
             st.write("This forecast was loaded from the Hopsworks Feature Store.")
+        elif state.get("cloud_status") == "continuity_checkpoint":
+            st.write("This forecast was generated from current provider data and published by GitHub Actions.")
         else:
             st.write("This dashboard is displaying a saved forecast snapshot.")
         with st.expander("Data provenance and service status"):

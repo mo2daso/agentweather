@@ -42,7 +42,7 @@ def snapshot_status(state, as_of=None):
         validate_forecast(rows)
         now = pd.Timestamp(as_of) if as_of is not None else pd.Timestamp.now(tz="UTC")
         age = now - pd.Timestamp(rows[0]["issue_time"])
-        scheduled_feed = state.get("cloud_status") in ("published_from_feature_store", "read_from_feature_store")
+        scheduled_feed = state.get("cloud_status") in ("published_from_feature_store", "read_from_feature_store", "continuity_checkpoint")
         if scheduled_feed and pd.Timedelta(hours=1) <= age < pd.Timedelta(hours=2):
             return "awaiting", "Showing the previous hourly issue while the next forecast is due. Check the issue time below."
         validate_forecast(rows, now)

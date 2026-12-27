@@ -1,0 +1,34 @@
+import unittest
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
+from pathlib import Path
+import os
+import pandas as pd
+from agentweather import continuity
+
+from agentweather.presentation import snapshot_status
+
+class ContinuityTests(unittest.TestCase):
+    def test_public_checkpoint_requires_every_agent_and_excludes_call_contents(self):
+        import json
+        root=Path(__file__).resolve().parents[1]
+        sample=json.loads((root/"dashboard_data/retrospective.json").read_text())
+        rows=sample["state"]["forecasts"]
+        now=pd.Timestamp.now(tz="UTC").floor("h")
+        for i,row in enumerate(rows,1):
+            row.update(issue_time=now.isoformat(),target_time=(now+pd.Timedelta(hours=i)).isoformat())
+        state=sample["state"]
+        state.update(mode="experimental_live_model_estimates",cloud_status="continuity_checkpoint")
+        sample["events"] = [{"kind":"forecast"} for _ in range(192)]
+        sample["events"] += [{"kind":"decision","agent":agent,"action":"checked"} for agent in ("Forecast","Alert","Weather Report","Drift")]
+        sample["events"].append({"kind":"llm_call","prompt":"private test string"})
+        with TemporaryDirectory() as tmp, patch.dict(os.environ,CONTINUITY_DIR=tmp), patch.object(continuity,"ROOT",Path(tmp)):
+            observations=pd.DataFrame({"x":[1.]},index=[now])
+            observations.attrs["source_kind"]="current_forecast_API_estimates"
+            continuity.save_run(sample,observations)
+            public=(Path(tmp)/"data/dashboard/public.json").read_text()
+            self.assertNotIn("private test string",public)
+            self.assertEqual(snapshot_status(state,now+pd.Timedelta(minutes=76))[0],"awaiting")
+            sample["events"]=[e for e in sample["events"] if not (e["kind"]=="decision" and e["agent"]=="Drift")]
+            with self.assertRaises(ValueError):
+                continuity.save_run(sample,observations)

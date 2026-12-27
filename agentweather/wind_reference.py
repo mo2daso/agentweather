@@ -1,5 +1,6 @@
 """Score issue-time external wind forecasts and the served model on later archive hours."""
 import json
+import os
 
 import numpy as np
 import pandas as pd
@@ -42,13 +43,29 @@ def summarize(states, archive):
 
 
 def main():
-    fs = project().get_feature_store()
-    start = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=90)).value // 1_000_000
-    table = fs.get_feature_group("agentweather_states", version=1).read(start_time=start)
-    raw = fs.get_feature_group("agentweather_raw", version=1).read(start_time=start)
     as_of = pd.Timestamp.now(tz="UTC")
+    if os.getenv("CONTINUITY_DIR"):
+        from .continuity import store
+        from .ledger import Ledger
+        from .cloud import frame_table
+        with Ledger().connect() as connection:
+            states = [json.loads(payload) for (payload,) in connection.execute("SELECT payload FROM states")]
+        archive_raw = pd.read_parquet(store() / "archive.parquet")
+        archive_raw["event_time"] = archive_raw.index.as_unit("ms").asi8
+        archive_raw["source_kind"] = "ERA5_and_CAMS_archive"
+        parts = [archive_raw.reset_index(drop=True)]
+        for path in store().glob("runs/*/observations.parquet"):
+            obs = pd.read_parquet(path)
+            state = json.loads(path.with_name("snapshot.json").read_text())["state"]
+            parts.append(frame_table(obs, state["created_at"], obs.attrs["source_kind"]))
+        raw = pd.concat(parts, ignore_index=True)
+    else:
+        fs = project().get_feature_store()
+        start = (as_of - pd.Timedelta(days=90)).value // 1_000_000
+        table = fs.get_feature_group("agentweather_states", version=1).read(start_time=start)
+        raw = fs.get_feature_group("agentweather_raw", version=1).read(start_time=start)
+        states = [json.loads(value) for value in table.payload]
     archive = reference_as_of(raw.loc[raw.source_kind == "ERA5_and_CAMS_archive"], as_of)
-    states = [json.loads(value) for value in table.payload]
     result = summarize(states, archive)
     quality = matched_performance(states, raw, as_of)
     write_json(ROOT / "logs/issued-forecast-scores.json", quality)

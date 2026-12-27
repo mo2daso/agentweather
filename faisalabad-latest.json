@@ -1,7 +1,7 @@
 {
   "state": {
-    "run_id": "be2a002d3f5ba5e23db82f23f709fa9c715f38bb50b3fe6caf869b8beb40d83c",
-    "created_at": "2026-12-27T12:34:55.606218+00:00",
+    "run_id": "3c357c3e91c52922cfd486137f363778f4799a54149ee5218229973760f8ed60",
+    "created_at": "2026-12-27T12:37:56.305570+00:00",
     "mode": "experimental_live_model_estimates",
     "forecasts": [
       {
@@ -26,7 +26,7 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 86.38688556954321,
         "uv_index": 0.0,
-        "wind_speed_10m": 1.453581892571499,
+        "wind_speed_10m": 1.4535818925714992,
         "wind_direction_10m": 316.7748380069021,
         "rain_probability": 0.02357821645002767
       },
@@ -39,7 +39,7 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 88.21681118734166,
         "uv_index": 0.0,
-        "wind_speed_10m": 1.546266952482264,
+        "wind_speed_10m": 1.5462669524822639,
         "wind_direction_10m": 36.002863343476406,
         "rain_probability": 0.02357821645002767
       },
@@ -52,7 +52,7 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 88.03768108487908,
         "uv_index": 0.0,
-        "wind_speed_10m": 1.6148622532528265,
+        "wind_speed_10m": 1.6148622532528267,
         "wind_direction_10m": 56.3881472101865,
         "rain_probability": 0.023440091507515574
       },
@@ -78,7 +78,7 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 89.32855112287533,
         "uv_index": 0.0,
-        "wind_speed_10m": 1.687088230333319,
+        "wind_speed_10m": 1.6870882303333192,
         "wind_direction_10m": 78.84183697712348,
         "rain_probability": 0.02649521924022514
       },
@@ -117,7 +117,7 @@
         "precipitation": 0.012830408290028572,
         "relative_humidity_2m": 94.27627565405317,
         "uv_index": 0.0,
-        "wind_speed_10m": 1.5850690758021173,
+        "wind_speed_10m": 1.5850690758021175,
         "wind_direction_10m": 95.43859989635354,
         "rain_probability": 0.02649521924022514
       },
@@ -130,7 +130,7 @@
         "precipitation": 0.0015751951141282916,
         "relative_humidity_2m": 96.0854142730625,
         "uv_index": 0.0,
-        "wind_speed_10m": 1.517111629002762,
+        "wind_speed_10m": 1.5171116290027609,
         "wind_direction_10m": 86.27057140238664,
         "rain_probability": 0.02649521924022514
       },
@@ -144,7 +144,7 @@
         "relative_humidity_2m": 96.20611438206987,
         "uv_index": 0.0,
         "wind_speed_10m": 1.4889980936465825,
-        "wind_direction_10m": 80.70822468001933,
+        "wind_direction_10m": 80.70822468001934,
         "rain_probability": 0.02626330298639984
       },
       {
@@ -195,7 +195,7 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 95.15577261738756,
         "uv_index": 0.25035949423544485,
-        "wind_speed_10m": 1.4062670777302069,
+        "wind_speed_10m": 1.4062670777302064,
         "wind_direction_10m": 112.50931119211788,
         "rain_probability": 0.027664332237214262
       },
@@ -208,8 +208,8 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 94.58805446082847,
         "uv_index": 0.7227933934503922,
-        "wind_speed_10m": 1.417380648907753,
-        "wind_direction_10m": 115.18440041584981,
+        "wind_speed_10m": 1.4173806489077527,
+        "wind_direction_10m": 115.18440041584978,
         "rain_probability": 0.027664332237214262
       },
       {
@@ -221,7 +221,7 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 87.43424581204842,
         "uv_index": 1.2954519597455154,
-        "wind_speed_10m": 1.4547628372218069,
+        "wind_speed_10m": 1.454762837221807,
         "wind_direction_10m": 120.59111846282826,
         "rain_probability": 0.04395153923122412
       },
@@ -260,7 +260,7 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 67.72693259623281,
         "uv_index": 1.8653213001966844,
-        "wind_speed_10m": 1.5713194850730157,
+        "wind_speed_10m": 1.5713194850730154,
         "wind_direction_10m": 260.2444729217554,
         "rain_probability": 0.04395153923122412
       },
@@ -286,7 +286,7 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 70.26657749089775,
         "uv_index": 0.7422866917492269,
-        "wind_speed_10m": 1.5754567499568541,
+        "wind_speed_10m": 1.575456749956854,
         "wind_direction_10m": 289.6162832362584,
         "rain_probability": 0.027664332237214262
       },
@@ -299,7 +299,7 @@
         "precipitation": 0.0,
         "relative_humidity_2m": 70.26657749089775,
         "uv_index": 0.2652068893773759,
-        "wind_speed_10m": 1.579646366390949,
+        "wind_speed_10m": 1.5796463663909495,
         "wind_direction_10m": 305.64805349554445,
         "rain_probability": 0.028040531747964444
       },
@@ -348,6 +348,7 @@
     },
     "report": "Experimental outlook for Faisalabad for the next 24 hours starting at 27 December 2026 at 00:00 PKT. Temperature 8.4 to 17.3 C; US AQI 387 to 436; maximum hourly rain probability 4%. US AQI forecast \u00b7 Hazardous. High humidity. These model-based experimental forecasts are not official warnings.",
     "report_issue_time": "2026-12-26T19:00:00+00:00",
+    "report_status": "reused_daily_report",
     "drift": [
       {
         "metric": "temperature_2m_now",
@@ -486,38 +487,54 @@
     ],
     "registry_status": "offline_experiment_not_live_validated",
     "cloud_status": "continuity_checkpoint",
-    "github_run_id": "52109127495",
-    "forecast_trigger": "manual"
+    "github_run_id": "52109487364",
+    "forecast_trigger": "manual",
+    "source_manifest": [
+      {
+        "source": "weather",
+        "retrieved_at": "2026-12-27T12:37:55.807436+00:00",
+        "reused_capture": false,
+        "kind": "currently available forecast-model estimates, including past valid times",
+        "response_sha256": "3126d1d0962c00dfb50a721153e5187daa066c6ba8ba699e04f10bd4339f2616"
+      },
+      {
+        "source": "air_quality",
+        "retrieved_at": "2026-12-27T12:37:56.225217+00:00",
+        "reused_capture": false,
+        "kind": "currently available forecast-model estimates, including past valid times",
+        "response_sha256": "b62c655839b1418fc46b03ee538b10f547d90b8ca32c227435e767226b0f967b"
+      }
+    ]
   },
   "events": [
     {
-      "time": "2026-12-27T12:34:59.578761+00:00",
+      "time": "2026-12-27T12:37:59.788059+00:00",
       "kind": "decision",
       "agent": "Drift",
       "action": "cooldown"
     },
     {
-      "time": "2026-12-27T12:34:58.558266+00:00",
+      "time": "2026-12-27T12:37:59.338907+00:00",
       "kind": "decision",
       "agent": "Weather Report",
       "action": "skipped"
     },
     {
-      "time": "2026-12-27T12:34:58.546954+00:00",
+      "time": "2026-12-27T12:37:59.335325+00:00",
       "kind": "decision",
       "agent": "Alert",
       "action": "evaluated"
     },
     {
-      "time": "2026-12-27T12:34:58.393964+00:00",
+      "time": "2026-12-27T12:37:59.309533+00:00",
       "kind": "llm_call",
       "agent": "Alert",
-      "latency_ms": 780.47,
+      "latency_ms": 1006.53,
       "status": "success",
       "error": null
     },
     {
-      "time": "2026-12-27T12:34:57.601726+00:00",
+      "time": "2026-12-27T12:37:58.300270+00:00",
       "kind": "decision",
       "agent": "Forecast",
       "action": "saved"

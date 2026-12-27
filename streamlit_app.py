@@ -40,14 +40,16 @@ def snapshot(override="", modification_time=0):
     for name in ("HOPSWORKS_PROJECT", "HOPSWORKS_API_KEY", "HOPSWORKS_HOST"):
         if name in secrets:
             os.environ[name] = str(secrets[name])
+    local_snapshot = ROOT / "data/dashboard/latest.json"
+    if not os.getenv("HOPSWORKS_PROJECT") and os.getenv("AGENTWEATHER_PUBLIC_FEED") != "true" and local_snapshot.exists():
+        return json.loads(local_snapshot.read_text(encoding="utf-8"))
     from agentweather.forecast_feed import read_feed
     import requests
     try:
-        use_public_feed = bool(os.getenv("HOPSWORKS_PROJECT") or os.getenv("AGENTWEATHER_PUBLIC_FEED") == "true")
-        checkpoint = read_feed() if use_public_feed else None
+        checkpoint = read_feed()
     except (requests.RequestException, ValueError, KeyError):
         checkpoint = None
-    if checkpoint and snapshot_status(checkpoint["state"])[0] == "current":
+    if checkpoint and snapshot_status(checkpoint["state"])[0] in ("current", "awaiting"):
         return checkpoint
     if os.getenv("HOPSWORKS_PROJECT") and os.getenv("HOPSWORKS_API_KEY"):
         from agentweather.cloud import read_published_dashboard

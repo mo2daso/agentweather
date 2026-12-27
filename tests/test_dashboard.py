@@ -36,6 +36,21 @@ class DashboardTests(unittest.TestCase):
                 expected = {0: "Current-data model forecast", 1: "previous hourly issue", 3: "Update overdue"}[hours_old]
                 self.assertTrue(any(expected in item.value for item in notices))
 
+    def test_hosted_checkpoint_renders_with_hopsworks_offline(self):
+        path = Path(__file__).resolve().parents[1] / "streamlit_app.py"
+        fixture = json.loads((path.parent / "dashboard_data/retrospective.json").read_text())
+        issue = pd.Timestamp.now(tz="UTC").floor("h")
+        fixture["state"].update(mode="experimental_live_model_estimates", cloud_status="continuity_checkpoint")
+        for lead, row in enumerate(fixture["state"]["forecasts"], 1):
+            row.update(issue_time=issue.isoformat(), target_time=(issue + pd.Timedelta(hours=lead)).isoformat())
+        environment = {"HOPSWORKS_PROJECT":"", "HOPSWORKS_API_KEY":"", "AGENTWEATHER_PUBLIC_FEED":"true", "AGENTWEATHER_SNAPSHOT":""}
+        with patch.dict(os.environ, environment), patch("agentweather.forecast_feed.read_feed", return_value=fixture), patch("agentweather.cloud.project") as cloud:
+            app = AppTest.from_file(str(path)).run(timeout=APP_START_TIMEOUT)
+        self.assertEqual(len(app.exception), 0)
+        self.assertEqual(len(app.metric), 4)
+        self.assertTrue(any("published by GitHub Actions" in m.value for m in app.markdown))
+        cloud.assert_not_called()
+
     def test_historical_dashboard_tabs_and_warning_render(self):
         path = Path(__file__).resolve().parents[1]/"streamlit_app.py"
         # Preserve OS home/profile settings needed by Streamlit on Windows.

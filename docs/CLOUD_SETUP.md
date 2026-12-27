@@ -58,3 +58,13 @@ The [official deployment guide](https://docs.streamlit.io/deploy/streamlit-commu
 6. Open the final URL without signing in, verify every tab, and add the actual URL to README. The deployed app is [AgentWeather Faisalabad](https://agentweather-faisalabad.streamlit.app/).
 
 The hosted UI reads precomputed results; training runs belong in GitHub Actions, not inside web requests. Hopsworks supplies the shared ledger so the app does not rely on a free host's temporary filesystem for persistence.
+
+## Free continuity mode
+
+With `CONTINUITY_MODE=true`, GitHub runs the hourly forecast and daily training with empty Hopsworks credentials. A repository-scoped SSH deploy key in `CONTINUITY_DEPLOY_KEY` grants the workflows access to the private checkpoints.
+
+Each hourly run restores model weights and agent history, fetches current Faisalabad inputs, and validates all 24 leads. It saves observations and events privately before publishing dashboard fields to the public `forecast-feed` branch. The existing Streamlit app checks this feed every minute and dates each issue. Set `AGENTWEATHER_PUBLIC_FEED=true` in the environment for a deployment without Hopsworks secrets.
+
+Daily training extends the private archive and applies the same two-period model comparison as the Hopsworks path. The separate reconciliation workflow writes queued observations, features and agent records by their stable identifiers, verifies the table readback and reconciles the registry. Pending runs stay in private storage during a Hopsworks outage. After recovery, the daily reconciliation retries automatically. Run **Reconcile private checkpoints to Hopsworks** in GitHub Actions for an immediate retry.
+
+Before switching continuity mode off, verify the latest reconciliation, forecast and model registry. During a full Hopsworks outage the schedules run on GitHub. While Hopsworks is available, its backup timer can also dispatch a missed hourly run.

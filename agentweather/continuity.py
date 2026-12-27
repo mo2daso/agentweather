@@ -59,9 +59,13 @@ def save_run(snapshot, observations):
     write_json(folder / "snapshot.json", snapshot)
     public = {"state": {k:v for k,v in state.items() if k in (
         "run_id", "mode", "created_at", "forecasts", "alerts", "audience_messages", "report",
-        "report_issue_time", "drift", "cloud_status", "github_run_id", "registry_status", "forecast_trigger")},
+        "report_issue_time", "report_status", "drift", "cloud_status", "github_run_id", "registry_status", "forecast_trigger")},
         "events": [{k:v for k,v in e.items() if k in ("kind","agent","action","time","status","latency_ms","error")}
                    for e in events if e["kind"] in ("decision","failure","llm_call")]}
+    public["state"]["source_manifest"] = [
+        {k:v for k,v in source.items() if k in ("source", "kind", "retrieved_at", "reused_capture", "response_sha256")}
+        for source in state.get("source_manifest", []) if isinstance(source, dict)
+    ]
     write_json(ROOT / "data/dashboard/public.json", public)
 
 

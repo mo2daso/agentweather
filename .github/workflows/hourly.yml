@@ -129,10 +129,16 @@ jobs:
           from agentweather.presentation import validate_forecast
 
           if os.getenv("CONTINUITY_DIR"):
-              import json, time
+              import json, time, requests
               from agentweather.forecast_feed import read_feed
               for attempt in range(12):
-                  snapshot = read_feed()
+                  try:
+                      snapshot = read_feed()
+                  except requests.RequestException:
+                      if attempt == 11:
+                          raise
+                      time.sleep(10)
+                      continue
                   if snapshot["state"]["github_run_id"] == os.environ["GITHUB_RUN_ID"]:
                       break
                   time.sleep(10)

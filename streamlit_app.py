@@ -43,7 +43,8 @@ def snapshot(override="", modification_time=0):
     from agentweather.forecast_feed import read_feed
     import requests
     try:
-        checkpoint = read_feed()
+        use_public_feed = bool(os.getenv("HOPSWORKS_PROJECT") or os.getenv("AGENTWEATHER_PUBLIC_FEED") == "true")
+        checkpoint = read_feed() if use_public_feed else None
     except (requests.RequestException, ValueError, KeyError):
         checkpoint = None
     if checkpoint and snapshot_status(checkpoint["state"])[0] == "current":

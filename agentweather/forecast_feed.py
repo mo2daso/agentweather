@@ -17,6 +17,10 @@ API = f"https://api.github.com/repos/{REPOSITORY}"
 def read_feed():
     response = requests.get(f"https://raw.githubusercontent.com/{REPOSITORY}/{BRANCH}/{FILE}",
                             params={"minute":int(pd.Timestamp.now().timestamp())//60}, timeout=8)
+    if response.status_code == 404:
+        # The raw CDN can cache a miss for a newly created branch or file.
+        response = requests.get(f"{API}/contents/{FILE}", params={"ref":BRANCH},
+                                headers={"Accept":"application/vnd.github.raw+json"}, timeout=8)
     response.raise_for_status()
     payload = response.json()
     validate_forecast(payload["state"]["forecasts"])

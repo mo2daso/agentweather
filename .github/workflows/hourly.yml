@@ -11,6 +11,7 @@ on:
         options:
           - manual
           - hopsworks_timer
+          - external_timer
         default: manual
 permissions:
   contents: read
@@ -23,7 +24,7 @@ jobs:
   check-hour:
     permissions:
       actions: read
-    if: ((github.event_name == 'workflow_dispatch' && inputs.trigger_source != 'hopsworks_timer') || vars.ENABLE_HOURLY_FORECAST == 'true' || vars.ENABLE_AUTOMATION == 'true') && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
+    if: ((github.event_name == 'workflow_dispatch' && inputs.trigger_source == 'manual') || vars.ENABLE_HOURLY_FORECAST == 'true' || vars.ENABLE_AUTOMATION == 'true') && vars.ALLOW_EXPERIMENTAL_LIVE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
@@ -37,7 +38,7 @@ jobs:
         shell: bash
         run: |
           echo "needed=true" >> "$GITHUB_OUTPUT"
-          if [[ "$GITHUB_EVENT_NAME" != "schedule" && "$TRIGGER_SOURCE" != "hopsworks_timer" ]]; then exit 0; fi
+          if [[ "$GITHUB_EVENT_NAME" != "schedule" && "$TRIGGER_SOURCE" == "manual" ]]; then exit 0; fi
           hour=$(date -u +'%Y-%m-%dT%H:00:00Z')
           api="repos/$GITHUB_REPOSITORY/actions"
           runs=$(gh api -X GET "$api/workflows/hourly.yml/runs" -f branch="$GITHUB_REF_NAME" \

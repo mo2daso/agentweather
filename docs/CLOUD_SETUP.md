@@ -68,3 +68,11 @@ Each hourly run restores model weights and agent history, fetches current Faisal
 Daily training extends the private archive and applies the same two-period model comparison as the Hopsworks path. The separate reconciliation workflow writes queued observations, features and agent records by their stable identifiers, verifies the table readback and reconciles the registry. Pending runs stay in private storage during a Hopsworks outage. After recovery, the daily reconciliation retries automatically. Run **Reconcile private checkpoints to Hopsworks** in GitHub Actions for an immediate retry.
 
 Before switching continuity mode off, verify the latest reconciliation, forecast and model registry. During a full Hopsworks outage the schedules run on GitHub. While Hopsworks is available, its backup timer can also dispatch a missed hourly run.
+
+## Independent hourly timer
+
+A cron-job.org job can call the hourly GitHub workflow directly. Generate a cron-job.org API key under account Settings. Create a dedicated fine-grained GitHub token for `mo2daso/agentweather` with Actions read/write permission and an expiry after the intended service period. Save the two credentials in the local ignored `.env` as `CRONJOB_API_KEY` and `CRONJOB_GITHUB_TOKEN`.
+
+Run `python scripts/configure_forecast_timer.py` to configure or update the same job at minute 07 each hour. This stores the dedicated GitHub dispatch token in the timer's HTTPS request header. The cron-job.org account receives no model, training archive, Hopsworks key or private-repository deploy key. GitHub checks whether the hour already has a verified forecast before running inference. After changing or rotating the dispatch token, run the same command again.
+
+Check both the timer's HTTP execution history and the GitHub workflow's forecast verification step. A successful dispatch only confirms GitHub accepted the request.

@@ -35,3 +35,20 @@ class ContinuityTests(unittest.TestCase):
             sample["events"]=[e for e in sample["events"] if not (e["kind"]=="decision" and e["agent"]=="Drift")]
             with self.assertRaises(ValueError):
                 continuity.save_run(sample,observations)
+
+    def test_registry_identity_uses_selections_and_weights_across_line_endings(self):
+        import json
+        with TemporaryDirectory() as tmp:
+            models = Path(tmp)
+            (models / "registry").mkdir()
+            (models / "experiment").mkdir()
+            path = models / "registry/current.json"
+            transport = models / "experiment/transport.json"
+            registry = {"selections":{"a":{"artifact":"models/experiment", "family":"ridge"}}}
+            path.write_bytes(json.dumps(registry, indent=2).replace("\n","\r\n").encode())
+            transport.write_text('{"portable_sha256":"original"}')
+            before = continuity.model_identity(models)
+            path.write_bytes(json.dumps(registry).encode())
+            self.assertEqual(before,continuity.model_identity(models))
+            transport.write_text('{"portable_sha256":"changed"}')
+            self.assertNotEqual(before,continuity.model_identity(models))

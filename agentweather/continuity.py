@@ -1,4 +1,5 @@
 """Durable, repository-backed checkpoints for runs without Hopsworks compute."""
+import hashlib
 import json
 import os
 import shutil
@@ -99,8 +100,60 @@ def save_models():
     write_json(store() / "training" / (os.environ["GITHUB_RUN_ID"] + ".json"), report)
 
 
+def model_identity(directory):
+    """Compare actual selections and portable weight hashes across platforms."""
+    registry = json.loads((directory / "registry/current.json").read_bytes())
+    weights = {}
+    for entry in registry["selections"].values():
+        relative = Path(entry["artifact"].replace(chr(92), "/")).relative_to("models")
+        transport = json.loads((directory / relative / "transport.json").read_bytes())
+        weights[relative.as_posix()] = transport["portable_sha256"]
+    identity = {"selections":registry["selections"], "weights":weights}
+    return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+
+
+def reconcile_registry():
+    from tempfile import TemporaryDirectory
+    from .cloud import export_bundle, project, register_models, verify_bundle
+    models = store() / "models"
+    verify_bundle(models)
+    identity = model_identity(models)
+    receipt_path = store() / "registry-verified.json"
+    receipt = json.loads(receipt_path.read_bytes()) if receipt_path.exists() else {}
+    registry = project().get_model_registry()
+    remote = max(registry.get_models("agentweather_experiment"), key=lambda m:m.version)
+    if receipt == {"identity":identity, "version":remote.version}:
+        return remote.version
+    with TemporaryDirectory() as tmp:
+        live = Path(remote.download(local_path=tmp))
+        verify_bundle(live)
+        version = remote.version
+        if model_identity(live) != identity:
+            before = int((store() / "registry-version.txt").read_text())
+            if version != before:
+                raise RuntimeError("Cloud incumbent changed independently. Re-evaluate before promotion.")
+            selected = json.loads((models / "registry/current.json").read_bytes())
+            decisions = selected.get("decisions", [])
+            has_evidence = any(json.loads(path.read_bytes()) == selected for path in store().glob("training/*.json"))
+            if not has_evidence or not any(d["action"] == "accept" for d in decisions):
+                raise RuntimeError("Model replacement requires a matching accepted training comparison")
+            shutil.copytree(models, ROOT / "models", dirs_exist_ok=True)
+            bundle = Path(tmp) / "promotion"
+            export_bundle(bundle)
+            version, = register_models(prepared=bundle, expected_version=before)
+            registered = registry.get_model("agentweather_experiment", version=version)
+            with TemporaryDirectory() as check:
+                downloaded = Path(registered.download(local_path=check))
+                verify_bundle(downloaded)
+                if model_identity(downloaded) != identity:
+                    raise RuntimeError("Registered models differ from the verified checkpoint")
+    (store() / "registry-version.txt").write_text(str(version))
+    write_json(receipt_path, {"version":version, "identity":identity})
+    return version
+
+
 def reconcile():
-    from .cloud import project, frame_table, ledger_tables, publish_dashboard, write_tables, register_models, verify_bundle
+    from .cloud import project, frame_table, ledger_tables, publish_dashboard, write_tables
     from .training_archive import extend_archive
     fs = project().get_feature_store()
     def pending(path):
@@ -128,22 +181,7 @@ def reconcile():
     archive = pd.read_parquet(store() / "archive.parquet")
     tables = read_training_tables()
     extend_archive(tables, archive[tables[0].columns], cloud_only=True)
-    models = store() / "models"
-    verify_bundle(models)
-    remote = max(project().get_model_registry().get_models("agentweather_experiment"), key=lambda m:m.version)
-    import tempfile
-    with tempfile.TemporaryDirectory() as tmp:
-        live = Path(remote.download(local_path=tmp))
-        verify_bundle(live)
-        if (live/"registry/current.json").read_bytes() != (models/"registry/current.json").read_bytes():
-            before = int((store()/"registry-version.txt").read_text())
-            if remote.version != before:
-                raise RuntimeError("Cloud incumbent changed independently. Re-evaluate before promotion.")
-            shutil.copytree(models,ROOT/"models",dirs_exist_ok=True)
-            version, = register_models(prepared=models,expected_version=before)
-        else:
-            version = remote.version
-    (store()/"registry-version.txt").write_text(str(version))
+    version = reconcile_registry()
     print(f"Reconciled {len(snapshots)} forecast windows; registry version {version}",flush=True)
 
 

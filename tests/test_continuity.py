@@ -18,7 +18,7 @@ class ContinuityTests(unittest.TestCase):
         for i,row in enumerate(rows,1):
             row.update(issue_time=now.isoformat(),target_time=(now+pd.Timedelta(hours=i)).isoformat())
         state=sample["state"]
-        state.update(mode="experimental_live_model_estimates",cloud_status="continuity_checkpoint")
+        state.update(github_run_id="test", github_event="schedule", forecast_trigger="schedule", mode="experimental_live_model_estimates",cloud_status="continuity_checkpoint")
         sample["events"] = [{"kind":"forecast"} for _ in range(192)]
         sample["events"] += [{"kind":"decision","agent":agent,"action":"checked"} for agent in ("Forecast","Alert","Weather Report","Drift")]
         sample["events"].append({"kind":"llm_call","prompt":"private test string"})
@@ -28,6 +28,9 @@ class ContinuityTests(unittest.TestCase):
             continuity.save_run(sample,observations)
             public=(Path(tmp)/"data/dashboard/public.json").read_text()
             self.assertNotIn("private test string",public)
+            published_state = json.loads(public)["state"]
+            for key in ("github_run_id", "github_event", "forecast_trigger"):
+                self.assertEqual(published_state[key], state[key])
             self.assertEqual(snapshot_status(state,now+pd.Timedelta(minutes=76))[0],"awaiting")
             sample["events"]=[e for e in sample["events"] if not (e["kind"]=="decision" and e["agent"]=="Drift")]
             with self.assertRaises(ValueError):

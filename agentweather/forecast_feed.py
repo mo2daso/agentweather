@@ -1,7 +1,7 @@
 """Read and publish the public, dated continuity forecast."""
 import base64
 import os
-from pathlib import Path
+import json
 
 import pandas as pd
 import requests
@@ -15,20 +15,36 @@ API = f"https://api.github.com/repos/{REPOSITORY}"
 
 
 def read_feed():
-    response = requests.get(f"https://raw.githubusercontent.com/{REPOSITORY}/{BRANCH}/{FILE}",
-                            params={"minute":int(pd.Timestamp.now().timestamp())//60}, timeout=8)
-    if response.status_code == 404:
-        # The raw CDN can cache a miss for a newly created branch or file.
-        response = requests.get(f"{API}/contents/{FILE}", params={"ref":BRANCH},
-                                headers={"Accept":"application/vnd.github.raw+json"}, timeout=8)
-    response.raise_for_status()
-    payload = response.json()
-    validate_forecast(payload["state"]["forecasts"])
-    return payload
+    now = pd.Timestamp.now(tz="UTC")
+    cached = None
+    try:
+        response = requests.get(f"https://raw.githubusercontent.com/{REPOSITORY}/{BRANCH}/{FILE}",
+                                params={"minute":int(now.timestamp())//60}, timeout=8)
+        response.raise_for_status()
+        cached = response.json()
+        validate_forecast(cached["state"]["forecasts"])
+    except (requests.RequestException, ValueError, KeyError):
+        cached = None
+    def issue(payload):
+        return pd.Timestamp(payload["state"]["forecasts"][0]["issue_time"])
+    if cached and issue(cached) == now.floor("h"):
+        return cached
+    # Regional CDN caches may still have the previous hour after publication.
+    try:
+        response = requests.get(f"{API}/contents/{FILE}",
+                                params={"ref":BRANCH,"minute":int(now.timestamp())//60}, timeout=8)
+        response.raise_for_status()
+        latest = json.loads(base64.b64decode(response.json()["content"]))
+        validate_forecast(latest["state"]["forecasts"])
+        if cached is None or issue(latest) >= issue(cached):
+            return latest
+    except (requests.RequestException, ValueError, KeyError):
+        if cached is None:
+            raise
+    return cached
 
 
 def publish():
-    import json
     from .common import ROOT
     session = requests.Session()
     session.headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]

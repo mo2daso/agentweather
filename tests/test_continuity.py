@@ -52,3 +52,23 @@ class ContinuityTests(unittest.TestCase):
             self.assertEqual(before,continuity.model_identity(models))
             transport.write_text('{"portable_sha256":"changed"}')
             self.assertNotEqual(before,continuity.model_identity(models))
+
+    def test_previous_hour_from_cdn_is_checked_against_published_branch(self):
+        import base64
+        import json
+        from unittest.mock import Mock
+        from agentweather.forecast_feed import read_feed
+        root = Path(__file__).resolve().parents[1]
+        original = json.loads((root / "dashboard_data/retrospective.json").read_bytes())
+        now = pd.Timestamp.now(tz="UTC").floor("h")
+        def forecast(issue):
+            rows = [{**row,"issue_time":issue.isoformat(),"target_time":(issue + pd.Timedelta(hours=i)).isoformat()}
+                    for i, row in enumerate(original["state"]["forecasts"],1)]
+            return {"state":{"forecasts":rows}}
+        previous = forecast(now - pd.Timedelta(hours=1))
+        current = forecast(now)
+        cdn, api = Mock(), Mock()
+        cdn.json.return_value = previous
+        api.json.return_value = {"content":base64.b64encode(json.dumps(current).encode()).decode()}
+        with patch("agentweather.forecast_feed.requests.get", side_effect=[cdn,api]):
+            self.assertEqual(read_feed(),current)

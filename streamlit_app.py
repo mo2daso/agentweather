@@ -159,9 +159,14 @@ def render_dashboard():
             st.metric(f":material/{metric_icons[key]}: {title}", value_text,
                       help=f"{help_text} The small chart shows this measure across the 24 forecast hours.",
                       chart_data=series.tolist(), chart_type="line")
+            st.caption(f"First peak · {peak:%d %b, %H:%M} PKT")
             if key == "us_aqi":
                 st.caption(aqi_category(value))
-            st.caption(f"First peak · {peak:%d %b, %H:%M} PKT")
+            elif key == "rain_probability":
+                st.caption(f"Lowest chance · {series.min():.0f}%")
+            else:
+                unit = "°C" if key == "temperature_2m" else "m/s"
+                st.caption(f"Lowest · {series.min():.1f} {unit}")
 
     tabs = st.tabs(["Forecast", "Alerts and agents", "Monitoring", "Explore the data", "Model explanations", "Sources and status"])
     display = data[list(LABELS)].copy()

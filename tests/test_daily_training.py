@@ -26,3 +26,13 @@ class DailyRecoveryTests(unittest.TestCase):
             api.return_value = {"workflow_runs":[]}
             daily_training.main()
             dispatch.assert_called_once()
+
+    def test_sync_preflight_requires_a_completed_writeback(self):
+        import os
+        from unittest.mock import patch
+        from scripts import daily_training
+        now = datetime(2027, 1, 1, 10, tzinfo=timezone.utc)
+        for conclusion in ("skipped", "success"):
+            with self.subTest(conclusion=conclusion), patch.dict(os.environ, GITHUB_REPOSITORY="owner/repo"), patch.object(daily_training, "api") as api:
+                api.side_effect = [{"workflow_runs":[{"id":42}]}, {"jobs":[{"name":"sync", "conclusion":conclusion}]}]
+                self.assertEqual(daily_training.synced_today(now), conclusion == "success")

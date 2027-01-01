@@ -1,6 +1,11 @@
 name: Reconcile private checkpoints to Hopsworks
 on:
   workflow_dispatch:
+    inputs:
+      automatic:
+        description: Apply the daily duplicate check
+        type: boolean
+        default: false
   schedule:
     - cron: '47 2 * * *'
 permissions:
@@ -9,8 +14,30 @@ concurrency:
   group: agentweather-reconcile
   cancel-in-progress: false
 jobs:
-  sync:
+  check:
     if: vars.CONTINUITY_MODE == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "${{ github.event_name }}" == "schedule" || "${{ inputs.automatic }}" == "true" ]]; then
+            python scripts/daily_training.py sync-preflight
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+  sync:
+    needs: check
+    if: needs.check.outputs.needed == 'true' && vars.CONTINUITY_MODE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:

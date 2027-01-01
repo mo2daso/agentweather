@@ -32,6 +32,18 @@ def trained(runs):
     return False
 
 
+def synced_today(now):
+    repo = os.environ["GITHUB_REPOSITORY"]
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    runs = api(f"repos/{repo}/actions/workflows/reconcile.yml/runs", branch="main",
+               status="success", per_page=100, created=">=" + start.isoformat())["workflow_runs"]
+    for run in runs:
+        jobs = api(f"repos/{repo}/actions/runs/{run['id']}/jobs")["jobs"]
+        if any(job["name"] == "sync" and job["conclusion"] == "success" for job in jobs):
+            return True
+    return False
+
+
 def backup_due(now, runs):
     if now.hour < 1 or (now.hour == 1 and now.minute < 17):
         return False
@@ -44,6 +56,11 @@ def backup_due(now, runs):
 
 def main():
     now = datetime.now(timezone.utc)
+    if sys.argv[1] == "sync-preflight":
+        needed = not synced_today(now)
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print(f"needed={str(needed).lower()}", file=output)
+        return
     if sys.argv[1] == "sync-backup":
         # Give the overnight sync time to start. A freeze gets one attempt per day.
         if now.hour >= 4:
@@ -52,7 +69,7 @@ def main():
             attempts = api(f"repos/{repo}/actions/workflows/reconcile.yml/runs",
                            branch="main", per_page=1, created=">=" + start.isoformat())
             if not attempts["workflow_runs"]:
-                subprocess.run(["gh","workflow","run","reconcile.yml","--ref","main"], check=True)
+                subprocess.run(["gh","workflow","run","reconcile.yml","--ref","main","-f","automatic=true"], check=True)
                 print("Requested the overdue daily Hopsworks reconciliation")
         return
     runs = daily_runs(now)

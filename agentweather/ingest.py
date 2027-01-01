@@ -71,7 +71,8 @@ def collect_live():
                ("air_quality", "https://air-quality-api.open-meteo.com/v1/air-quality", air_fields, {})]
     frames, manifest = [], []
     for name, endpoint, fields, options in sources:
-        url = endpoint + "?" + urlencode({**common, "hourly": ",".join(fields), **options})
+        requested = [*fields, "weather_code", "is_day"] if name == "weather" else fields
+        url = endpoint + "?" + urlencode({**common, "hourly": ",".join(requested), **options})
         payload, retrieved_at, reused = provider_response(url, fields, name, cutoff)
         raw_path = folder/f"{name}.json"
         write_json(raw_path, payload)
@@ -81,6 +82,9 @@ def collect_live():
                          "response_sha256": hashlib.sha256(raw_path.read_bytes()).hexdigest(),
                          "response_file": raw_path.relative_to(ROOT).as_posix(),
                          "units": payload.get("hourly_units"), "coordinates": [payload.get("latitude"), payload.get("longitude")]})
+        if name == "weather":
+            from .weather_scene import issue_conditions
+            manifest[-1]["conditions"] = issue_conditions(payload, cutoff)
     combined = frames[0].join(frames[1], how="outer").loc[lambda x: x.index <= cutoff]
     if combined.empty or combined.index[-1] != cutoff:
         raise ValueError("Provider did not return the current hourly feature cutoff")

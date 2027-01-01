@@ -10,6 +10,7 @@ import streamlit as st
 
 from agentweather.presentation import LABELS, feature_label, public_drift, snapshot_status, validate_forecast
 from agentweather.alerts import aqi_category
+from agentweather.weather_scene import weather_scene
 
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="AgentWeather · Faisalabad", page_icon="🌤️", layout="wide")
@@ -112,6 +113,10 @@ def render_dashboard():
     focus_time = future.index[0] if status in ("current", "awaiting") and not future.empty else first_time
     focus = data.loc[focus_time]
     focus_label = "Next forecast hour" if status in ("current", "awaiting") else "First forecast hour"
+    scene = weather_scene(state)
+    if scene:
+        motion = appearance.toggle("Animate weather", value=True, key="weather_motion")
+        scene = weather_scene(state, animate=motion)
     bars = "".join(
         f'<span class="{"aw-peak" if temp == high else "aw-hour"}" title="{hour:%d %b %H:%M} PKT · {temp:.1f} °C" style="height:{15 + 85 * (temp-low)/span if span else 50:.1f}%"></span>'
         for hour, temp in temperatures.items()
@@ -123,7 +128,7 @@ def render_dashboard():
           <div class="aw-reading"><strong>{focus['temperature_2m']:.1f} °C</strong>
           <span>{focus['relative_humidity_2m']:.0f}% humidity</span></div>
           <p>{focus_label} · {focus_time:%d %b, %H:%M} PKT</p></div>
-        <div class="aw-profile"><p>Hourly temperature · <strong>{low:.1f}–{high:.1f} °C</strong></p>
+        <div class="aw-profile">{scene}<p>Hourly temperature · <strong>{low:.1f}–{high:.1f} °C</strong></p>
           <div class="aw-bars" aria-hidden="true">{bars}</div>
           <div class="aw-axis"><span>{first_time:%d %b, %H:%M}</span><span>{last_time:%d %b, %H:%M} PKT</span></div>
           <p class="aw-peak-note">Warmest at {temperatures.idxmax():%H:%M} PKT</p></div>

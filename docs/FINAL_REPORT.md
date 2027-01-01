@@ -225,3 +225,24 @@ On 26 December 2026 the hourly workflow published its 19:00 PKT issue. Hopsworks
 On 27 December the hourly pipeline ran with Hopsworks credentials disabled. The public dashboard served the 17:00 PKT issue using the saved model weights and current provider inputs. The four agents recorded 192 predictions and their decisions. A full daily training run independently compared all eight outputs and retained the existing selections. We replayed an hourly checkpoint into Hopsworks and read the same forecast, record count and four decisions back. [Independent forecast](https://github.com/mo2daso/agentweather/actions/runs/52109866137) · [Training comparison](https://github.com/mo2daso/agentweather/actions/runs/52109129907) · [Hopsworks recovery](https://github.com/mo2daso/agentweather/actions/runs/52109489936)
 
 With the Hopsworks hourly timer paused, cron-job.org dispatched the next forecast on 27 December at 18:07:10 PKT. GitHub generated the 18:00 issue at 18:08:45. At 18:09:37 the already-open Streamlit dashboard advanced automatically and displayed all four agent decisions. The 24 forecast hours covered 19:00 on 27 December through 18:00 on 28 December. A separate recovery test confirmed three queued windows had Hopsworks writeback receipts and retained the same model weights. [Independent hourly run](https://github.com/mo2daso/agentweather/actions/runs/52113092699) · [Recovery verification](https://github.com/mo2daso/agentweather/actions/runs/52111864817)
+
+## Issued forecasts, 28 December 2026 to 1 January 2027
+
+We scored 2,538 distinct issue–target pairs from 120 issued forecasts against the latest available Open-Meteo weather and CAMS air-quality estimates. The 109 target hours ran from 28 December at 05:00 through 1 January at 17:00 PKT. We kept the earliest issued version, required publication before the target hour and excluded future targets. The table gives mean absolute error, except for rain probability, which uses the Brier score against hourly precipitation above 0.1 mm. Wind direction uses the shortest angular difference and excludes reference speeds below 0.5 m/s (2,380 pairs). [Weather reference](https://open-meteo.com/en/docs) · [Air-quality reference](https://open-meteo.com/en/docs/air-quality-api)
+
+| Output | All leads | 1–6 h | 7–12 h | 13–24 h |
+| --- | ---: | ---: | ---: | ---: |
+| Temperature (°C) | 0.75 | 0.58 | 0.81 | 0.80 |
+| Relative humidity (percentage points) | 8.72 | 7.15 | 8.70 | 9.56 |
+| US AQI (points) | 16.29 | 7.33 | 12.27 | 23.19 |
+| Wind speed (m/s) | 0.50 | 0.43 | 0.58 | 0.50 |
+| Wind direction (degrees) | 31.95 | 23.37 | 38.26 | 33.13 |
+| Rain amount (mm/hour) | 0.0016 | 0.0014 | 0.0022 | 0.0013 |
+| Rain probability (Brier) | 0.0002 | 0.0001 | 0.0002 | 0.0003 |
+| UV Index | 0.057 | 0.055 | 0.053 | 0.060 |
+
+The reference had zero hours above the rain-event threshold. These days tested dry-weather performance. No ERA5 weather values had arrived for these target hours when we checked.
+
+**AQI.** The issued forecast averaged 6.16 points high against CAMS. On the later period (31 December through 1 January), repeating the last AQI available at issue time produced 15.47 points MAE, versus 11.64 for live. Ground monitors supplied a second check for severe particulate pollution. We took the city median where at least two monitors reported, then a 24-hour mean with at least 18 valid hours. Across 108 matched hours, this PM2.5 measure ranged from 65.5 to 170.6 µg/m³. None crossed the project's 225.5 µg/m³ hazardous particulate threshold. The broader US AQI model forecast hazardous levels in 289 overlapping issue–target pairs. These warnings lacked corroboration from the PM2.5 proxy. Monitor data courtesy of Pakistan Air Quality Initiative, Hawanama (CC BY 4.0). [Faisalabad monitors](https://hawanama.org/air-quality/faisalabad/)
+
+**Wind.** We decoded the wind direction and speed in Faisalabad SYNOP reports, using each report's wind-unit indicator. The station comparison gave 37.54° angular MAE across 17 non-calm target hours and 1.20 m/s wind-speed MAE across 35 target hours. The temperature MAE at the same station was 2.23°C. During the later period, replacing live direction with the provider's saved issue-time forecast reduced grid-reference error from 49.39° to 14.16°. Against the seven matched non-calm station hours, the same switch increased error from 38.01° to 43.92°. The earlier period had favored the provider at the station (30.71° versus 37.19°). We retained the live models. [Station reports](https://www.ogimet.com/cgi-bin/getsynop?block=41630&begin=202612280000&end=202701011200)

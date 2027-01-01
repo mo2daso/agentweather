@@ -64,7 +64,7 @@ def save_run(snapshot, observations):
         "events": [{k:v for k,v in e.items() if k in ("kind","agent","action","time","status","latency_ms","error")}
                    for e in events if e["kind"] in ("decision","failure","llm_call")]}
     public["state"]["source_manifest"] = [
-        {k:v for k,v in source.items() if k in ("source", "kind", "retrieved_at", "reused_capture", "response_sha256")}
+        {k:v for k,v in source.items() if k in ("source", "kind", "retrieved_at", "reused_capture", "response_sha256", "conditions")}
         for source in state.get("source_manifest", []) if isinstance(source, dict)
     ]
     write_json(ROOT / "data/dashboard/public.json", public)

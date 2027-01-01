@@ -52,4 +52,21 @@
 .aw-agents strong {font-weight:650}.aw-agents p {margin:.18rem 0 0;font-size:.9rem;line-height:1.4}
 .st-key-forecast_metrics [data-testid="stMetric"] {font-variant-numeric:tabular-nums}
 @media(max-width:650px){.aw-agents{grid-template-columns:1fr}}
+.aw-scene{position:relative;isolation:isolate;overflow:hidden;min-height:82px;border-radius:12px;margin-bottom:.85rem;background:linear-gradient(110deg,#284f5c,#94bec7)}
+.aw-scene.night{background:linear-gradient(110deg,#172a46,#455575)}.aw-scene.cold{background:linear-gradient(110deg,#2f4657,#739eaf)}
+.aw-scene.rain,.aw-scene.storm,.aw-scene.overcast,.aw-scene.fog{background:linear-gradient(110deg,#324755,#728993)}
+.aw-sky,.aw-drops{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.aw-orb{position:absolute;right:16%;top:13%;width:29px;height:29px;border-radius:50%;background:#ffe6a5;box-shadow:0 0 24px #ffe5a56b}
+.night .aw-orb{background:#e7e9e3;box-shadow:0 0 16px #c7def957}.fog .aw-orb,.overcast .aw-orb,.storm .aw-orb,.rain .aw-orb,.neutral .aw-orb{opacity:0}
+.aw-cloud{display:none;position:absolute;right:8%;top:39%;width:65px;height:11px;border-radius:25px;background:#dfe9ea;box-shadow:-12px 2px 0 -1px #dae6e8;animation:aw-drift 12s ease-in-out infinite alternate}
+.aw-cloud:before,.aw-cloud:after{content:"";position:absolute;background:inherit;border-radius:100%;width:28px;height:21px;bottom:0;left:8px}.aw-cloud:after{width:22px;height:15px;left:29px}
+.cloud .aw-cloud,.overcast .aw-cloud,.rain .aw-cloud,.storm .aw-cloud,.snow .aw-cloud{display:block}.aw-cloud.c2{right:29%;top:30%;scale:.64;opacity:.65}
+.aw-city{position:absolute;bottom:0;right:0;width:64%;height:48%;background:linear-gradient(#3a5261,#243b46);clip-path:polygon(0 100%,0 73%,9% 73%,9% 61%,18% 61%,18% 76%,30% 76%,30% 52%,40% 52%,40% 72%,53% 72%,53% 52%,55% 52%,55% 27%,57% 27%,57% 17%,59% 8%,61% 17%,61% 27%,63% 27%,63% 52%,65% 52%,65% 68%,76% 68%,76% 48%,83% 48%,83% 74%,92% 74%,92% 56%,100% 56%,100% 100%)}
+.aw-mist{display:none;position:absolute;right:-5%;top:54%;width:75%;height:12px;background:#dde9efa3;filter:blur(5px);border-radius:100%;animation:aw-drift 14s ease-in-out infinite alternate}.fog .aw-mist,.cold .aw-mist{display:block}
+.aw-drops{left:54%}.aw-drops i{position:absolute;left:var(--x);top:50%;height:8px;width:1.5px;background:#dce9ef;animation:aw-fall 1.25s linear var(--d) infinite}.snow .aw-drops i{height:3px;width:3px;border-radius:50%}
+.aw-scene-caption{position:relative;padding:1rem .9rem;min-height:82px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#192e3bf5,#192e3b96 53%,transparent 78%);color:white}.aw-scene-caption small{font-size:.68rem;color:#e2edf0;margin-top:.15rem}
+@keyframes aw-drift{from{transform:translateX(-11px)}to{transform:translateX(5px)}}@keyframes aw-fall{from{transform:translate(4px,-13px);opacity:0}25%{opacity:.85}to{transform:translate(-3px,24px);opacity:0}}
+.aw-scene.still *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.aw-scene *{animation:none!important}}
+
 </style>
